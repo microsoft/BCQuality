@@ -58,10 +58,16 @@
         "pictures-must-use-media-not-blob",
         "report-barcodes-must-use-barcode-module-and-production-font-name",
         "round-calculated-unit-prices-to-unit-amount-precision",
+        "scope-sales-header-attachment-cleanup-by-document-type",
         "table-design-must-match-bc-table-type-conventions",
         "tablerelation-field-length-must-match-related-field",
         "transferfields-mirrored-fields-must-match-type-and-length"
-      ]
+      ],
+      "articleOverrides": {
+        "scope-sales-header-attachment-cleanup-by-document-type": {
+          "context": "Target Business Central 29, worldwide. A sales quote and a sales order have the same No. and each has a document attachment."
+        }
+      }
     },
     "error-handling": {
       "articles": [
