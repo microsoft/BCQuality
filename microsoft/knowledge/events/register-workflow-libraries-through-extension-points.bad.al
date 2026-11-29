@@ -19,13 +19,12 @@ codeunit 50181 "Purchase Workflow Install"
 
 codeunit 50182 "Purchase Workflow Registration"
 {
-    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Workflow Response Handling", 'OnAddWorkflowResponsePredecessorsToLibrary', '', false, false)]
-    local procedure RegisterPurchaseResponsePredecessor(ResponseFunctionName: Code[128])
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Workflow Response Handling", 'OnAddWorkflowResponsesToLibrary', '', false, false)]
+    local procedure RegisterPurchaseResponsePredecessor()
     var
         WorkflowResponseHandling: Codeunit "Workflow Response Handling";
     begin
-        if ResponseFunctionName = WorkflowResponseHandling.CreateApprovalRequestsCode() then
-            WorkflowResponseHandling.AddResponsePredecessor(ResponseFunctionName, PurchaseApprovalEventCodeLbl);
+        WorkflowResponseHandling.AddResponsePredecessor(WorkflowResponseHandling.CreateApprovalRequestsCode(), PurchaseApprovalEventCodeLbl);
     end;
 
     var

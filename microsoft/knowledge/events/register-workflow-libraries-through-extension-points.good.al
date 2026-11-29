@@ -11,13 +11,12 @@ codeunit 50180 "Purchase Workflow Registration"
         WorkflowEventHandling.AddEventToLibrary(PurchaseApprovalEventCode(), Database::"Purchase Header", PurchaseApprovalEventDescription, 0, false);
     end;
 
-    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Workflow Response Handling", 'OnAddWorkflowResponsePredecessorsToLibrary', '', false, false)]
-    local procedure RegisterPurchaseResponsePredecessor(ResponseFunctionName: Code[128])
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Workflow Response Handling", 'OnAddWorkflowResponsesToLibrary', '', false, false)]
+    local procedure RegisterPurchaseResponsePredecessor()
     var
         WorkflowResponseHandling: Codeunit "Workflow Response Handling";
     begin
-        if ResponseFunctionName = WorkflowResponseHandling.CreateApprovalRequestsCode() then
-            WorkflowResponseHandling.AddResponsePredecessor(ResponseFunctionName, PurchaseApprovalEventCode());
+        WorkflowResponseHandling.AddResponsePredecessor(WorkflowResponseHandling.CreateApprovalRequestsCode(), PurchaseApprovalEventCode());
     end;
 
     local procedure PurchaseApprovalEventCode(): Code[128]

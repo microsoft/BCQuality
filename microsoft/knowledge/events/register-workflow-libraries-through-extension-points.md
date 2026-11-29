@@ -17,6 +17,10 @@ Business Central rebuilds the workflow event, response, and table relation libra
 
 Register each custom workflow event, response, or table relation through the corresponding workflow library extension point, so the framework can recreate it when the library is rebuilt. For example, subscribe to `OnAddWorkflowEventsToLibrary` in `Workflow Event Handling` and call `AddEventToLibrary` for the custom event. Register only the entries the extension adds; an existing standard response does not need a new custom response.
 
+When pairing a custom event with an existing standard response, register the combination with `AddResponsePredecessor` from `OnAddWorkflowResponsesToLibrary`. In BC 28, `AddResponseToLibrary` exits if the response already exists, so its `OnAddWorkflowResponsePredecessorsToLibrary` callback may not run for that response in an existing company. The sample registers the combination independently of that callback.
+
+The sample uses namespaces from BC 23 and later; remove its `using` directives when adapting it to earlier releases. It illustrates library registration, not the code that raises the workflow event or configures an approval workflow.
+
 See sample: [`register-workflow-libraries-through-extension-points.good.al`](register-workflow-libraries-through-extension-points.good.al).
 
 ## Anti Pattern
@@ -30,3 +34,5 @@ See sample: [`register-workflow-libraries-through-extension-points.bad.al`](regi
 ## References
 
 - [Walkthrough: Implementing New Workflow Events and Responses](https://learn.microsoft.com/dynamics365/business-central/dev-itpro/developer/devenv-walkthrough-workflow-events-responses)
+- [Workflow Response Handling codeunit](https://learn.microsoft.com/dynamics365/business-central/application/base-application/codeunit/system.automation.workflow-response-handling)
+- [Namespaces in AL](https://learn.microsoft.com/dynamics365/business-central/dev-itpro/developer/devenv-namespaces-overview)
