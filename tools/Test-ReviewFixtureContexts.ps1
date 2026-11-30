@@ -420,7 +420,9 @@ try {
     catch { Assert-True ($_.Exception.Message.Contains('Duplicate fixture registration')) 'Legacy selection collision was not explicit.'; $failed = $true }
     Assert-True $failed 'Duplicate local/legacy registration accepted.'
     Remove-Item -LiteralPath $duplicatePath
-    $legacy.overrides.events | Add-Member -NotePropertyName articleOverrides -NotePropertyValue ([pscustomobject]@{})
+    if ($null -eq $legacy.overrides.events.PSObject.Properties['articleOverrides']) {
+        $legacy.overrides.events | Add-Member -NotePropertyName articleOverrides -NotePropertyValue ([pscustomobject]@{})
+    }
     $legacy.overrides.events.articleOverrides | Add-Member -NotePropertyName $localSlugs[0] -NotePropertyValue $localEntry
     $legacy | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $legacyPath -Encoding utf8NoBOM
     $failed = $false
