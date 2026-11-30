@@ -155,6 +155,12 @@ try {
         throw 'al-development-plan must remain a leaf action skill.'
     }
 
+    $designCandidates = @($skills | Where-Object { 'feature-request' -in $_.inputs -and 'al' -in $_.filters.technologies })
+    if ($designCandidates.Count -ne 1 -or $designCandidates[0].id -ne 'al-feature-design' -or
+        (@($designCandidates[0].outputs) -join ',') -cne 'feature-design-report') {
+        throw 'An AL feature request must admit only al-feature-design with a feature-design-report output.'
+    }
+
     $minimalGuidanceReport = @{
         skill = @{ id = 'al-development-plan'; version = 1 }
         outcome = 'completed'
