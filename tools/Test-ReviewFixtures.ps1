@@ -30,16 +30,9 @@ $Root = (Resolve-Path -LiteralPath $Root).Path
 if ($ResultsPath -and $ResultsDirectory) {
     throw 'Specify either ResultsPath or ResultsDirectory, not both.'
 }
-if (-not $ManifestPath) {
-    $ManifestPath = Join-Path $Root 'evaluation/review-fixtures.json'
-}
-if (-not (Test-Path -LiteralPath $ManifestPath)) {
-    throw "Review fixture manifest not found: $ManifestPath"
-}
-
 . (Join-Path $PSScriptRoot 'Review-FixtureText.ps1')
 
-$manifest = Get-Content -LiteralPath $ManifestPath -Raw | ConvertFrom-Json
+$manifest = & (Join-Path $PSScriptRoot 'Read-ReviewFixtureManifest.ps1') -Root $Root -ManifestPath $ManifestPath
 $problems = [System.Collections.Generic.List[string]]::new()
 
 function Get-ModelCaseId {
@@ -504,10 +497,17 @@ if ($ChangedPathsFile) {
     else {
         foreach ($changedPathValue in Get-Content -LiteralPath $ChangedPathsFile) {
             $changedPath = ([string]$changedPathValue).Trim().Replace('\', '/')
-            if ($changedPath -notmatch '^(microsoft|community|custom)/knowledge/[^/]+/(.+?)(?:\.(?:good|bad)\.al|\.md)$') {
+            if ($changedPath -match '^(microsoft|community|custom)/knowledge/[^/]+/(.+?)(?:\.(?:good|bad)\.al|\.md)$') {
+                $articlePath = "$($Matches[1])/knowledge/$($changedPath.Split('/')[2])/$($Matches[2]).md"
+            } elseif ($changedPath -cmatch '^evaluation/articles/([^/]+)/([^/]+)\.json$') {
+                $domain = $Matches[1]
+                $slug = $Matches[2]
+                $articlePath = @($pairedArticlesByDomain[$domain] | Where-Object BaseName -CEQ $slug | ForEach-Object ArticlePath) |
+                    Select-Object -First 1
+                if (-not $articlePath) { continue }
+            } else {
                 continue
             }
-            $articlePath = "$($Matches[1])/knowledge/$($changedPath.Split('/')[2])/$($Matches[2]).md"
             if (-not $effectivePairedPaths.Contains($articlePath) -or $selectedArticlePaths.Contains($articlePath)) {
                 continue
             }
