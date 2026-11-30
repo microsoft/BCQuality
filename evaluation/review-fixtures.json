@@ -61,7 +61,9 @@
         "scope-sales-header-attachment-cleanup-by-document-type",
         "table-design-must-match-bc-table-type-conventions",
         "tablerelation-field-length-must-match-related-field",
-        "transferfields-mirrored-fields-must-match-type-and-length"
+        "transferfields-mirrored-fields-must-match-type-and-length",
+        "config-packages-insert-key-fields-first-then-validate-by-field-order",
+        "enable-document-attachments-on-custom-tables"
       ],
       "articleOverrides": {
         "scope-sales-header-attachment-cleanup-by-document-type": {
@@ -135,7 +137,7 @@
         "avoid-repeating-unchanged-validation",
         "avoid-get-inside-loop-on-large-table",
         "isempty-before-findset-is-extra-round-trip",
-    "boolean-operators-do-not-short-circuit",
+        "boolean-operators-do-not-short-circuit",
         "query-results-bypass-primary-key-cache",
         "calcsums-instead-of-calcfields-in-loop",
         "use-setautocalcfields-for-per-row-flowfields",
@@ -273,7 +275,8 @@
         "reset-per-row-page-variables-in-onaftergetrecord",
         "navigatepage-footer-actions-need-infooterbar-and-standard-images",
         "register-assisted-setup-on-every-registration-event",
-        "wizard-collects-input-in-a-temporary-source-table"
+        "wizard-collects-input-in-a-temporary-source-table",
+        "register-user-notifications-in-my-notifications"
       ]
     },
     "upgrade": {
@@ -304,7 +307,9 @@
         "api-page-least-privilege-write-access",
         "set-text-encoding-on-streams-exchanged-externally",
         "describe-api-pages-for-mcp-with-abouttext",
-        "api-query-is-read-only-and-has-no-webhooks"
+        "api-query-is-read-only-and-has-no-webhooks",
+        "import-files-through-data-exchange-definitions",
+        "raise-external-business-events-for-power-automate"
       ],
       "articleOverrides": {
         "describe-api-pages-for-mcp-with-abouttext": {
@@ -321,6 +326,14 @@
         "xmlport-import-export-return-value-controls-failure-handling",
         "xmlport-run-import-argument-must-match-direction",
         "xmlport-text-encoding-defaults-to-msdos"
+      ]
+    },
+    "e-documents": {
+      "articles": [
+        "add-an-e-document-format-through-the-format-enum",
+        "carry-custom-fields-through-e-document-export-and-import",
+        "connect-an-e-document-service-through-the-v2-integration-interfaces",
+        "e-document-creation-runs-after-the-posting-commit"
       ]
     }
   }
