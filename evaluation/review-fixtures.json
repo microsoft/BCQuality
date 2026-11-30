@@ -86,9 +86,13 @@
         "isolated-events-are-isolated-only-outside-a-write-transaction",
         "isolated-event-rollback-does-not-undo-var-parameters",
         "avoid-raising-events-inside-try-functions",
+        "external-business-events-require-commit-for-notification",
         "register-workflow-libraries-through-extension-points"
       ],
       "articleOverrides": {
+        "external-business-events-require-commit-for-notification": {
+          "context": "Target Business Central 22, worldwide. The external system is subscribed to the delivery events."
+        },
         "register-workflow-libraries-through-extension-points": {
           "context": "Target Business Central 28, worldwide. The shown file contains all code that registers or recreates this extension's custom workflow library entries. An enabled workflow uses the custom purchase approval event and the standard Create Approval Requests response."
         }
