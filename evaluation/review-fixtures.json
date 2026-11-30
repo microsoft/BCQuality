@@ -135,7 +135,7 @@
         "avoid-repeating-unchanged-validation",
         "avoid-get-inside-loop-on-large-table",
         "isempty-before-findset-is-extra-round-trip",
-    "boolean-operators-do-not-short-circuit",
+        "boolean-operators-do-not-short-circuit",
         "query-results-bypass-primary-key-cache",
         "calcsums-instead-of-calcfields-in-loop",
         "use-setautocalcfields-for-per-row-flowfields",
@@ -321,6 +321,31 @@
         "xmlport-import-export-return-value-controls-failure-handling",
         "xmlport-run-import-argument-must-match-direction",
         "xmlport-text-encoding-defaults-to-msdos"
+      ]
+    },
+    "service": {
+      "articles": [
+        "carry-service-fields-to-service-and-warranty-ledger-entries",
+        "carry-service-item-fields-through-service-item-lines-and-posting",
+        "mirror-service-fields-and-follow-up-after-service-posting",
+        "service-contract-invoices-are-built-from-contract-service-ledger-entries"
+      ]
+    },
+    "shopify": {
+      "articles": [
+        "carry-shopify-order-values-to-the-created-sales-document",
+        "decide-the-master-side-before-extending-shopify-customer-and-item-sync",
+        "extend-the-shopify-connector-through-integration-events-and-public-objects",
+        "send-custom-item-data-to-shopify-as-metafields"
+      ]
+    },
+    "subscription-billing": {
+      "articles": [
+        "carry-contract-line-fields-to-billing-lines-and-contract-invoices",
+        "carry-customer-contract-header-fields-to-contract-invoices",
+        "carry-usage-data-values-to-contract-invoices-through-usage-data-billing",
+        "contract-invoice-documents-are-locked-set-values-before-insert",
+        "contract-renewal-updates-subscription-lines-through-planned-lines"
       ]
     }
   }
