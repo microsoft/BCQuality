@@ -41,6 +41,7 @@ substitute for domain coverage. The generated coverage report includes totals
 and per-domain ratios; the ratio is informational, while changed-file coverage
 is mandatory. A registration-only edit or deletion also checks its associated
 effective pair, so removing registration cannot silently remove changed coverage.
+Renames are collected as deletion plus addition, preserving both article paths.
 
 On pull requests, changed paths are measured from the first parent of the
 checked-out synthetic merge to that merge, so coverage uses the base actually

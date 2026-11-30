@@ -123,7 +123,28 @@ try {
     & $collector -EventName push -CommitSha $merge -BaseSha $registrationBase -OutputPath $outputPath
     Assert-Paths @($leftPath, $rightPath) 'Combined registration additions disappeared from changed paths.'
     Write-Host "Independent same-domain registration replay PASSED: base=$registrationBase left=$left right=$right tree=$tree; both files retained, shared manifest unchanged."
-    Write-Host 'Changed-path regression checks PASSED: stale/current PR bases, paired/registration paths, independent registration merges, push fallbacks, and explicit failures.'
+
+    $renamedPath = 'evaluation/articles/events/do-not-bypass-critical-operations-with-ishandled.json'
+    Invoke-Git @('mv', $rightPath, $renamedPath) | Out-Null
+    Invoke-Git @('commit', '--quiet', '-m', 'Move a registration without changing its article') | Out-Null
+    $renamed = [string](Invoke-Git @('rev-parse', 'HEAD'))
+    $detectedRename = @(Invoke-Git @('diff', '--name-status', '--find-renames', $right, $renamed))
+    if ($detectedRename.Count -ne 1 -or $detectedRename[0] -notmatch '^R100\s') {
+        throw 'Registration move must reproduce Git rename detection before testing the collector.'
+    }
+    $renamedPaths = @($rightPath, $renamedPath)
+    & $collector -EventName push -CommitSha $renamed -BaseSha $right -OutputPath $outputPath
+    Assert-Paths $renamedPaths 'Registration rename lost the removed article path.'
+    & $collector -EventName push -CommitSha $renamed -BaseSha ('0' * 40) -OutputPath $outputPath
+    Assert-Paths $renamedPaths 'Initial-push registration rename lost its old path.'
+    & $collector -EventName push -CommitSha $renamed -OutputPath $outputPath
+    Assert-Paths $renamedPaths 'Absent-base registration rename lost its old path.'
+    $renamedTree = [string](Invoke-Git @('rev-parse', 'HEAD^{tree}'))
+    $renameMerge = [string](Invoke-Git @('commit-tree', $renamedTree, '-p', $right, '-p', $renamed, '-m', 'Registration move test merge'))
+    & $collector -EventName pull_request -CommitSha $renameMerge -BaseSha $registrationBase -OutputPath $outputPath
+    Assert-Paths $renamedPaths 'PR registration rename lost the removed article path.'
+    Write-Host "Registration rename coverage PASSED: base=$right head=$renamed; Git detects R100, collector retains both paths for PR/push/fallback modes."
+    Write-Host 'Changed-path regression checks PASSED: stale/current PR bases, paired/registration paths, independent registration merges, registration renames, push fallbacks, and explicit failures.'
 } finally {
     Set-Location $originalLocation
     Remove-Item -LiteralPath $work -Recurse -Force
