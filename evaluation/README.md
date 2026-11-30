@@ -203,6 +203,8 @@ earlier state:
 - `sales-defaults-propagation-and-gl` was generated before the
   `OnAfterInitHeaderDefaults` guidance existed; it reported that gap as
   `partial`, and the fixture now also checks that event.
+- `contract-type-default-dimensions` does not cite
+  `write-dimensions-as-dimension-set-entries.md`, which the fixture requires.
 - `collection-agent-on-reminders` is `partial`: no article yet names the event
   for defaulting a customer field onto `Reminder Header` and
   `Finance Charge Memo Header`, and the report says so.
