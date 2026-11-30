@@ -30,6 +30,8 @@ For a custom document, keep `Dimension Set ID` and the shortcut dimension fields
 
 See sample: [`give-a-new-master-table-default-dimensions.good.al`](give-a-new-master-table-default-dimensions.good.al).
 
+For designing dimensions for a feature end to end, start from [plan the dimension sources of a custom document](../feature-design/plan-the-dimension-sources-of-a-custom-document.md).
+
 ## Anti Pattern
 
 Add global dimension fields to a new master table and stop there. Users can set default dimensions on the Default Dimensions page, but the record's global dimension fields never update. Renaming or deleting the record leaves orphaned `Default Dimension` rows. Copying dimension codes into a custom document's own code fields, without a `Dimension Set ID`, gives posting nothing to transfer.
