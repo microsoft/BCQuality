@@ -61,7 +61,8 @@
         "scope-sales-header-attachment-cleanup-by-document-type",
         "table-design-must-match-bc-table-type-conventions",
         "tablerelation-field-length-must-match-related-field",
-        "transferfields-mirrored-fields-must-match-type-and-length"
+        "transferfields-mirrored-fields-must-match-type-and-length",
+        "dimension-management-wiring"
       ],
       "articleOverrides": {
         "scope-sales-header-attachment-cleanup-by-document-type": {
@@ -135,7 +136,7 @@
         "avoid-repeating-unchanged-validation",
         "avoid-get-inside-loop-on-large-table",
         "isempty-before-findset-is-extra-round-trip",
-    "boolean-operators-do-not-short-circuit",
+        "boolean-operators-do-not-short-circuit",
         "query-results-bypass-primary-key-cache",
         "calcsums-instead-of-calcfields-in-loop",
         "use-setautocalcfields-for-per-row-flowfields",
@@ -321,6 +322,26 @@
         "xmlport-import-export-return-value-controls-failure-handling",
         "xmlport-run-import-argument-must-match-direction",
         "xmlport-text-encoding-defaults-to-msdos"
+      ]
+    },
+    "finance-extensions": {
+      "articles": [
+        "add-custom-data-to-payment-export-files",
+        "carry-bank-reconciliation-line-fields-to-payment-postings",
+        "carry-cash-receipt-fields-to-customer-and-detailed-ledger-entries",
+        "carry-fields-through-allocation-account-lines",
+        "carry-fields-through-recurring-journal-allocations",
+        "carry-fields-to-deferral-gl-entries-and-maintain-deferral-schedules",
+        "carry-fields-to-fa-ledger-entries-from-fa-and-gen-journal-lines",
+        "carry-gen-journal-line-fields-to-gl-vat-and-bank-entries",
+        "carry-intercompany-document-fields-to-the-partner-document",
+        "carry-purchase-and-depreciation-fields-to-fixed-asset-entries",
+        "carry-reminder-and-finance-charge-fields-when-issuing",
+        "carry-vendor-ledger-fields-to-suggested-payment-lines",
+        "default-customer-fields-on-reminder-and-finance-charge-headers",
+        "give-a-new-master-table-default-dimensions",
+        "post-finance-journal-lines-from-code-in-a-dedicated-batch",
+        "send-intercompany-journals-through-the-ic-outbox-not-changecompany"
       ]
     }
   }

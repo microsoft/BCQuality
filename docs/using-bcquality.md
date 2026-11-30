@@ -236,6 +236,7 @@ Each article describes one concern. Where samples exist, use its linked
 | Compatibility | [Breaking changes](../microsoft/knowledge/breaking-changes/) |
 | Data modeling | [Data modeling](../microsoft/knowledge/data-modeling/) |
 | Error handling | [Error handling](../microsoft/knowledge/error-handling/) |
+| Finance, payments and fixed assets | [finance-extensions](../microsoft/knowledge/finance-extensions/) |
 | Events | [Events](../microsoft/knowledge/events/) |
 | Finance | [Finance](../microsoft/knowledge/finance/) |
 | Interfaces | [Interfaces](../microsoft/knowledge/interfaces/) |
