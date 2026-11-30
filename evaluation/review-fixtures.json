@@ -58,10 +58,16 @@
         "pictures-must-use-media-not-blob",
         "report-barcodes-must-use-barcode-module-and-production-font-name",
         "round-calculated-unit-prices-to-unit-amount-precision",
+        "scope-sales-header-attachment-cleanup-by-document-type",
         "table-design-must-match-bc-table-type-conventions",
         "tablerelation-field-length-must-match-related-field",
         "transferfields-mirrored-fields-must-match-type-and-length"
-      ]
+      ],
+      "articleOverrides": {
+        "scope-sales-header-attachment-cleanup-by-document-type": {
+          "context": "Target Business Central 29, worldwide. A sales quote and a sales order have the same No. and each has a document attachment."
+        }
+      }
     },
     "error-handling": {
       "articles": [
@@ -80,11 +86,15 @@
         "isolated-events-are-isolated-only-outside-a-write-transaction",
         "isolated-event-rollback-does-not-undo-var-parameters",
         "avoid-raising-events-inside-try-functions",
-        "external-business-events-require-commit-for-notification"
+        "external-business-events-require-commit-for-notification",
+        "register-workflow-libraries-through-extension-points"
       ],
       "articleOverrides": {
         "external-business-events-require-commit-for-notification": {
           "context": "Target Business Central 22, worldwide. The external system is subscribed to the delivery events."
+        },
+        "register-workflow-libraries-through-extension-points": {
+          "context": "Target Business Central 28, worldwide. The shown file contains all code that registers or recreates this extension's custom workflow library entries. An enabled workflow uses the custom purchase approval event and the standard Create Approval Requests response."
         }
       }
     },
@@ -240,9 +250,13 @@
         "ui-test-codeunit-naming",
         "use-assert-isfalse-not-asserterror-for-boolean-checks",
         "recordref-open-temp-parameter-defeats-real-table-checks",
-        "triage-posted-table-license-failures-against-baseline"
+        "triage-posted-table-license-failures-against-baseline",
+        "permission-tests-must-lower-the-execution-context"
       ],
       "articleOverrides": {
+        "permission-tests-must-lower-the-execution-context": {
+          "context": "Target Business Central 29.2, worldwide standard application (w1). This file is the complete change. Microsoft Application Test Library, including Permissions Mock, is installed in the test app. The test app contains no test codeunits other than those shown in this file, and none outside this file refers to the permission sets shown."
+        },
         "triage-posted-table-license-failures-against-baseline": {
           "context": "Target Business Central 29.2, worldwide standard application (w1), online sandbox. This entire test codeunit is newly added by the change. Microsoft Application Test Library and its dependencies are installed. The executing user is licensed and permitted to post purchase invoices and read posted invoices, but the effective license grants only indirect Insert on TableData 122 Purch. Inv. Header. The company has valid purchase posting groups and VAT setup for the library-created vendor/item, a populated purchase invoice posting number series, and permits posting on WorkDate(). The standard test runner applies TestPermissions and uses TestIsolation = Function."
         }
