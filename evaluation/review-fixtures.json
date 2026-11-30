@@ -135,7 +135,7 @@
         "avoid-repeating-unchanged-validation",
         "avoid-get-inside-loop-on-large-table",
         "isempty-before-findset-is-extra-round-trip",
-    "boolean-operators-do-not-short-circuit",
+        "boolean-operators-do-not-short-circuit",
         "query-results-bypass-primary-key-cache",
         "calcsums-instead-of-calcfields-in-loop",
         "use-setautocalcfields-for-per-row-flowfields",
@@ -201,8 +201,14 @@
         "post-transfers-through-shipment-and-receipt-codeunits",
         "use-date-aware-availability-for-promising",
         "carry-out-requisition-actions-through-the-standard-workflow",
-        "derive-base-quantities-through-the-line-unit-of-measure"
-      ]
+        "derive-base-quantities-through-the-line-unit-of-measure",
+        "read-adjusted-sales-cost-from-value-entries"
+      ],
+      "articleOverrides": {
+        "read-adjusted-sales-cost-from-value-entries": {
+          "context": "The report requires the current signed actual inventory cost, including cost adjustments, for the known outbound Item Ledger Entry. It runs after standard cost adjustment and does not require that inventory cost has already been posted to G/L."
+        }
+      }
     },
     "security": {
       "articles": [
@@ -321,6 +327,37 @@
         "xmlport-import-export-return-value-controls-failure-handling",
         "xmlport-run-import-argument-must-match-direction",
         "xmlport-text-encoding-defaults-to-msdos"
+      ]
+    },
+    "inventory": {
+      "articles": [
+        "add-a-custom-item-charge-distribution-method",
+        "assign-lot-and-serial-tracking-from-code-through-create-reserv-entry",
+        "carry-demand-fields-through-planning-lines-to-supply-orders",
+        "carry-item-journal-fields-to-item-and-phys-inventory-ledger",
+        "carry-item-tracking-line-fields-to-item-ledger-entries",
+        "catalog-items-substitutions-and-item-references-set-sales-lines-differently",
+        "check-variant-requirements-through-item-is-variant-mandatory",
+        "item-reclassification-posts-two-entries-from-one-journal-line"
+      ]
+    },
+    "warehouse": {
+      "articles": [
+        "assign-lots-on-warehouse-documents-through-the-table-each-document-reads",
+        "carry-fields-through-warehouse-movements-and-internal-movements",
+        "carry-fields-to-warehouse-entries-through-the-warehouse-journal-line",
+        "carry-fields-to-warehouse-picks-put-aways-and-registered-activities",
+        "carry-source-line-fields-to-warehouse-receipt-and-shipment-lines",
+        "carry-transfer-line-fields-to-item-ledger",
+        "carry-warehouse-document-fields-to-posted-warehouse-documents",
+        "carry-warehouse-shipment-and-receipt-values-to-the-source-document-before-posting",
+        "enable-lot-warehouse-tracking-before-relying-on-lots-in-wms-locations",
+        "exclude-lots-from-warehouse-picks-through-lot-no-information",
+        "inventory-picks-and-put-aways-post-through-the-source-document",
+        "lot-and-serial-on-warehouse-picks-come-from-whse-tracking-and-reach-warehouse-entries",
+        "posted-transfer-documents-copy-fields-one-by-one",
+        "warehouse-requests-decide-which-source-documents-reach-warehouse-documents",
+        "warehouse-shipment-and-receipt-posting-commits-per-source-document"
       ]
     }
   }
