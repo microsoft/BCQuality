@@ -1,5 +1,5 @@
 ---
-bc-version: [all]
+bc-version: [28..]
 domain: shopify
 keywords: [shopify-connector, shpfy-product, shpfy-metafield, onafterfillinshopifyproductfields, onbeforeupdateproductmetafields, product-export, metafields, shpfy-product-events, graphql]
 technologies: [al]
@@ -10,6 +10,8 @@ application-area: [all]
 # Send custom item data to Shopify as metafields, not as product fields
 
 ## Description
+
+This example targets BC28 and later. Verify that the target Shopify Connector symbols expose `OnBeforeUpdateProductMetafields` before using the subscriber; it is absent in BC27.0.
 
 The Shopify Connector exports items through `Shpfy Product Export`. `FillInProductFields` sets the title, vendor, product type, description HTML and status on the `Shpfy Product` record. Then it raises `OnAfterFillInShopifyProductFields(Item, var ShopifyProduct)`. `Shpfy Product API.UpdateProduct` builds the GraphQL `productUpdate` mutation from a fixed list of fields: title, descriptionHtml, productType, status, tags and vendor. A field that an extension adds to `Shpfy Product` or `Shpfy Variant` is never serialized. Setting it in the event changes only the BC copy, and nothing reaches Shopify.
 

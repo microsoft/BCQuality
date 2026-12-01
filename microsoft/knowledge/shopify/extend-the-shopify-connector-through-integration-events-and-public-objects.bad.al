@@ -7,14 +7,14 @@ codeunit 50101 "Shopify POS Customer"
     local procedure SetPosCustomer(var ShopifyOrderHeader: Record "Shpfy Order Header"; var Handled: Boolean)
     begin
         if not Confirm('Use the POS customer for order %1?', true, ShopifyOrderHeader."Shopify Order No.") then
-            exit; // Confirm fails when the order sync runs as a job queue entry
+            exit;
         ShopifyOrderHeader."Bill-to Customer No." := 'POS';
         Handled := true;
     end;
 
     procedure Reprocess(var ShopifyOrderHeader: Record "Shpfy Order Header")
     var
-        ProcessOrder: Codeunit "Shpfy Process Order"; // Access = Internal
+        ProcessOrder: Codeunit "Shpfy Process Order";
     begin
         ProcessOrder.Run(ShopifyOrderHeader);
     end;

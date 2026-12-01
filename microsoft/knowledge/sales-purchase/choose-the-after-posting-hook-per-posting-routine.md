@@ -15,17 +15,15 @@ Every posting routine has its own "after posting" event, and each one sits at a 
 
 | Routine | Event | Commit before the event | Raised in preview | Preview check |
 | --- | --- | --- | --- | --- |
-| `Sales-Post` | `OnAfterPostSalesDoc` | Yes, unless commit is suppressed, preview or inventory pick and put-away | Yes | `PreviewMode` parameter |
-| `Purch.-Post` | `OnAfterPostPurchaseDoc` | Yes, unless commit is suppressed, preview or inventory pick and put-away | Yes | No parameter; `"Gen. Jnl.-Post Preview".IsActive()` |
+| `Sales-Post` | `OnAfterPostSalesDoc` | Yes, unless commit is suppressed, preview or inventory pick and put-away | Not in standard direct document preview; warehouse preview can reach it | `PreviewMode` parameter |
+| `Purch.-Post` | `OnAfterPostPurchaseDoc` | Yes, unless commit is suppressed, preview or inventory pick and put-away | Not in standard direct document preview; warehouse preview can reach it | No parameter; `"Gen. Jnl.-Post Preview".IsActive()` |
 | `Service-Post` | `OnAfterPostServiceDoc` | Yes, unless commit is suppressed | No | Not needed |
 | `Bank Acc. Reconciliation Post` | `OnAfterFinalizePost` | No; the commit follows the event | No | Not needed |
 
-Details and samples for each row:
+Sales and purchase finalization stop direct preview before the after-posting event (`CalledBy = 0`). Warehouse posting can set a nonzero caller and continue past that preview stop. Test the actual posting path, not only direct document preview.
 
-- Sales: [OnAfterPostSalesDoc runs after the posting commit](onafterpostsalesdoc-runs-after-the-posting-commit.md).
-- Purchases: [OnAfterPostPurchaseDoc has no PreviewMode parameter](onafterpostpurchasedoc-has-no-previewmode-parameter.md).
 - Service: [mirror service fields and follow up after service posting](../service/mirror-service-fields-and-follow-up-after-service-posting.md).
-- E-documents: E-Document Core creates the e-document in its own `OnAfterPostSalesDoc` subscriber, after the commit, and skips it when commit is suppressed or in preview. See e-document creation runs after the posting commit.
+- E-documents: E-Document Core has its own `OnAfterPostSalesDoc` subscriber. Do not rely on the relative order of that subscriber and yours; check the target version's creation guards and the service setup.
 
 Bank reconciliation is the opposite case. `Bank Acc. Reconciliation Post` raises `OnAfterFinalizePost` at the end of `FinalizePost` and calls `Commit()` only after it returns. The subscriber still runs inside the posting transaction, so an error there rolls back the whole posting. By then the reconciliation and its lines are already deleted, so the subscriber can use the record it receives but cannot read the lines from the database. In preview, `FinalizePost` exits before the event.
 

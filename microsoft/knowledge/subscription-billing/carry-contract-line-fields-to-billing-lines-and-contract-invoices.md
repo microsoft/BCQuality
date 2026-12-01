@@ -29,7 +29,7 @@ Add the field to `Cust. Sub. Contract Line`, `Billing Line`, `Sales Line` and `S
 
 No `Modify` is needed, because each event runs before its insert. Credit memos follow the same path. Vendor contracts follow it with `OnBeforeInsertPurchaseLineFromContractLine`. Mirror the field on the posted tables as mirror sales fields on every TransferFields target describes. Header values follow their own path: see [carry customer contract header fields to contract invoices](carry-customer-contract-header-fields-to-contract-invoices.md).
 
-The temporary line groups every billing line of one subscription line. If the value can differ between billing periods, decide which one wins. Otherwise the last billing line read silently wins.
+The temporary line groups billing lines by subscription line and rebilling flag. `OnBeforeInsertTempBillingLine` runs only when a group is created, so the first grouped row supplies the custom value. If later rows can differ, define how to handle those differences instead of relying on the first row implicitly.
 
 See sample: [`carry-contract-line-fields-to-billing-lines-and-contract-invoices.good.al`](carry-contract-line-fields-to-billing-lines-and-contract-invoices.good.al).
 

@@ -16,8 +16,8 @@ tableextension 50113 "PO Ref Sales Header" extends "Sales Header"
 codeunit 50111 "PO Ref Contract Invoices"
 {
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Create Billing Documents", OnAfterCreateSalesHeaderFromContract, '', false, false)]
-    local procedure SetFromContract(CustomerContract: Record "Customer Subscription Contract"; var SalesHeader: Record "Sales Header")
+    local procedure SetFromContract(CustomerSubscriptionContract: Record "Customer Subscription Contract"; var SalesHeader: Record "Sales Header")
     begin
-        SalesHeader."Customer PO Reference" := CustomerContract."Customer PO Reference";
+        SalesHeader."Customer PO Reference" := CustomerSubscriptionContract."Customer PO Reference";
     end;
 }

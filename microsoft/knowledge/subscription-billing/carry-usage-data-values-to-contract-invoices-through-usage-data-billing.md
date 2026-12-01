@@ -1,5 +1,5 @@
 ---
-bc-version: [all]
+bc-version: [29..]
 domain: subscription-billing
 keywords: [subscription-billing, usage-based-billing, usage-data-import, usage-data-generic-import, usage-data-billing, onbeforinsertusagedatabilling, data-exchange-definition, onbeforeinsertsaleslinefromcontractline, usage-data-processing]
 technologies: [al]
@@ -10,6 +10,8 @@ application-area: [all]
 # Carry usage data values to contract invoices through Usage Data Billing
 
 ## Description
+
+This example targets BC29 and later. Verify that the target Subscription Billing symbols expose `OnBeforInsertUsageDataBilling` before using the subscriber; it is absent in BC27.0 and BC28.0.
 
 Usage-based billing in the `Subscription Billing` app runs in four steps on a `Usage Data Import` (table 8013). Each step is started by `Usage Data Import.ProcessUsageDataImport`, which commits before the step and raises `OnBeforeProcessUsageDataImport` and `OnAfterProcessUsageDataImport`. The supplier's `Type` (enum `Usage Data Supplier Type`, extensible, implements the interface `Usage Data Processing`) picks the code. The standard value is `Generic`, implemented by `Generic Connector Processing` (codeunit 8033).
 

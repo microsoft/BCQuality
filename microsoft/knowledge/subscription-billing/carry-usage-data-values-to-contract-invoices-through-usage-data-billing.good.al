@@ -1,4 +1,5 @@
 // Demonstration only; independently authored, not copied from BaseApp.
+// Targets BC29+ with OnBeforInsertUsageDataBilling in the Subscription Billing symbols.
 // The supplier file has a "Region" column, mapped to "Usage Data Generic Import".Text1
 // in the supplier's Data Exchange Definition. The value travels:
 // Usage Data Generic Import -> Usage Data Billing -> Sales Line (contract invoice).

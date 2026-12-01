@@ -1,0 +1,6 @@
+{
+  "context": "Region Code from the Service Header is required on usage, sale, credit memo and credit memo usage entries produced by ordinary service documents. Contract-created entries and warranty reporting are out of scope.",
+  "cleanContexts": {
+    "usage-only": "Region Code from the Service Header is required only on ordinary service usage entries. Sale, credit memo, credit memo usage, contract-created entries and warranty reporting are out of scope."
+  }
+}

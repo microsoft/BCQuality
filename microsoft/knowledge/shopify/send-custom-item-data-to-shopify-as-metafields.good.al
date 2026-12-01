@@ -1,4 +1,5 @@
 // Demonstration only; independently authored, not copied from BaseApp.
+// Targets BC28+ with OnBeforeUpdateProductMetafields in the Shopify Connector symbols.
 // Requires Shop "Can Update Shopify Products" and "Product Metafields To Shopify".
 tableextension 50103 "Warranty Item" extends Item
 {

@@ -1,0 +1,3 @@
+{
+  "context": "A service order can contain multiple service items with different Asset Class values. The item ledger entry must carry the Asset Class for the service item that belongs to the posted line."
+}

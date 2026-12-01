@@ -26,12 +26,14 @@ Apply READ's frontmatter matching rules against the task context. Use the target
 
 Return `not-applicable` when the input contains none of the following: table extensions of service document, posted service document, `Service Ledger Entry`, `Warranty Ledger Entry` or `Service Contract Header`, or event subscribers to `Service-Post`, `Serv-Documents Mgt.`, `ServLedgEntries-Post` or `ServContractManagement`. Also review inputs that extend `Service Contract Line`, `Service Item`, `Service Item Line` or `Service Line`, or subscribe to `Serv-Posting Journals Mgt.`, `Service Item Line` or `Service Line`.
 
+Before returning `not-applicable`, also admit a subscriber to `Item Jnl.-Post Line` that uses service context, such as a service order check or a lookup on `Service Item Line` or `Service Item`. For example, an `OnAfterInitItemLedgEntry` subscriber that only copies an inventory journal field to `Item Ledger Entry` does not qualify on its own.
+
 ## Worklist
 
 Match relevant entries against the changed objects and subscribers named in Relevance. The following targeted checks cover the reviewable `service` articles:
 
 - A subscriber to `OnAfterPostServiceDoc` declares a `PreviewMode` parameter, calls an external service directly or calls `Commit`, or code reads the posted service document with `Get` from an event raised before `Finalize` — `mirror-service-fields-and-follow-up-after-service-posting`.
-- A field added to `Service Ledger Entry` is set by only some of the four `"ServLedgEntries-Post"` insert events when the input states it must be on all entries, or service or warranty ledger entries are modified after posting — `carry-service-fields-to-service-and-warranty-ledger-entries`.
+- A field added to `Service Ledger Entry` is missing from one of the ordinary service-document insert paths required by the input, or service or warranty ledger entries are modified after posting — `carry-service-fields-to-service-and-warranty-ledger-entries`. Do not flag usage-only coverage when only usage entries need the field. Review contract-created entries against `service-contract-invoices-are-built-from-contract-service-ledger-entries`.
 - A subscriber to `OnBeforeServLedgerEntrySaleInsert` reads `Service Contract Line` or is meant to fill contract invoice entries, an `OnServLedgEntryToServiceLineOnBeforeServLineInsert` subscriber reads `ServiceLedgerEntry` instead of `ServiceLedgerEntryParm`, a contract-line value is copied only in `OnCreateServiceLedgerEntryOnBeforeServLedgEntryInsert` when prepaid contracts are in scope, a per-contract value is written to `Service Header` when invoices can be combined, or logic in `OnBeforeCreateInvoice` / `OnAfterCreateInvoice` is expected to run for batch contract invoicing — `service-contract-invoices-are-built-from-contract-service-ledger-entries`.
 - A `Service Item` field is mirrored on item, resource or journal tables with no copy on `Service Item Line` and `Service Line`, or a posting subscriber looks up the service item by the order number — `carry-service-item-fields-through-service-item-lines-and-posting`.
 

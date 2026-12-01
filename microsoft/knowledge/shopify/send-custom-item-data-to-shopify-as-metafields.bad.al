@@ -1,4 +1,5 @@
 // Demonstration only; independently authored, not copied from BaseApp.
+// Targets BC28+ with OnBeforeUpdateProductMetafields in the Shopify Connector symbols.
 // The productUpdate mutation only sends the connector's own fields,
 // so "Warranty Months" stays in Business Central and never reaches Shopify.
 // Assumes the Item table extension with field 50100 "Warranty Months".

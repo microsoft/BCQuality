@@ -1,4 +1,5 @@
 // Demonstration only; independently authored, not copied from BaseApp.
+// Targets BC29+ with OnBeforInsertUsageDataBilling in the Subscription Billing symbols.
 // Wrong: relies on matching field numbers, writes after insert without Modify,
 // and looks for the usage rows by a document link that does not exist yet.
 // Assumes the Usage Data Billing and Sales Line extensions from the good sample.

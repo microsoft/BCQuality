@@ -9,7 +9,7 @@ codeunit 50100 "Shopify Order Extra Values"
         OrderAttribute: Record "Shpfy Order Attribute";
     begin
         if Rec."Shpfy Order Id" = 0 then
-            exit; // always true here: the id is assigned after the insert
+            exit;
         if OrderAttribute.Get(Rec."Shpfy Order Id", 'gift-message') then begin
             Rec."Gift Message" := CopyStr(OrderAttribute."Attribute Value", 1, MaxStrLen(Rec."Gift Message"));
             Rec.Modify();

@@ -87,7 +87,64 @@ try {
         $failed = $true
     }
     if (-not $failed) { throw 'A missing push base must not yield success-shaped coverage.' }
-    Write-Host 'Changed-path regression checks PASSED: stale/current PR bases, paired paths, push fallbacks, and explicit failures.'
+
+    $evaluation = Join-Path $work 'evaluation'
+    Copy-Item -LiteralPath (Join-Path $Root 'evaluation') -Destination $evaluation -Recurse
+    Invoke-Git @('add', 'evaluation') | Out-Null
+    Invoke-Git @('commit', '--quiet', '-m', 'Existing fixture configuration') | Out-Null
+    $registrationBase = [string](Invoke-Git @('rev-parse', 'HEAD'))
+    $legacyBlob = [string](Invoke-Git @('rev-parse', 'HEAD:evaluation/review-fixtures.json'))
+    $leftPath = 'evaluation/articles/events/avoid-loosely-typed-event-parameters.json'
+    $rightPath = 'evaluation/articles/events/do-not-add-ishandled-to-an-existing-event.json'
+    Invoke-Git @('checkout', '--quiet', '-b', 'registration-left') | Out-Null
+    '{"context":"Target Business Central 28, worldwide."}' | Set-Content -LiteralPath $leftPath -Encoding utf8NoBOM
+    Invoke-Git @('add', $leftPath) | Out-Null
+    Invoke-Git @('commit', '--quiet', '-m', 'Register first existing event pair') | Out-Null
+    $left = [string](Invoke-Git @('rev-parse', 'HEAD'))
+    Invoke-Git @('checkout', '--quiet', '-b', 'registration-right', $registrationBase) | Out-Null
+    '{}' | Set-Content -LiteralPath $rightPath -Encoding utf8NoBOM
+    Invoke-Git @('add', $rightPath) | Out-Null
+    Invoke-Git @('commit', '--quiet', '-m', 'Register second existing event pair') | Out-Null
+    $right = [string](Invoke-Git @('rev-parse', 'HEAD'))
+    $mergeOutput = @(Invoke-Git @('merge-tree', '--write-tree', $left, $right))
+    $tree = [string]$mergeOutput[0]
+    if ($mergeOutput.Count -ne 1) { throw 'Independent same-domain registrations did not merge cleanly.' }
+    if ([string](Invoke-Git @('rev-parse', "${tree}:evaluation/review-fixtures.json")) -cne $legacyBlob) {
+        throw 'Independent registrations rewrote the shared legacy manifest.'
+    }
+    $leftEntry = [string](Invoke-Git @('show', "${tree}:$leftPath")) | ConvertFrom-Json
+    $rightEntry = [string](Invoke-Git @('show', "${tree}:$rightPath")) | ConvertFrom-Json
+    if ($leftEntry.context -cne 'Target Business Central 28, worldwide.' -or @($rightEntry.PSObject.Properties).Count) {
+        throw 'Clean merge lost or mixed article-local registration metadata.'
+    }
+    $merge = [string](Invoke-Git @('commit-tree', $tree, '-p', $left, '-p', $right, '-m', 'Independent registration test merge'))
+    & $collector -EventName pull_request -CommitSha $merge -BaseSha $registrationBase -OutputPath $outputPath
+    Assert-Paths @($rightPath) 'Registration-only PR paths were not measured against the actual first parent.'
+    & $collector -EventName push -CommitSha $merge -BaseSha $registrationBase -OutputPath $outputPath
+    Assert-Paths @($leftPath, $rightPath) 'Combined registration additions disappeared from changed paths.'
+    Write-Host "Independent same-domain registration replay PASSED: base=$registrationBase left=$left right=$right tree=$tree; both files retained, shared manifest unchanged."
+
+    $renamedPath = 'evaluation/articles/events/do-not-bypass-critical-operations-with-ishandled.json'
+    Invoke-Git @('mv', $rightPath, $renamedPath) | Out-Null
+    Invoke-Git @('commit', '--quiet', '-m', 'Move a registration without changing its article') | Out-Null
+    $renamed = [string](Invoke-Git @('rev-parse', 'HEAD'))
+    $detectedRename = @(Invoke-Git @('diff', '--name-status', '--find-renames', $right, $renamed))
+    if ($detectedRename.Count -ne 1 -or $detectedRename[0] -notmatch '^R100\s') {
+        throw 'Registration move must reproduce Git rename detection before testing the collector.'
+    }
+    $renamedPaths = @($rightPath, $renamedPath)
+    & $collector -EventName push -CommitSha $renamed -BaseSha $right -OutputPath $outputPath
+    Assert-Paths $renamedPaths 'Registration rename lost the removed article path.'
+    & $collector -EventName push -CommitSha $renamed -BaseSha ('0' * 40) -OutputPath $outputPath
+    Assert-Paths $renamedPaths 'Initial-push registration rename lost its old path.'
+    & $collector -EventName push -CommitSha $renamed -OutputPath $outputPath
+    Assert-Paths $renamedPaths 'Absent-base registration rename lost its old path.'
+    $renamedTree = [string](Invoke-Git @('rev-parse', 'HEAD^{tree}'))
+    $renameMerge = [string](Invoke-Git @('commit-tree', $renamedTree, '-p', $right, '-p', $renamed, '-m', 'Registration move test merge'))
+    & $collector -EventName pull_request -CommitSha $renameMerge -BaseSha $registrationBase -OutputPath $outputPath
+    Assert-Paths $renamedPaths 'PR registration rename lost the removed article path.'
+    Write-Host "Registration rename coverage PASSED: base=$right head=$renamed; Git detects R100, collector retains both paths for PR/push/fallback modes."
+    Write-Host 'Changed-path regression checks PASSED: stale/current PR bases, paired/registration paths, independent registration merges, registration renames, push fallbacks, and explicit failures.'
 } finally {
     Set-Location $originalLocation
     Remove-Item -LiteralPath $work -Recurse -Force

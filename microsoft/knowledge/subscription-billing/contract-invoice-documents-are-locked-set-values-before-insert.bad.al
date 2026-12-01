@@ -8,6 +8,6 @@ codeunit 50112 "Region Dimension Billing"
     local procedure SetRegionAfterInsert(CustomerContractLine: Record "Cust. Sub. Contract Line"; SalesLine: Record "Sales Line")
     begin
         SalesLine.Validate("Shortcut Dimension 2 Code", CustomerContractLine."Region Code");
-        SalesLine.Modify(true); // error: dimensions of a contract-linked line cannot change
+        SalesLine.Modify(true);
     end;
 }

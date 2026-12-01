@@ -20,7 +20,7 @@ So the BC-side update events run only when Shopify is the master. `Shpfy Custome
 
 The integration events on `Shpfy Customer Events` (codeunit 30115) and `Shpfy Product Events` behave like this:
 
-- `OnAfterCreateCustomer(Shop, var ShopifyCustomerAddress, var Customer)`: the customer was inserted from the template, filled from the default address and modified. The link to the Shopify customer is stored only afterwards. It is raised even when a subscriber to `OnBeforeCreateCustomer` handled the creation.
+- `OnAfterCreateCustomer(Shop, var ShopifyCustomerAddress, var Customer)`: in the normal path the customer has been saved and the Shopify links have already been stored. The event also runs when a subscriber to `OnBeforeCreateCustomer` handles creation; in that case the handler is responsible for the links.
 - `OnAfterUpdateCustomer(Shop, var ShopifyCustomer, var Customer)`: raised after `Customer.Modify`, also when `OnBeforeUpdateCustomer` was handled. The standard update overwrites name, contact, address, country, county, post code, city, phone, e-mail and tax area fields. It never touches extension fields.
 - `OnBeforeFindMapping(Direction, var ShopifyCustomer, var Customer, var Handled)`: for the Shopify-to-BC direction, a handled call returns whether `ShopifyCustomer."Customer SystemId"` is filled. The connector does not save that link for you. `OnAfterFindMapping` and the customer template events are `[InternalEvent]`.
 - `OnAfterCreateItem(Shop, var ShopifyProduct, ShopifyVariant, var Item)`: the item was inserted from the item template and modified. `OnBeforeFindItemTemplate` and `OnAfterFindItemTemplate` are integration events, unlike the customer template events.
