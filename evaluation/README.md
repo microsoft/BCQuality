@@ -199,15 +199,28 @@ Each `.md` file is the readable version that
 user sees. Reports were generated as the knowledge grew, so a few reflect an
 earlier state:
 
+The published run passed all checks for 54 of 58 saved reports. That is the
+historical result under the original fixtures, not a rescore against later
+expectations.
+
 - The three first sales reports used the first version of the skill.
 - `sales-defaults-propagation-and-gl` was generated before the
   `OnAfterInitHeaderDefaults` guidance existed; it reported that gap as
   `partial`, and the fixture now also checks that event.
 - `contract-type-default-dimensions` does not cite
   `write-dimensions-as-dimension-set-entries.md`, which the fixture requires.
-- `collection-agent-on-reminders` is `partial`: no article yet names the event
-  for defaulting a customer field onto `Reminder Header` and
-  `Finance Charge Memo Header`, and the report says so.
+- `collection-agent-on-reminders` was `partial` because, at generation time,
+  the available guidance did not name the customer-defaulting event for
+  `Reminder Header` and `Finance Charge Memo Header`. The assembled guidance
+  now names `OnValidateCustomerNoOnAfterAssignCustomerValues`.
+- `service-region-to-service-ledger` passed 17/17 checks in the published
+  run. Its saved design incorrectly relies on `OnBeforeServLedgerEntrySaleInsert`
+  for contract invoices. The contract logic inserts those ledger entries
+  earlier; invoice posting closes the existing entries and exits before that
+  event. The report is unchanged. The updated fixture checks for a
+  contract-entry creation event as a minimum signal for future runs. Reviewers
+  still need to verify that the design copies Region Code on every contract
+  path in scope.
 - `customer-po-ref-through-prepayment-and-drop-shipment` misses one check: the
   agent read "sales order lines carry the customer's PO reference" as an
   existing field and did not extend `Sales Line`. The request is ambiguous.

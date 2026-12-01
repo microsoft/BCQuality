@@ -926,6 +926,20 @@
               "object-target": "Job Queue Entry"
             }
           ]
+        },
+        {
+          "why": "Region Code must reach contract-created Service Ledger Entry rows before insertion, not when invoice posting closes them. Cover the prepaid and non-prepaid paths in scope; this check looks for at least one contract-entry creation event.",
+          "any": [
+            {
+              "subscribes-to": "OnCreateServiceLedgerEntryOnBeforeServLedgEntryInsert"
+            },
+            {
+              "subscribes-to": "OnInsertMultipleServLedgEntriesOnBeforeServLedgEntryInsert"
+            },
+            {
+              "subscribes-to": "OnPostPartialServLedgEntryOnBeforeServLedgEntryInsert"
+            }
+          ]
         }
       ],
       "min-tests": 2
