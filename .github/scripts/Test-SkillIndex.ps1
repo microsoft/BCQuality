@@ -98,7 +98,18 @@ try {
         'microsoft/skills/review/al-telemetry-review.md',
         'microsoft/skills/review/al-scm-review.md',
         'microsoft/skills/review/al-finance-review.md',
-        'microsoft/skills/review/al-xmlport-review.md'
+        'microsoft/skills/review/al-xmlport-review.md',
+        'microsoft/skills/review/al-sales-purchase-review.md',
+        'microsoft/skills/review/al-warehouse-review.md',
+        'microsoft/skills/review/al-inventory-review.md',
+        'microsoft/skills/review/al-manufacturing-review.md',
+        'microsoft/skills/review/al-projects-review.md',
+        'microsoft/skills/review/al-finance-extensions-review.md',
+        'microsoft/skills/review/al-service-review.md',
+        'microsoft/skills/review/al-e-documents-review.md',
+        'microsoft/skills/review/al-shopify-review.md',
+        'microsoft/skills/review/al-subscription-billing-review.md',
+        'microsoft/skills/review/al-pricing-review.md'
     )
     $review = @($skills | Where-Object id -eq 'al-code-review')
     $knowledge = @($skills | Where-Object id -eq 'al-knowledge')
@@ -153,6 +164,12 @@ try {
     }
     if (@($guidance[0].subSkills).Count) {
         throw 'al-development-plan must remain a leaf action skill.'
+    }
+
+    $designCandidates = @($skills | Where-Object { 'feature-request' -in $_.inputs -and 'al' -in $_.filters.technologies })
+    if ($designCandidates.Count -ne 1 -or $designCandidates[0].id -ne 'al-feature-design' -or
+        (@($designCandidates[0].outputs) -join ',') -cne 'feature-design-report') {
+        throw 'An AL feature request must admit only al-feature-design with a feature-design-report output.'
     }
 
     $minimalGuidanceReport = @{
