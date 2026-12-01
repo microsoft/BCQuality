@@ -16,9 +16,33 @@ application-area: [all]
 
 Reviews AL source changes against the `data-modeling` knowledge domain in BCQuality and emits a findings report. This is a leaf action skill: it invokes no sub-skills. It is one of the skills composed by `al-code-review`.
 
-An orchestrator invokes this skill with a `pr-diff`, `file-path`, or `folder-path`. Data-modeling findings are narrow by design — they apply when the review scope contains setup or master tables, their card pages, primary keys, number-series assignment, block enforcement, audit fields, document print/email/Post-and-Send actions, `Navigate` page subscribers, Report Selection registration or dispatch, price-calculation/price-source extensibility, code that reads or writes sales/purchase/service line price and amount fields, `TransferFields`-based posting-cascade field mirroring, `TableRelation` field-length design, barcode/report-layout font-provider usage, dimension wiring, journal-based posting-routine structure, Item Ledger Entry document-number lookups after a combined sales post, code that reads a `Blob` field's stream, or code that inserts or deletes master/reference records.
+An orchestrator invokes this skill with a `pr-diff`, `file-path`, or `folder-path`.
+Data-modeling findings are narrow by design — they apply when the review scope contains
+setup or master tables,
+their card pages,
+primary keys,
+number-series assignment,
+block enforcement,
+audit fields,
+document print/email/Post-and-Send actions,
+`Navigate` page subscribers,
+Report Selection registration or dispatch,
+price-calculation/price-source extensibility,
+code that reads or writes sales/purchase/service line price and amount fields,
+`TransferFields`-based posting-cascade field mirroring,
+`TableRelation` field-length design,
+barcode/report-layout font-provider usage,
+dimension wiring,
+journal-based posting-routine structure,
+Item Ledger Entry document-number lookups after a combined sales post,
+code that reads a `Blob` field's stream,
+or code that inserts or deletes master/reference records.
 
-It also applies when a business-facing field or consumer derives unresolved-work or completion status from the existence or absence of queue, log, staging, or buffer records, when a changed cleanup path deletes records used by such a consumer, or when custom code cleans up sales header document attachments. This includes consumer-only changes without schema edits. The skill returns `not-applicable` when none of those apply.
+It also applies when a business-facing field or consumer derives unresolved-work or completion status from the existence or absence of queue, log, staging, or buffer records,
+when a changed cleanup path deletes records used by such a consumer,
+or when custom code cleans up sales header document attachments.
+This includes consumer-only changes without schema edits.
+The skill returns `not-applicable` when none of those apply.
 
 ## Source
 
@@ -110,7 +134,22 @@ Outcome selection:
 
 - `completed` — the skill evaluated every worklist item.
 - `no-knowledge` — no applicable data-modeling knowledge survived filtering.
-- `not-applicable` — the diff touches no setup/master table, page, key, numbering, block-check, or audit-field surface, and no document print/email/Post-and-Send action, `Navigate` subscriber, Report Selection registration/dispatch, price-calculation/price-source extensibility point, sales/purchase/service line price or amount read/write, posting-cascade `TransferFields` mirroring, `TableRelation` field length, barcode/report-font-provider usage, dimension wiring, posting-routine structure, Item-Ledger-Entry-document-number surface, `Blob` stream read, master/reference-record insert/delete call, sales-header attachment cleanup, or the technical-record existence/cleanup dependency described in the opening scope (including consumer-only changes).
+- `not-applicable` — the diff touches no setup/master table, page, key, numbering, block-check, or audit-field surface,
+  and no document print/email/Post-and-Send action,
+  `Navigate` subscriber,
+  Report Selection registration/dispatch,
+  price-calculation/price-source extensibility point,
+  sales/purchase/service line price or amount read/write,
+  posting-cascade `TransferFields` mirroring,
+  `TableRelation` field length,
+  barcode/report-font-provider usage,
+  dimension wiring,
+  posting-routine structure,
+  Item-Ledger-Entry-document-number surface,
+  `Blob` stream read,
+  master/reference-record insert/delete call,
+  sales-header attachment cleanup,
+  or the technical-record existence/cleanup dependency described in the opening scope (including consumer-only changes).
 - `partial` — a budget was hit before the worklist was exhausted.
 - `failed` — an unrecoverable error occurred.
 
