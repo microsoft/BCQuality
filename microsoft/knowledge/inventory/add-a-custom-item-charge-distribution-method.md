@@ -22,7 +22,9 @@ The menu event runs only when the charge has more than one assignment line. With
 
 ## Best Practice
 
-Append one caption, from your own label, to `SuggestItemChargeMenuTxt` with a leading comma. In `OnAssignItemCharges`, act only when `SelectionTxt` equals that caption. Fill `"Qty. to Assign"` and `"Amount to Assign"` on every assignment line in the filtered set the event passes, round amounts with the currency's rounding precision, and set `ItemChargesAssigned` to true. Implement both the purchase and the sales codeunit when the method applies to both.
+Append one caption, from your own label, to `SuggestItemChargeMenuTxt` with a leading comma. In `OnAssignItemCharges`, act only when `SelectionTxt` equals that caption. On purchase assignments, exclude lines that `PurchLineInvoiced()` marks ineligible. Allocate the requested quantity and amount over eligible lines, subtract each rounded share from the remaining totals, and assign the final remainder to the last eligible line. Restore `"Qty. to Handle"` and `"Amount to Handle"` alongside the assignment fields; the caller clears all four before suggesting. Set `ItemChargesAssigned` only after distributing both totals. Implement both codeunits when the method applies to both sales and purchases.
+
+Verify that three equal eligible factors distribute an amount of 10.00 in a currency with 0.01 precision, with the assigned and handled amounts both totaling 10.00. An already-invoiced line must not get a share.
 
 The caption must not contain a comma, because the menu is split on commas. Compare against the same label value in both events; the standard captions are translated, so never match on a literal English word.
 

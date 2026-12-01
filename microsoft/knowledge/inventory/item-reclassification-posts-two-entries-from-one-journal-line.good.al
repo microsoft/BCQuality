@@ -34,7 +34,7 @@ codeunit 50160 "Storage Zone Reclass Posting"
 {
     // Runs for every entry, including each positive transfer entry, before its side-specific values are set.
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Item Jnl.-Post Line", 'OnAfterInitItemLedgEntry', '', false, false)]
-    local procedure CopyStorageZone(var NewItemLedgEntry: Record "Item Ledger Entry"; var ItemJournalLine: Record "Item Journal Line"; var ItemLedgEntryNo: BigInteger)
+    local procedure CopyStorageZone(var NewItemLedgEntry: Record "Item Ledger Entry"; var ItemJournalLine: Record "Item Journal Line")
     begin
         NewItemLedgEntry."Storage Zone" := ItemJournalLine."Storage Zone";
     end;

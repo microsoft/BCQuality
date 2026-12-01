@@ -13,18 +13,18 @@ application-area: [all]
 
 Lot and serial numbers on an unposted source line are not fields of the line. They are `Reservation Entry` rows that point to the line through `Source Type`, `Source Subtype`, `Source ID`, `Source Batch Name`, `Source Prod. Order Line` and `Source Ref. No.`. When an item journal line posts, `Item Jnl.-Post Line` reads those entries through `"Item Tracking Management".RetrieveItemTracking`, sums them per lot and serial, and splits the line into one item ledger entry per tracking combination.
 
-The Item Tracking Lines page creates these entries with codeunit `"Create Reserv. Entry"`: `CreateReservEntryFor` sets the source, quantities and tracking, `SetDates` sets warranty and expiration dates, and `CreateEntry` inserts the row with a reservation status. `CreateReservEntryFor` applies the sign of the source itself, so callers pass positive quantities. The page uses status `Surplus` for order-network sources such as sales and purchase order lines, and `Prospect` for other sources such as journal lines; `"Item Tracking Management".IsOrderNetworkEntity` makes that decision.
+The Item Tracking Lines page creates these entries with codeunit `"Create Reserv. Entry"`: `CreateReservEntryFor` sets the source, quantities and tracking, `SetDates` sets warranty and expiration dates, and `CreateEntry` inserts the row with a reservation status. `CreateReservEntryFor` applies `SignFactor` to the input quantities; that factor derives from the source type and subtype, not the actual journal quantity. The page uses status `Surplus` for order-network sources such as sales and purchase order lines, and `Prospect` for other sources such as journal lines; `"Item Tracking Management".IsOrderNetworkEntity` makes that decision.
 
 ## Best Practice
 
 A feature that assigns lots or serials from code, for example from a scanner or an import, follows the same calls as the page:
 
 1. Put the tracking values on a `Reservation Entry` variable with its tracking fields, such as `"Lot No."`.
-2. Call `CreateReservEntryFor` with the source identity of the line, its quantity per unit of measure, and the positive quantity and base quantity to track.
+2. Call `CreateReservEntryFor` with the source identity, quantity per unit of measure, and source-relative tracking quantities. Do not remove the sign from a negative journal quantity: for example, a negative Positive Adjmt. needs a negative input before the subtype factor is applied. The sample only supports positive journal quantities and rejects zero or negative quantities explicitly.
 3. Call `SetDates` when the item tracking code needs expiration or warranty dates.
 4. Call `CreateEntry` with item, variant, location and description from the line, and the status the page would use for that source.
 
-Validate that the tracked base quantity does not exceed the line's base quantity before calling. Moving existing tracking between two document lines is a different operation; see [transfer item tracking through source reservation codeunits](../scm/transfer-item-tracking-through-source-reservation-codeunits.md).
+Validate that the tracking quantity's magnitude does not exceed the source line's quantity, and keep the source-relative sign when supporting negative quantities. Moving existing tracking between two document lines is a different operation; see [transfer item tracking through source reservation codeunits](../scm/transfer-item-tracking-through-source-reservation-codeunits.md).
 
 See sample: [`assign-lot-and-serial-tracking-from-code-through-create-reserv-entry.good.al`](assign-lot-and-serial-tracking-from-code-through-create-reserv-entry.good.al).
 

@@ -10,7 +10,9 @@ codeunit 50170 "Scanner Lot Assignment"
         EntryStatus: Enum "Reservation Status";
     begin
         ItemJournalLine.TestField("Item No.");
-        if (QuantityBase <= 0) or (QuantityBase > Abs(ItemJournalLine."Quantity (Base)")) then
+        if ItemJournalLine."Quantity (Base)" <= 0 then
+            Error(UnsupportedSourceQuantityErr);
+        if (QuantityBase <= 0) or (QuantityBase > ItemJournalLine."Quantity (Base)") then
             Error(InvalidQuantityErr);
 
         ForReservationEntry."Lot No." := LotNo;
@@ -31,4 +33,5 @@ codeunit 50170 "Scanner Lot Assignment"
 
     var
         InvalidQuantityErr: Label 'The quantity to track must be positive and not exceed the journal line quantity.';
+        UnsupportedSourceQuantityErr: Label 'This lot assignment requires a positive journal line quantity.';
 }

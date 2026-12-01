@@ -4,7 +4,7 @@
 codeunit 50161 "Storage Zone Reclass Bad"
 {
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Item Jnl.-Post Line", 'OnAfterInitItemLedgEntry', '', false, false)]
-    local procedure CopyStorageZone(var NewItemLedgEntry: Record "Item Ledger Entry"; var ItemJournalLine: Record "Item Journal Line"; var ItemLedgEntryNo: BigInteger)
+    local procedure CopyStorageZone(var NewItemLedgEntry: Record "Item Ledger Entry"; var ItemJournalLine: Record "Item Journal Line")
     begin
         // Every transfer entry is still negative and at the old location here,
         // so the positive entry never gets the new value.

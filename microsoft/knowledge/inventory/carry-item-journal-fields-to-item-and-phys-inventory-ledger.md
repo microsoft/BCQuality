@@ -25,7 +25,7 @@ See sample: [`carry-item-journal-fields-to-item-and-phys-inventory-ledger.good.a
 
 ## Anti Pattern
 
-Give the field the same number on `Phys. Inventory Ledger Entry` and expect it to be copied: the entry is built field by field, so it stays empty. Reading from `LastSplitItemJournalLine` gives the values of the last lot only. Patching ledger entries after posting by document number edits posted entries outside the posting engine.
+Give the field the same number on `Phys. Inventory Ledger Entry` and expect it to be copied: the entry is built field by field, so it stays empty. Do not treat a quantity or lot/serial value from `LastSplitItemJournalLine` as representing the whole count. An extension field copied unchanged to each split, like `Count Team Code`, is not lost when read from the last split. The bad sample's defect is patching posted item ledger entries by document number rather than copying the value during posting.
 
 See sample: [`carry-item-journal-fields-to-item-and-phys-inventory-ledger.bad.al`](carry-item-journal-fields-to-item-and-phys-inventory-ledger.bad.al).
 

@@ -1,5 +1,5 @@
 ---
-bc-version: [all]
+bc-version: [28..]
 domain: inventory
 keywords: [item-reclassification-journal, item-journal-line, entry-type-transfer, new-location-code, inserttransferentry, onafterinititemledgentry, onbeforeinserttransferentry, item-ledger-entry, item-jnl-post-line]
 technologies: [al]
@@ -13,7 +13,7 @@ application-area: [all]
 
 A line in the item reclassification journal is an `Item Journal Line` with `Entry Type` set to `Transfer`. `Item Jnl.-Post Line` turns it into two kinds of item ledger entries. The negative entry is built by `InitItemLedgEntry` at `Location Code`. After that entry is applied, `InsertTransferEntry` creates the positive entry. Unless the item uses average cost, it creates one positive entry for each entry the negative entry applies to, so one journal line can produce several positive entries.
 
-`InsertTransferEntry` also calls `InitItemLedgEntry`, so `OnAfterInitItemLedgEntry(var NewItemLedgEntry, var ItemJournalLine, var ItemLedgEntryNo)` runs for the negative entry and for every positive entry, with the same journal line. Only after that event does `InsertTransferEntry` set the positive entry's values:
+In the BC28 and BC29 W1 Base Application, `InsertTransferEntry` also calls `InitItemLedgEntry`, so `OnAfterInitItemLedgEntry` runs for the negative entry and for every positive entry, with the same journal line. Use the event signature from the target symbols; the samples omit the unused entry-number parameter, which is `Integer` in those releases. Only after that event does `InsertTransferEntry` set the positive entry's values:
 
 - `Quantity` becomes the applied quantity. `InitItemLedgEntry` gave every transfer entry the negated journal quantity, so for a normal positive journal line it is negative.
 - `Location Code` comes from `New Location Code`.
