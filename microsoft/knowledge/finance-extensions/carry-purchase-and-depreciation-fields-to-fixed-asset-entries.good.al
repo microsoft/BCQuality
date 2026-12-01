@@ -2,7 +2,7 @@
 // Purchase header field to FA ledger entries, and the same value on depreciation lines
 // whatever the depreciation book's G/L integration.
 // Assumes field 50300 "Asset Project Code" Code[20] on "Purchase Header", "Gen. Journal Line",
-// "FA Journal Line" and "FA Ledger Entry", and a setup function GetDefaultAssetProject().
+// "FA Journal Line" and "FA Ledger Entry". This example uses one configured project code for all depreciation.
 codeunit 50310 "Asset Project FA Sources"
 {
     [EventSubscriber(ObjectType::Table, Database::"Gen. Journal Line", 'OnAfterCopyGenJnlLineFromPurchHeader', '', false, false)]
@@ -15,6 +15,12 @@ codeunit 50310 "Asset Project FA Sources"
     local procedure CopyToFALedgerEntry(var FALedgerEntry: Record "FA Ledger Entry"; GenJournalLine: Record "Gen. Journal Line")
     begin
         FALedgerEntry."Asset Project Code" := GenJournalLine."Asset Project Code";
+    end;
+
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Make FA Ledger Entry", 'OnAfterCopyFromFAJnlLine', '', false, false)]
+    local procedure CopyFromFAJournal(var FALedgerEntry: Record "FA Ledger Entry"; FAJournalLine: Record "FA Journal Line")
+    begin
+        FALedgerEntry."Asset Project Code" := FAJournalLine."Asset Project Code";
     end;
 
     [EventSubscriber(ObjectType::Report, Report::"Calculate Depreciation", 'OnBeforeFAJnlLineInsert', '', false, false)]
@@ -31,6 +37,6 @@ codeunit 50310 "Asset Project FA Sources"
 
     local procedure GetDefaultAssetProject(): Code[20]
     begin
-        // Read the value from the feature's setup table.
+        exit('DEP-PROJECT');
     end;
 }

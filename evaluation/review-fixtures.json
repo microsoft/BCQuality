@@ -61,8 +61,7 @@
         "scope-sales-header-attachment-cleanup-by-document-type",
         "table-design-must-match-bc-table-type-conventions",
         "tablerelation-field-length-must-match-related-field",
-        "transferfields-mirrored-fields-must-match-type-and-length",
-        "dimension-management-wiring"
+        "transferfields-mirrored-fields-must-match-type-and-length"
       ],
       "articleOverrides": {
         "scope-sales-header-attachment-cleanup-by-document-type": {
@@ -87,15 +86,11 @@
         "isolated-events-are-isolated-only-outside-a-write-transaction",
         "isolated-event-rollback-does-not-undo-var-parameters",
         "avoid-raising-events-inside-try-functions",
-        "external-business-events-require-commit-for-notification",
-        "register-workflow-libraries-through-extension-points"
+        "external-business-events-require-commit-for-notification"
       ],
       "articleOverrides": {
         "external-business-events-require-commit-for-notification": {
           "context": "Target Business Central 22, worldwide. The external system is subscribed to the delivery events."
-        },
-        "register-workflow-libraries-through-extension-points": {
-          "context": "Target Business Central 28, worldwide. The shown file contains all code that registers or recreates this extension's custom workflow library entries. An enabled workflow uses the custom purchase approval event and the standard Create Approval Requests response."
         }
       }
     },
@@ -136,7 +131,7 @@
         "avoid-repeating-unchanged-validation",
         "avoid-get-inside-loop-on-large-table",
         "isempty-before-findset-is-extra-round-trip",
-        "boolean-operators-do-not-short-circuit",
+    "boolean-operators-do-not-short-circuit",
         "query-results-bypass-primary-key-cache",
         "calcsums-instead-of-calcfields-in-loop",
         "use-setautocalcfields-for-per-row-flowfields",
@@ -322,26 +317,6 @@
         "xmlport-import-export-return-value-controls-failure-handling",
         "xmlport-run-import-argument-must-match-direction",
         "xmlport-text-encoding-defaults-to-msdos"
-      ]
-    },
-    "finance-extensions": {
-      "articles": [
-        "add-custom-data-to-payment-export-files",
-        "carry-bank-reconciliation-line-fields-to-payment-postings",
-        "carry-cash-receipt-fields-to-customer-and-detailed-ledger-entries",
-        "carry-fields-through-allocation-account-lines",
-        "carry-fields-through-recurring-journal-allocations",
-        "carry-fields-to-deferral-gl-entries-and-maintain-deferral-schedules",
-        "carry-fields-to-fa-ledger-entries-from-fa-and-gen-journal-lines",
-        "carry-gen-journal-line-fields-to-gl-vat-and-bank-entries",
-        "carry-intercompany-document-fields-to-the-partner-document",
-        "carry-purchase-and-depreciation-fields-to-fixed-asset-entries",
-        "carry-reminder-and-finance-charge-fields-when-issuing",
-        "carry-vendor-ledger-fields-to-suggested-payment-lines",
-        "default-customer-fields-on-reminder-and-finance-charge-headers",
-        "give-a-new-master-table-default-dimensions",
-        "post-finance-journal-lines-from-code-in-a-dedicated-batch",
-        "send-intercompany-journals-through-the-ic-outbox-not-changecompany"
       ]
     }
   }

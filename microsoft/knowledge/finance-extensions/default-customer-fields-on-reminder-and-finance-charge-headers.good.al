@@ -13,7 +13,7 @@ tableextension 50141 "Reminder Hdr. Dunning Contact" extends "Reminder Header"
     }
 }
 
-tableextension 50142 "Fin. Chrg. Hdr. Dunning Contact" extends "Finance Charge Memo Header"
+tableextension 50142 "Fin. Chrg. Dunning Contact" extends "Finance Charge Memo Header"
 {
     fields
     {

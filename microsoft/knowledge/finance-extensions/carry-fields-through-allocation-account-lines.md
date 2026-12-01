@@ -1,5 +1,5 @@
 ---
-bc-version: [all]
+bc-version: [23..]
 domain: finance-extensions
 keywords: [allocation-account, allocation-line, gen-journal-alloc-acc-mgt, sales-alloc-acc-mgt, purchase-alloc-acc-mgt, onbeforecreategeneraljournalline, onbeforecreatesalesline, onbeforecreatepurchaseline, transferfields]
 technologies: [al]
@@ -36,6 +36,7 @@ See sample: [`carry-fields-through-allocation-account-lines.bad.al`](carry-field
 
 ## References
 
+- [Use General Ledger Allocations (2023 release wave 2)](https://learn.microsoft.com/en-us/dynamics365/release-plan/2023wave2/smb/dynamics365-business-central/use-general-ledger-allocations-distribute-costs-revenue-more-efficiently).
 - [Gen. Journal Alloc. Acc. Mgt.](https://github.com/microsoft/BCApps/blob/e98908c676e733b5519c84e3cb2eca62ae7aeb03/src/Layers/W1/BaseApp/Finance/AllocationAccount/GenJournalAllocAccMgt.Codeunit.al).
 - [Sales Alloc. Acc. Mgt.](https://github.com/microsoft/BCApps/blob/e98908c676e733b5519c84e3cb2eca62ae7aeb03/src/Layers/W1/BaseApp/Finance/AllocationAccount/Sales/SalesAllocAccMgt.Codeunit.al).
 - [Purchase Alloc. Acc. Mgt.](https://github.com/microsoft/BCApps/blob/e98908c676e733b5519c84e3cb2eca62ae7aeb03/src/Layers/W1/BaseApp/Finance/AllocationAccount/Purchase/PurchaseAllocAccMgt.Codeunit.al).
