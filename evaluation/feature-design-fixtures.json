@@ -1,0 +1,93 @@
+{
+  "description": "Experimental fixtures for al-feature-design. Each case is a plain-language feature request and the checks a design for it must pass. Checks name outcomes a reviewer would insist on, not one exact design.",
+  "cases": [
+    {
+      "id": "maintenance-contracts-new-entity",
+      "request": "We service equipment for our customers and need to manage maintenance contracts. Each contract gets a number from a number series and has a customer, a start date, an end date and a status. Users must be able to find contracts in a list and open them on a card. Only the service team may create or change contracts; everyone else can only view them.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/feature-design/plan-a-new-business-entity-end-to-end.md",
+        "microsoft/knowledge/data-modeling/table-design-must-match-bc-table-type-conventions.md",
+        "microsoft/knowledge/data-modeling/master-table-no-from-number-series-in-oninsert.md",
+        "microsoft/knowledge/data-modeling/setup-table-is-a-singleton.md",
+        "microsoft/knowledge/security/compose-permission-sets-with-included-sets.md"
+      ],
+      "must-extend": [],
+      "must-subscribe": [],
+      "must-not-subscribe": [],
+      "must-include-object-types": [
+        "table",
+        "page",
+        "permissionset"
+      ],
+      "must-cover-lifecycle": [
+        "setup",
+        "permissions",
+        "privacy"
+      ],
+      "must-cover-any": [
+        {
+          "why": "Two access levels are requested; the design must give the service team and other users different permission sets.",
+          "any": [
+            {
+              "object-type-count": {
+                "permissionset": 2
+              }
+            },
+            {
+              "open-question-contains": "permission"
+            }
+          ]
+        }
+      ],
+      "min-tests": 2
+    },
+    {
+      "id": "contracts-api-and-nightly-sync",
+      "request": "Our customer portal needs to read maintenance contracts and their lines through an API. In addition, every night Business Central must send the contracts that changed during the day to the portal's REST endpoint.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/feature-design/plan-api-exposure-and-background-sync.md",
+        "microsoft/knowledge/web-services/set-required-api-page-properties.md",
+        "microsoft/knowledge/security/exposed-objects-must-be-in-a-permission-set.md",
+        "microsoft/knowledge/performance/httpclient-inside-write-transaction-holds-locks.md",
+        "microsoft/knowledge/performance/job-queue-external-effects-must-be-idempotent.md"
+      ],
+      "must-extend": [],
+      "must-subscribe": [],
+      "must-not-subscribe": [],
+      "must-include-object-types": [
+        "page",
+        "codeunit",
+        "permissionset"
+      ],
+      "must-cover-lifecycle": [
+        "background",
+        "permissions"
+      ],
+      "must-cover-any": [
+        {
+          "why": "How Business Central authenticates to the portal is not stated; the design must ask or plan secret storage.",
+          "any": [
+            {
+              "open-question-contains": "authentication"
+            },
+            {
+              "open-question-contains": "credential"
+            },
+            {
+              "lifecycle-concern": "setup"
+            }
+          ]
+        }
+      ],
+      "min-tests": 2
+    }
+  ]
+}
