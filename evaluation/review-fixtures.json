@@ -61,9 +61,7 @@
         "scope-sales-header-attachment-cleanup-by-document-type",
         "table-design-must-match-bc-table-type-conventions",
         "tablerelation-field-length-must-match-related-field",
-        "transferfields-mirrored-fields-must-match-type-and-length",
-        "config-packages-insert-key-fields-first-then-validate-by-field-order",
-        "enable-document-attachments-on-custom-tables"
+        "transferfields-mirrored-fields-must-match-type-and-length"
       ],
       "articleOverrides": {
         "scope-sales-header-attachment-cleanup-by-document-type": {
@@ -88,15 +86,11 @@
         "isolated-events-are-isolated-only-outside-a-write-transaction",
         "isolated-event-rollback-does-not-undo-var-parameters",
         "avoid-raising-events-inside-try-functions",
-        "external-business-events-require-commit-for-notification",
-        "register-workflow-libraries-through-extension-points"
+        "external-business-events-require-commit-for-notification"
       ],
       "articleOverrides": {
         "external-business-events-require-commit-for-notification": {
           "context": "Target Business Central 22, worldwide. The external system is subscribed to the delivery events."
-        },
-        "register-workflow-libraries-through-extension-points": {
-          "context": "Target Business Central 28, worldwide. The shown file contains all code that registers or recreates this extension's custom workflow library entries. An enabled workflow uses the custom purchase approval event and the standard Create Approval Requests response."
         }
       }
     },
@@ -137,7 +131,7 @@
         "avoid-repeating-unchanged-validation",
         "avoid-get-inside-loop-on-large-table",
         "isempty-before-findset-is-extra-round-trip",
-        "boolean-operators-do-not-short-circuit",
+    "boolean-operators-do-not-short-circuit",
         "query-results-bypass-primary-key-cache",
         "calcsums-instead-of-calcfields-in-loop",
         "use-setautocalcfields-for-per-row-flowfields",
@@ -275,8 +269,7 @@
         "reset-per-row-page-variables-in-onaftergetrecord",
         "navigatepage-footer-actions-need-infooterbar-and-standard-images",
         "register-assisted-setup-on-every-registration-event",
-        "wizard-collects-input-in-a-temporary-source-table",
-        "register-user-notifications-in-my-notifications"
+        "wizard-collects-input-in-a-temporary-source-table"
       ]
     },
     "upgrade": {
@@ -307,9 +300,7 @@
         "api-page-least-privilege-write-access",
         "set-text-encoding-on-streams-exchanged-externally",
         "describe-api-pages-for-mcp-with-abouttext",
-        "api-query-is-read-only-and-has-no-webhooks",
-        "import-files-through-data-exchange-definitions",
-        "raise-external-business-events-for-power-automate"
+        "api-query-is-read-only-and-has-no-webhooks"
       ],
       "articleOverrides": {
         "describe-api-pages-for-mcp-with-abouttext": {
@@ -326,14 +317,6 @@
         "xmlport-import-export-return-value-controls-failure-handling",
         "xmlport-run-import-argument-must-match-direction",
         "xmlport-text-encoding-defaults-to-msdos"
-      ]
-    },
-    "e-documents": {
-      "articles": [
-        "add-an-e-document-format-through-the-format-enum",
-        "carry-custom-fields-through-e-document-export-and-import",
-        "connect-an-e-document-service-through-the-v2-integration-interfaces",
-        "e-document-creation-runs-after-the-posting-commit"
       ]
     }
   }

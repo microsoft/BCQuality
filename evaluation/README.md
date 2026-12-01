@@ -2,7 +2,35 @@
 
 The evaluation is convention-driven. The harness discovers every `<layer>/skills/review/al-<domain>-review.md` leaf across the enabled `microsoft`, `community`, and `custom` layers. Duplicate domains resolve with `custom > community > microsoft` precedence. For each selected leaf, the harness finds paired knowledge across the same layers, applies the same precedence to duplicate article slugs, selects the first article (by filename) with both `.bad.al` and `.good.al` companions, and derives the expected positive and clean control automatically. Adding a conforming leaf requires no scoring-contract edit.
 
-`review-fixtures.json` contains only global thresholds and optional exceptional overrides. An override may select a different `article`, add context when the generic convention cannot express a scenario, or use an `articles` array when one domain needs explicit regression coverage for several paired articles. Specify either `article` or `articles`, not both. The first selected article retains the stable `<domain>-bad` and `<domain>-good` manifest IDs; additional articles use slug-qualified IDs. Overrides should remain empty in the normal case.
+`review-fixtures.json` retains global thresholds, waivers, comment handling,
+domain-wide contexts and legacy selections. Its overrides may specify either
+`article` or an ordered `articles` array, not both. Do not reorder existing
+selections: the first article retains the stable `<domain>-bad` and
+`<domain>-good` manifest IDs; additional articles use slug-qualified IDs.
+
+For a new paired article, add **one article-local registration** at
+`evaluation/articles/<domain>/<article-slug>.json`. Use `{}` to select the
+pair, or supply `context` and optional `cleanContexts` as described below.
+Do not also add it to the central legacy list. Registrations append in ordinal
+slug order after legacy selections; without an explicit legacy selection, the
+convention-selected first pair remains the anchor. Two independent additions
+then create different files rather than editing the same array/object boundary.
+
+`tools/Read-ReviewFixtureManifest.ps1 -Root .` returns the effective configuration
+used by the harness and context tests. An explicit `-ManifestPath` on either
+the reader or harness remains a **complete snapshot** and does not load local
+registrations. To save one:
+
+```powershell
+& .\tools\Read-ReviewFixtureManifest.ps1 -Root . |
+    ConvertTo-Json -Depth 20 | Set-Content "$env:TEMP\review-fixtures-snapshot.json"
+```
+
+Registration paths must use lowercase hyphenated domain/article names.
+Their JSON must be an object with only `context` and `cleanContexts`.
+Duplicate JSON keys, duplicate legacy selections, conflicting legacy article
+contexts, missing pairs, and invalid metadata fail explicitly. Keep evaluation
+metadata here, not in knowledge frontmatter or production retrieval indexes.
 
 CI also measures selected paired articles against every effective article that
 has both AL companions. A changed paired article must be selected by the
@@ -11,7 +39,9 @@ deterministic regression, add a narrow `coverageWaivers` entry with its exact
 article path and a non-empty reason. Waivers are reviewable exceptions, not a
 substitute for domain coverage. The generated coverage report includes totals
 and per-domain ratios; the ratio is informational, while changed-file coverage
-is mandatory.
+is mandatory. A registration-only edit or deletion also checks its associated
+effective pair, so removing registration cannot silently remove changed coverage.
+Renames are collected as deletion plus addition, preserving both article paths.
 
 On pull requests, changed paths are measured from the first parent of the
 checked-out synthetic merge to that merge, so coverage uses the base actually
@@ -26,14 +56,16 @@ Model-facing preparation hashes case IDs, neutralizes `Good`/`Bad` object-name t
 One kind of full-line comment is kept in every sample, the standalone BDD tag line: `//`, optional spaces or tabs, then one of the uppercase tags `[FEATURE]`, `[SCENARIO]`, `[GIVEN]`, `[WHEN]` or `[THEN]`, followed by a space, a tab or the end of the line. These tags are the evidence the testing articles read (`test-feature-scenario-tags`, `given-blocks-must-cover-full-precondition-chain`, `test-one-when-per-test`), so every selected testing sample with `[Test]` procedures carries them, except the untagged `test-feature-scenario-tags` positive. Other case or spelling (`[Given]`), longer tokens (`[WHENEVER]`), punctuation after the bracket (`[WHEN]:`), `///` comments and tags after code are not tag lines; inline comments after code are never removed. A kept tag line reaches the model, so it must describe the step neutrally and on one line: validation fails when a tag line in a selected sample contains `Good`, `Bad` or `anti-pattern`, checked before neutralization, and an explanation for human readers belongs in an ordinary comment line, which preparation removes. The patterns live in `tools/Review-FixtureText.ps1`.
 
 When applicability depends on deployment facts that AL cannot establish, use
-`articleOverrides` within the domain override, keyed by a selected article's
-exact slug (without `.md`). Each entry requires a non-empty `context` string.
-It replaces the domain-wide context for that article's positive and clean pair
+the article-local registration's non-empty `context` string. For example,
+the existing workflow registration lives at
+`articles/events/register-workflow-libraries-through-extension-points.json`.
+Legacy `articleOverrides` within domain overrides remain supported.
+Article-specific context replaces the domain-wide context for that positive and clean pair
 and survives in all prepared request formats. Include all necessary deployment
 facts, but no expected finding, article path, fix, or assessment of code quality.
 Other selected articles retain their existing domain context, if any.
 
-An article entry can also supply `cleanContexts`, an object mapping lowercase
+The registration can also supply `cleanContexts` alongside `context`, an object mapping lowercase
 hyphenated control names to non-empty context strings. Each control reuses the
 article's `.bad.al` source with that context and expects no findings. Its stable
 manifest ID is `<domain>-<slug>-clean-<name>`; model-facing IDs remain opaque.
@@ -125,9 +157,18 @@ This credential-free check proves every selected leaf maps to a same-named knowl
 To reproduce the changed-file gate and emit the same measurable report as CI:
 
 ```powershell
-git diff --name-only origin/main...HEAD | Set-Content .changed-paths.txt
-pwsh ./tools/Test-ReviewFixtures.ps1 -Root . -ChangedPathsFile .changed-paths.txt -CoverageReportPath .coverage.json
+$head = git rev-parse HEAD
+$base = git merge-base origin/main $head
+& .\.github\scripts\Get-ReviewChangedPaths.ps1 -EventName push `
+    -CommitSha $head -BaseSha $base -OutputPath "$env:TEMP\changed-paths.txt"
+pwsh .\tools\Test-ReviewFixtures.ps1 -Root . `
+    -ChangedPathsFile "$env:TEMP\changed-paths.txt" `
+    -CoverageReportPath "$env:TEMP\review-coverage.json"
 ```
+
+Run this after committing the changes. For an actual two-parent PR test merge,
+use `-EventName pull_request` and its full SHA instead: the collector derives
+the tested base from its first parent, not stale PR event metadata.
 
 ## Run a fast-model evaluation
 

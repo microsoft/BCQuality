@@ -1,5 +1,5 @@
 ---
-bc-version: [all]
+bc-version: [22..]
 domain: web-services
 keywords: [external-business-event, externalbusinessevent, eventcategory, power-automate, requiredpermissions, business-event-versioning, obsolete, dataverse, notification-after-commit]
 technologies: [al]
@@ -23,7 +23,7 @@ Subscribers bind to the event by its name and version, and read the payload by p
 - Declare each event in one codeunit, with an explicit version such as `'1.0'` from the first release. Pass identifiers and small values: the record `SystemId`, a status enum, a document number, an API or web client URL. The flow reads details back through the API.
 - Add the optional `RequiredPermissions` attribute when subscribers must hold a specific permission.
 - Raise the event from a subscriber to an existing event that fires when the business action happens. `E-Document Business Events` raises `EDocumentStatusChanged` from `OnAfterModifyEDocumentStatus` on `E-Document Processing`.
-- To change the payload, add a new procedure with the same name and a higher version, raise both, and mark the old one `[Obsolete]` with `[OBSOLETE]` at the start of its display name. Remove it in a later release.
+- To change the payload, add a new procedure with the same name and a higher version and raise both. From BC26, the documented deprecation procedure is to mark the old one `[Obsolete]` with `[OBSOLETE]` at the start of its display name and remove it in a later release. The good sample demonstrates that BC26+ procedure; keep the old contract on BC22–25.
 
 See sample: [`raise-external-business-events-for-power-automate.good.al`](raise-external-business-events-for-power-automate.good.al).
 

@@ -1,5 +1,5 @@
 ---
-bc-version: [all]
+bc-version: [26..]
 domain: e-documents
 keywords: [service-integration, idocumentsender, idocumentreceiver, idocumentresponsehandler, sendcontext, receivecontext, e-document-integration-log, sending-error, e-document-connector]
 technologies: [al]
@@ -29,7 +29,7 @@ The status only depends on errors. A connector that gets a failed HTTP response 
 
 Bind `IDocumentSender` and `IDocumentReceiver` in the enum extension. Implement `IDocumentResponseHandler` on the sender codeunit only when the service confirms asynchronously.
 
-In `Send`, read the file with `SendContext.GetTempBlob()`. Send with local request and response variables. Store both with `SendContext.Http().SetHttpRequestMessage` and `SetHttpResponseMessage`. If `HttpClient.Send` returns false or the status code is not a success, raise an error or log one with `"E-Document Error Helper"`. Use `SendContext.Status().SetStatus` only to choose a different success status. See [check HTTP status before consuming the response body](../web-services/check-http-status-before-consuming-response-body.md).
+In `Send`, get the file with `SendContext.GetTempBlob()`, open an `InStream` with `Temp Blob.CreateInStream`, and pass it to `HttpContent.WriteFrom`. Set the content type on the content headers before assigning the content to the request. Store the request and response with `SendContext.Http().SetHttpRequestMessage` and `SetHttpResponseMessage`. If `HttpClient.Send` returns false or the status code is not a success, raise an error or log one with `"E-Document Error Helper"`. Use `SendContext.Status().SetStatus` only to choose a different success status. See [check HTTP status before consuming the response body](../web-services/check-http-status-before-consuming-response-body.md).
 
 In `DownloadDocument`, fill `ReceiveContext.GetTempBlob()` and set the name and file format.
 

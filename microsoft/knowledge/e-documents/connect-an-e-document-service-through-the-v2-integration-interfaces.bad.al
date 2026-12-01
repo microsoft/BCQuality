@@ -6,13 +6,23 @@ codeunit 50110 "Contoso E-Doc. Connector" implements IDocumentSender, IDocumentR
     var
         ContosoSendLog: Record "Contoso Send Log";
         ContosoRetryQueue: Record "Contoso Retry Queue";
+        TempBlob: Codeunit "Temp Blob";
+        Payload: InStream;
+        Content: HttpContent;
+        ContentHeaders: HttpHeaders;
         Client: HttpClient;
         Request: HttpRequestMessage;
         Response: HttpResponseMessage;
     begin
         Request.Method := 'POST';
         Request.SetRequestUri('https://contoso.example/api/documents');
-        Request.Content := SendContext.GetTempBlob().AsHttpContent('application/xml');
+        TempBlob := SendContext.GetTempBlob();
+        TempBlob.CreateInStream(Payload);
+        Content.WriteFrom(Payload);
+        Content.GetHeaders(ContentHeaders);
+        ContentHeaders.Remove('Content-Type');
+        ContentHeaders.Add('Content-Type', 'application/xml');
+        Request.Content := Content;
         Client.Send(Request, Response);
 
         ContosoSendLog.Init();

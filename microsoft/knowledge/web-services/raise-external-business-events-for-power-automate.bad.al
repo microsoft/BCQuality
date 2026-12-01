@@ -1,6 +1,6 @@
 // Demonstration only; independently authored, not copied from BaseApp.
 // Version 2 of the app edits the shipped 1.0 event in place and also calls a flow URL from the transaction.
-codeunit 50120 "Service Request Business Events"
+codeunit 50120 "Service Request Events"
 {
     // Was ('ServiceRequestApproved', ..., '1.0') with (ServiceRequestId; RequestNo) in version 1.
     [ExternalBusinessEvent('ServiceRequestApproved', 'Service request approved', 'Raised when a service request is approved.', Enum::EventCategory::"Service Requests", '2.0')]

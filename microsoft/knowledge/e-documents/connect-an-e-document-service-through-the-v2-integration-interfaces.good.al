@@ -15,6 +15,9 @@ codeunit 50110 "Contoso E-Doc. Connector" implements IDocumentSender, IDocumentR
     procedure Send(var EDocument: Record "E-Document"; var EDocumentService: Record "E-Document Service"; SendContext: Codeunit SendContext)
     var
         TempBlob: Codeunit "Temp Blob";
+        Payload: InStream;
+        Content: HttpContent;
+        ContentHeaders: HttpHeaders;
         Client: HttpClient;
         Request: HttpRequestMessage;
         Response: HttpResponseMessage;
@@ -22,7 +25,12 @@ codeunit 50110 "Contoso E-Doc. Connector" implements IDocumentSender, IDocumentR
         TempBlob := SendContext.GetTempBlob();
         Request.Method := 'POST';
         Request.SetRequestUri('https://contoso.example/api/documents');
-        Request.Content := TempBlob.AsHttpContent('application/xml');
+        TempBlob.CreateInStream(Payload);
+        Content.WriteFrom(Payload);
+        Content.GetHeaders(ContentHeaders);
+        ContentHeaders.Remove('Content-Type');
+        ContentHeaders.Add('Content-Type', 'application/xml');
+        Request.Content := Content;
         if not Client.Send(Request, Response) then
             Error('The Contoso network could not be reached.');
 

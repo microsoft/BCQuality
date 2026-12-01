@@ -18,7 +18,9 @@ Configuration packages (RapidStart) are the standard way customers load setup an
 
 Fields are processed in the `Processing Order` of `Config. Package Field`. When the table is added to a package, key fields get the first numbers and the other fields follow in field number order. So the `OnValidate` of a field with a higher number runs after, and can overwrite, a field with a lower number.
 
-Two settings on `Config. Package Table` change this per package. `Delayed Insert` validates all fields first and then calls `Insert(true)`. `Skip Table Triggers` inserts and modifies without triggers.
+If the key-only `Insert(true)` fails, `InsertRecord` clears that error and signals delayed insertion for the record. The package then processes the non-key fields and retries `Insert(true)`. A non-key `TestField` can therefore succeed on the retry when the package supplies the value; this does not require the user to enable `Delayed Insert`.
+
+The `Delayed Insert` setting takes the delayed path from the start. `Skip Table Triggers` suppresses the triggers on the ordinary insert and modify paths, not on the delayed insert path, which still calls `Insert(true)`.
 
 ## Best Practice
 
@@ -33,7 +35,7 @@ See sample: [`config-packages-insert-key-fields-first-then-validate-by-field-ord
 
 ## Anti Pattern
 
-An `OnInsert` that tests or copies non-key fields, such as `TestField("Customer No.")`, or a default from the customer. It can work on a page with `DelayedInsert = true`, where the user fills fields before the insert. In a configuration package the insert fails or stores blanks, and the user must find and set `Delayed Insert` per table to work around it. A second form is a field with a low number whose value is later overwritten by the `OnValidate` of a higher-numbered field.
+Derive a value in `OnInsert` from a non-key field when the insert can otherwise succeed. A page with `DelayedInsert = true` may supply the field before insertion, but a successful key-only package insert does not trigger a retry. The derived value stays blank or stale unless later field validation recomputes it. A separate mistake is to overwrite an imported lower-numbered field in the `OnValidate` of a higher-numbered field. Do not treat a non-key `TestField` by itself as a permanent package failure when the retry can supply the value.
 
 See sample: [`config-packages-insert-key-fields-first-then-validate-by-field-order.bad.al`](config-packages-insert-key-fields-first-then-validate-by-field-order.bad.al).
 

@@ -24,7 +24,14 @@ Use READ's **Bounded retrieval for review skills** workflow with `-Domain e-docu
 
 Apply READ's frontmatter matching rules against the task context. Use the target version from `app.json` when available and `[al]` for technologies. Retain conditionally applicable files only when configured; cap resulting confidence at `medium` and name every unknown dimension in the finding message.
 
-Return `not-applicable` when the input contains none of the following: enum extensions of `E-Document Format`, `Service Integration`, `E-Doc. Read into Draft`, `E-Doc. Proc. Customizations` or `Integration Action Type`; codeunits implementing `E-Document`, `IDocumentSender`, `IDocumentReceiver`, `IDocumentResponseHandler` or `IStructuredFormatReader`; subscribers to `EDoc PEPPOL BIS 3.0`, `E-Doc. Import`, `E-Doc. Export`, `E-Doc. Integration Management` or `E-Document Create Purch. Doc.`; table extensions of `E-Document`, `E-Document Service`, `E-Document Service Status`, `E-Doc. Service Supported Type`, `E-Document Purchase Header` or `E-Document Purchase Line`; or an app.json dependency on E-Document Core (e1d97edc-c239-46b4-8d84-6368bdf67c8b).
+Return `not-applicable` only when the input contains none of the following:
+
+- Enum extensions of `E-Document Format`, `Service Integration`, `E-Doc. Read into Draft`, `E-Doc. Proc. Customizations` or `Integration Action Type`.
+- Codeunits implementing `E-Document`, `IDocumentSender`, `IDocumentReceiver`, `IDocumentResponseHandler` or `IStructuredFormatReader`.
+- Subscribers to `EDoc PEPPOL BIS 3.0`, `E-Doc. Import`, `E-Doc. Export`, `E-Doc. Integration Management` or `E-Document Create Purch. Doc.`.
+- Standalone `OnAfterPostSalesDoc` or `OnAfterPostPurchaseDoc` subscribers that build an electronic invoice or export its XML, even without an E-Document Core dependency or interface implementation. Unrelated posting subscribers do not qualify.
+- Table extensions of `E-Document`, `E-Document Service`, `E-Document Service Status`, `E-Doc. Service Supported Type`, `E-Document Purchase Header` or `E-Document Purchase Line`.
+- An app.json dependency on E-Document Core (e1d97edc-c239-46b4-8d84-6368bdf67c8b).
 
 ## Worklist
 

@@ -1,5 +1,5 @@
 ---
-bc-version: [all]
+bc-version: [23..]
 domain: e-documents
 keywords: [e-document-format, e-document-interface, enumextension, e-document-service, e-doc-service-supported-type, e-document-error-helper, temp-blob, e-document-core]
 technologies: [al]
@@ -26,7 +26,7 @@ A service only exports a document type that has a row in `"E-Doc. Service Suppor
 
 ## Best Practice
 
-Extend `"E-Document Format"` with a value whose `Implementation` binds `"E-Document"` to your codeunit. `IEDocResponseProvider` has a default implementation, so you can leave it out.
+Extend `"E-Document Format"` with a value whose `Implementation` binds `"E-Document"` to your codeunit. From BC28, the enum also implements `IEDocResponseProvider`; it has a default implementation, so a format that does not supply a response provider can leave it out.
 
 In `Create`, read the data from the `SourceDocumentHeader` and `SourceDocumentLines` record refs passed in. They hold the mapped values, and `RecordRef.Copy` carries extension fields too. Branch on `EDocument."Document Type"` and log unsupported types with `"E-Document Error Helper".LogSimpleErrorMessage`. Implement `CreateBatch` too, even if it only logs an error, because the interface requires it.
 

@@ -21,8 +21,11 @@ codeunit 50130 "Contoso E-Doc. Format" implements "E-Document"
     var
         SalesInvoiceHeader: Record "Sales Invoice Header";
         EDocumentErrorHelper: Codeunit "E-Document Error Helper";
+        Document: XmlDocument;
         OutStr: OutStream;
     begin
+        if SourceDocumentHeader.Number() <> Database::"Sales Invoice Header" then
+            exit;
         SourceDocumentHeader.SetTable(SalesInvoiceHeader);
         if SalesInvoiceHeader."Your Reference" = '' then begin
             // Posting is already committed; record the problem on the E-Document instead.
@@ -30,7 +33,9 @@ codeunit 50130 "Contoso E-Doc. Format" implements "E-Document"
             exit;
         end;
         TempBlob.CreateOutStream(OutStr, TextEncoding::UTF8);
-        OutStr.WriteText('<Invoice><Ref>' + SalesInvoiceHeader."Your Reference" + '</Ref></Invoice>');
+        Document := XmlDocument.Create();
+        Document.Add(XmlElement.Create('Invoice', '', XmlElement.Create('Ref', '', XmlText.Create(SalesInvoiceHeader."Your Reference"))));
+        Document.WriteTo(OutStr);
     end;
 
     procedure CreateBatch(EDocumentService: Record "E-Document Service"; var EDocuments: Record "E-Document"; var SourceDocumentHeaders: RecordRef; var SourceDocumentsLines: RecordRef; var TempBlob: Codeunit "Temp Blob")

@@ -12,7 +12,8 @@ codeunit 50130 "Contoso E-Doc. Format" implements "E-Document"
         SalesInvoiceHeader: Record "Sales Invoice Header";
     begin
         SourceDocumentHeader.SetTable(SalesInvoiceHeader);
-        SalesInvoiceHeader.TestField("Your Reference"); // expected to block posting; it does not
+        // Expected to block posting; it does not.
+        SalesInvoiceHeader.TestField("Your Reference");
     end;
 
     procedure CreateBatch(EDocumentService: Record "E-Document Service"; var EDocuments: Record "E-Document"; var SourceDocumentHeaders: RecordRef; var SourceDocumentsLines: RecordRef; var TempBlob: Codeunit "Temp Blob")

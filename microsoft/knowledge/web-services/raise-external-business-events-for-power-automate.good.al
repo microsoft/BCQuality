@@ -9,7 +9,7 @@ enumextension 50120 "Service Request Event Category" extends EventCategory
     }
 }
 
-codeunit 50120 "Service Request Business Events"
+codeunit 50120 "Service Request Events"
 {
     [ExternalBusinessEvent('ServiceRequestApproved', '[OBSOLETE] Service request approved', 'Raised when a service request is approved.', Enum::EventCategory::"Service Requests", '1.0')]
     [Obsolete('Replaced by version 2.0 of ServiceRequestApproved.', '2.0')]

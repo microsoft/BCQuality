@@ -1,5 +1,5 @@
 ---
-bc-version: [all]
+bc-version: [28..]
 domain: e-documents
 keywords: [e-document-subscribers, onafterpostsalesdoc, onaftercheckandupdate, document-sending-profile, extended-e-document-service-flow, commitissuppressed, export-error, e-document-processing-phase]
 technologies: [al]
@@ -18,7 +18,7 @@ E-Document Core hooks into sales posting in two places, through its internal cod
 
 Creation needs setup. The bill-to customer's document sending profile must have `"Electronic Document"` set to `Extended E-Document Service Flow`. Its `"Electronic Service Flow"` must name an existing, enabled workflow that uses the service. The service must support the document type for the outgoing direction.
 
-Creation is skipped when `OnAfterPostSalesDoc` reports `CommitIsSuppressed`, `PreviewMode` or inventory pick and put-away posting. Core only logs the telemetry message "E-Document creation deferred". Core creates the E-Document later when the posted document is sent through its document sending profile. For inventory picks, Core creates it when the warehouse activity is completed. Purchase, service, reminder and finance charge memo posting follow the same pattern. See OnAfterPostSalesDoc runs after the posting commit.
+From BC28, the sales-posting subscriber skips creation when `OnAfterPostSalesDoc` reports `CommitIsSuppressed`, `PreviewMode` or inventory pick/put-away posting, and logs "E-Document creation deferred". Preview creates no posted document to send. After a real posting with commit suppressed, the posted document can be sent through its document sending profile once the transaction commits. For inventory picks, Core can create the E-Document on completion of the warehouse activity. Do not assume the same guard on earlier versions or in every posting subscriber.
 
 ## Best Practice
 
@@ -30,7 +30,7 @@ See sample: [`e-document-creation-runs-after-the-posting-commit.good.al`](e-docu
 
 ## Anti Pattern
 
-Raise a blocking validation error in `Create` and expect posting to stop. The invoice is already committed. The user gets a posted invoice and an E-Document in `Export Error`. Another mistake is to subscribe to `OnAfterPostSalesDoc` in the extension, look for the E-Document and fail when none is found. That subscriber may run before Core's, and Core does not create one at all when commit is suppressed.
+Raise a blocking validation error in `Create` and expect ordinary committed posting to stop. The user gets a posted invoice and an E-Document in `Export Error`. Another mistake is to subscribe to `OnAfterPostSalesDoc` in the extension, look for the E-Document and fail when none is found. That subscriber may run before Core's, and from BC28 Core skips creation in this subscriber when commit is suppressed.
 
 See sample: [`e-document-creation-runs-after-the-posting-commit.bad.al`](e-document-creation-runs-after-the-posting-commit.bad.al).
 

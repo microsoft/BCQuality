@@ -9,7 +9,11 @@ codeunit 50120 "Contoso E-Doc. Project Code"
     var
         SalesInvoiceHeader: Record "Sales Invoice Header";
         Document: XmlDocument;
-        Root: XmlElement;
+        Namespaces: XmlNamespaceManager;
+        Invoice: XmlNode;
+        ExistingCost: XmlNode;
+        NextElement: XmlNode;
+        AccountingCost: XmlElement;
         InStr: InStream;
         OutStr: OutStream;
     begin
@@ -21,9 +25,22 @@ codeunit 50120 "Contoso E-Doc. Project Code"
 
         TempBlob.CreateInStream(InStr, TextEncoding::UTF8);
         XmlDocument.ReadFrom(InStr, Document);
-        Document.GetRoot(Root);
-        // Place the element where the UBL schema expects it; appended here for brevity.
-        Root.Add(XmlElement.Create('AccountingCost', 'urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2', SalesInvoiceHeader."Contoso Project Code"));
+        Namespaces.NameTable(Document.NameTable());
+        Namespaces.AddNamespace('inv', 'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2');
+        Namespaces.AddNamespace('cbc', 'urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2');
+        Namespaces.AddNamespace('cac', 'urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2');
+        if not Document.SelectSingleNode('/inv:Invoice', Namespaces, Invoice) then
+            exit;
+
+        AccountingCost := XmlElement.Create('AccountingCost', 'urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2', XmlText.Create(SalesInvoiceHeader."Contoso Project Code"));
+        if Invoice.SelectSingleNode('cbc:AccountingCost', Namespaces, ExistingCost) then
+            ExistingCost.AsXmlElement().ReplaceWith(AccountingCost)
+        else begin
+            // The first following UBL element may be an optional header element or an aggregate.
+            if not Invoice.SelectSingleNode('(cbc:LineCountNumeric | cbc:BuyerReference | cac:*)[1]', Namespaces, NextElement) then
+                Error('Cannot place AccountingCost in the UBL invoice.');
+            NextElement.AsXmlElement().AddBeforeSelf(AccountingCost);
+        end;
         Clear(TempBlob);
         TempBlob.CreateOutStream(OutStr, TextEncoding::UTF8);
         Document.WriteTo(OutStr);

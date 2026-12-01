@@ -19,6 +19,7 @@ table 50140 "Site Contract"
                     "Site Name" := Customer.Name;
             end;
         }
+        field(4; "Customer Name at Insert"; Text[100]) { }
     }
     keys
     {
@@ -26,8 +27,11 @@ table 50140 "Site Contract"
     }
 
     trigger OnInsert()
+    var
+        Customer: Record Customer;
     begin
-        // A configuration package inserts with only "No." set: this always fails there.
-        TestField("Customer No.");
+        // The key-only insert succeeds, so there is no delayed retry to populate this value.
+        if Customer.Get("Customer No.") then
+            "Customer Name at Insert" := Customer.Name;
     end;
 }
