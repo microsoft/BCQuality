@@ -15,6 +15,7 @@ and rendering; BCQuality does not install a BC extension or an agent.
 | Use a supplied skill | Follow the [plugin quick start](../README.md#quick-start). `al-code-review` reviews code and returns findings; `al-knowledge` answers a development question with cited knowledge; the preview `al-plan-guidance` enriches an existing development plan before coding. |
 | Use your own agent or workflow | Supply selected articles as context, as described below, or use the [integration bootstrap](agent-consumption.md#try-a-minimal-integration) to execute BCQuality action skills without the plugin. |
 | Get guidance before coding (preview) | Ask the plugin's `al-plan-guidance` skill to enrich an existing plan, then review the finished change. See [plan guidance](../README.md#preview-guidance-before-implementation). |
+| Design a feature before coding (experimental) | Give [`al-feature-design`](../skills/al-feature-design/SKILL.md) a plain-language feature request to get a read-only design with objects, data flow, subscriptions, lifecycle steps, tests, and open questions grounded in BCQuality knowledge. No existing plan is required. |
 
 ### Knowledge consultation
 
@@ -66,7 +67,7 @@ integration protocol. The remaining sections describe the review workflow.
 The [quick start](../README.md#quick-start) documents GitHub Copilot CLI. Use a
 current CLI release with plugin support and sign in to an account allowed to
 use it. In an interactive CLI session, `/skills list` should include
-`al-code-review`, `al-knowledge`, and `al-plan-guidance`; in the terminal,
+`al-code-review`, `al-knowledge`, `al-plan-guidance`, and `al-feature-design`; in the terminal,
 `copilot plugin list` should include `bcquality`.
 
 Do not assume a CLI installation also installs the plugin into VS Code,
@@ -237,6 +238,7 @@ Each article describes one concern. Where samples exist, use its linked
 | Data modeling | [Data modeling](../microsoft/knowledge/data-modeling/) |
 | Error handling | [Error handling](../microsoft/knowledge/error-handling/) |
 | Events | [Events](../microsoft/knowledge/events/) |
+| Feature design maps (experimental) | [Feature design](../microsoft/knowledge/feature-design/) |
 | Finance | [Finance](../microsoft/knowledge/finance/) |
 | Interfaces | [Interfaces](../microsoft/knowledge/interfaces/) |
 | Performance | [Performance](../microsoft/knowledge/performance/) |
