@@ -86,15 +86,11 @@
         "isolated-events-are-isolated-only-outside-a-write-transaction",
         "isolated-event-rollback-does-not-undo-var-parameters",
         "avoid-raising-events-inside-try-functions",
-        "external-business-events-require-commit-for-notification",
-        "register-workflow-libraries-through-extension-points"
+        "external-business-events-require-commit-for-notification"
       ],
       "articleOverrides": {
         "external-business-events-require-commit-for-notification": {
           "context": "Target Business Central 22, worldwide. The external system is subscribed to the delivery events."
-        },
-        "register-workflow-libraries-through-extension-points": {
-          "context": "Target Business Central 28, worldwide. The shown file contains all code that registers or recreates this extension's custom workflow library entries. An enabled workflow uses the custom purchase approval event and the standard Create Approval Requests response."
         }
       }
     },
@@ -135,7 +131,7 @@
         "avoid-repeating-unchanged-validation",
         "avoid-get-inside-loop-on-large-table",
         "isempty-before-findset-is-extra-round-trip",
-        "boolean-operators-do-not-short-circuit",
+    "boolean-operators-do-not-short-circuit",
         "query-results-bypass-primary-key-cache",
         "calcsums-instead-of-calcfields-in-loop",
         "use-setautocalcfields-for-per-row-flowfields",
@@ -321,36 +317,6 @@
         "xmlport-import-export-return-value-controls-failure-handling",
         "xmlport-run-import-argument-must-match-direction",
         "xmlport-text-encoding-defaults-to-msdos"
-      ]
-    },
-    "manufacturing": {
-      "articles": [
-        "carry-assembly-fields-through-assembly-posting",
-        "let-standard-flushing-post-consumption-for-partial-output",
-        "carry-production-journal-fields-to-capacity-and-item-ledger",
-        "carry-production-order-fields-to-output-and-consumption-journal-lines",
-        "carry-routing-fields-to-subcontracting-purchase-lines",
-        "carry-sales-line-fields-to-assemble-to-order-assembly-headers",
-        "copy-routing-line-fields-on-refresh-and-planning-paths",
-        "production-order-status-change-copies-whole-records"
-      ],
-      "articleOverrides": {
-        "let-standard-flushing-post-consumption-for-partial-output": {
-          "context": "The caller filters the released production order and line, calls this procedure, then stages and posts manual consumption for every selected component with positive remaining quantity. Actual quantities come from the shop floor. The caller also posts partial operation output through standard posting, and the order can include both Manual and routing-linked Backward components. Standard flushing must remain enabled."
-        }
-      }
-    },
-    "projects": {
-      "articles": [
-        "add-custom-project-wip-methods-through-the-recognition-events",
-        "carry-document-fields-to-job-journal-line-on-every-source-path",
-        "carry-job-journal-fields-to-job-ledger-through-job-transfer-line",
-        "carry-job-planning-line-fields-to-project-sales-invoice-lines",
-        "carry-time-sheet-fields-to-job-journal-through-suggest-lines",
-        "project-purchases-post-usage-only-for-item-and-gl-account-lines",
-        "time-sheet-archive-copies-fields-by-field-number",
-        "time-sheet-hours-post-per-day-only-when-approved",
-        "time-sheet-posting-runs-in-res-jnl-post-line"
       ]
     }
   }

@@ -1,7 +1,16 @@
 // Demonstration only; independently authored, not copied from BaseApp.
-// Wrong: the archive field has a different number than the live field 50185 "Site Code".
-// TransferFields skips it, and the live Time Sheet Line is deleted right after archiving,
-// so the value is lost for good.
+tableextension 50184 "TS Line Site Code" extends "Time Sheet Line"
+{
+    fields
+    {
+        field(50185; "Site Code"; Code[20])
+        {
+            Caption = 'Site Code';
+            DataClassification = CustomerContent;
+        }
+    }
+}
+
 tableextension 50187 "TS Line Arch. Site (Bad)" extends "Time Sheet Line Archive"
 {
     fields

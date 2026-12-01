@@ -27,7 +27,7 @@ See sample: [`carry-time-sheet-fields-to-job-journal-through-suggest-lines.good.
 
 ## Anti Pattern
 
-Give `Time Sheet Line` and `Job Ledger Entry` fields with the same number and expect the value to follow. Or subscribe to `OnAfterJobLedgEntryInsert`, read the time sheet line again and `Modify` the new ledger entry. The first leaves the field blank. The second adds a read and a write per posted entry, and skips the journal line, where users review the value before posting.
+Give `Time Sheet Line` and `Job Journal Line` fields with the same number and expect the value to follow. Suggest Lines copies named fields, so the value is missing when users review the journal before posting. Patching the ledger after insertion does not fix that missing copy; the [project ledger rule](carry-job-journal-fields-to-job-ledger-through-job-transfer-line.md) covers post-insert writes separately.
 
 See sample: [`carry-time-sheet-fields-to-job-journal-through-suggest-lines.bad.al`](carry-time-sheet-fields-to-job-journal-through-suggest-lines.bad.al).
 

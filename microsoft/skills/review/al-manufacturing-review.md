@@ -26,6 +26,8 @@ Apply READ's frontmatter matching rules against the task context. Use the target
 
 Return `not-applicable` when the input contains none of the following: table extensions of production order, routing, component, `Capacity Ledger Entry`, assembly or posted assembly tables, or event subscribers to `Prod. Order Status Management`, `Production Journal Mgt`, `Output Jnl.-Expl. Route`, the `Calc. Consumption` report, `Mfg. Item Jnl.-Post Line`, `Assembly-Post` or `Assemble-to-Order Link`; code or subscribers touching `Routing Line`, `Planning Routing Line`, `Prod. Order Routing Line`, `Calculate Prod. Order`, `Mfg. Carry Out Action`, subcontracting reports and codeunits or `Req. Wksh.-Make Order`.
 
+Also admit standalone code that selects `Prod. Order Component` records for manual consumption or updates posted `Capacity Ledger Entry` records, even without an extension object or event subscriber.
+
 ## Worklist
 
 Match relevant entries against the changed objects and subscribers named in Relevance. The following targeted checks cover the reviewable `manufacturing` articles:
@@ -33,6 +35,7 @@ Match relevant entries against the changed objects and subscribers named in Rele
 - A subscriber to `OnAfterTransProdOrder` reads the new production order and modifies it to copy an extension field, or the field is mirrored on another table to "move" it between statuses — `production-order-status-change-copies-whole-records`.
 - A production order field is copied to `Item Journal Line` by only one generation path while the input says users use others, or matching field numbers are expected to be enough — `carry-production-order-fields-to-output-and-consumption-journal-lines`.
 - Code finds `Capacity Ledger Entry` rows by order after posting and modifies them — `carry-production-journal-fields-to-capacity-and-item-ledger`.
+- A component selector stages manual consumption for automatically flushed components while standard partial-output flushing is enabled, or excludes `Manual` or `Pick + Manual` components that the input says must be staged — `let-standard-flushing-post-consumption-for-partial-output`. Do not recommend disabling standard flushing to compensate for the selector.
 - A subscriber to `OnAfterCreateItemJnlLineFromAssemblyLine` copies an assembly line field meant for item component consumption entries, or fields on `Posted Assembly Header` or `Posted Assembly Line` use a different number than the source table — `carry-assembly-fields-through-assembly-posting`.
 - A subscriber to `OnBeforeNeedsSynchronization` sets `IsHandled := true` unconditionally, or a field copied in `OnBeforeAsmHeaderModify` must update when it changes alone but its `OnValidate` does not call `AutoAsmToOrder` — `carry-sales-line-fields-to-assemble-to-order-assembly-headers`.
 - A subscriber to the obsolete `Calculate Subcontracts` report, or a subcontracting purchase line field filled only from a requisition line field set in a calculate-subcontracts event — `carry-routing-fields-to-subcontracting-purchase-lines`.

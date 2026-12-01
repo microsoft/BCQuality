@@ -27,7 +27,7 @@ tableextension 50121 "Job Ledg. Cost Reason" extends "Job Ledger Entry"
 
 codeunit 50120 "Purchase Cost Reason"
 {
-    // Resource purchase lines never reach Job Transfer Line, so no project entry is created.
+    // Standard validation rejects Job No. for Resource lines before posting.
     procedure AddSubcontractorHours(var PurchaseHeader: Record "Purchase Header"; ResourceNo: Code[20]; JobNo: Code[20]; JobTaskNo: Code[20]; Hours: Decimal)
     var
         PurchaseLine: Record "Purchase Line";

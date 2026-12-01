@@ -20,7 +20,7 @@ The two supported types post at different moments:
 
 Both reach `Job Ledger Entry` through `CreateJobLedgEntry` and `OnAfterFromJnlLineToLedgEntry`.
 
-A purchase line of type `Resource` takes another path. `Purch.-Post` builds a `Res. Journal Line` with `CopyFrom(PurchaseHeader)` and `CopyFrom(PurchaseLine)`. Their events are `OnAfterCopyResJnlLineFromPurchaseHeader` and `OnAfterCopyResJnlLineFromPurchaseLine`. The line has entry type `Purchase` and is posted only when `Qty. to Invoice` is not zero. The copy does not set `Job No.`, and no project journal line is created. A resource purchased for a project therefore posts a resource ledger entry and no project usage.
+Standard `Purchase Line.Validate("Job No.")` rejects assigning a project to a `Resource` line. Bypassing that validation does not make the line eligible for project usage: if the line reaches the Resource posting path, `Purch.-Post` builds a `Res. Journal Line` with `CopyFrom(PurchaseHeader)` and `CopyFrom(PurchaseLine)`. Their events are `OnAfterCopyResJnlLineFromPurchaseHeader` and `OnAfterCopyResJnlLineFromPurchaseLine`. The line has entry type `Purchase` and is posted only when `Qty. to Invoice` is not zero. The copy does not set `Job No.`, and no project journal line is created.
 
 Codeunit 212 `Res. Jnl.-Post Line` creates every `Res. Ledger Entry` the same way, whatever the source. It calls `CopyFromResJnlLine`, which assigns named fields and raises `OnAfterCopyFromResJnlLine`. For `Sale` entries it then reverses the sign of quantity, cost and price. It raises `OnBeforeResLedgEntryInsert(var ResLedgerEntry; ResJournalLine)` just before the insert.
 
@@ -34,12 +34,13 @@ See sample: [`project-purchases-post-usage-only-for-item-and-gl-account-lines.go
 
 ## Anti Pattern
 
-Add the field to `Purchase Line` and `Job Ledger Entry` with the same number and expect it to arrive. Every hop copies named fields, so it stays empty. Or design resource purchases with a project number and expect project usage. They post only a resource ledger entry, and the project shows no cost.
+Add the field to `Purchase Line` and `Job Ledger Entry` with the same number and expect it to arrive. Every hop copies named fields, so it stays empty. Or expect a Resource purchase line with a project number to post project usage. The sample fails at standard field validation; bypassing it still does not select the project usage posting path.
 
 See sample: [`project-purchases-post-usage-only-for-item-and-gl-account-lines.bad.al`](project-purchases-post-usage-only-for-item-and-gl-account-lines.bad.al).
 
 ## References
 
+- [Purchase Line: Job No. validation and VerifyLineTypeForJob](https://github.com/microsoft/BCApps/blob/e98908c676e733b5519c84e3cb2eca62ae7aeb03/src/Layers/W1/BaseApp/Purchases/Document/PurchaseLine.Table.al).
 - [Job Post-Line: PostJobOnPurchaseLine and PostJobPurchaseLines](https://github.com/microsoft/BCApps/blob/e98908c676e733b5519c84e3cb2eca62ae7aeb03/src/Layers/W1/BaseApp/Projects/Project/Posting/JobPostLine.Codeunit.al).
 - [Job Transfer Line: FromPurchaseLineToJnlLine and FromJnlLineToLedgEntry](https://github.com/microsoft/BCApps/blob/e98908c676e733b5519c84e3cb2eca62ae7aeb03/src/Layers/W1/BaseApp/Projects/Project/Journal/JobTransferLine.Codeunit.al).
 - [Purch.-Post: PostResourceLine, PostResJnlLine and project line preparation](https://github.com/microsoft/BCApps/blob/e98908c676e733b5519c84e3cb2eca62ae7aeb03/src/Layers/W1/BaseApp/Purchases/Posting/PurchPost.Codeunit.al).

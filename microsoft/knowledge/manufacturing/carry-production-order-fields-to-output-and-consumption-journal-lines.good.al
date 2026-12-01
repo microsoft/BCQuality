@@ -1,5 +1,5 @@
 // Demonstration only; independently authored, not copied from BaseApp.
-// One copy procedure, called from every path that builds output or consumption lines.
+// Covers the typed and generated journal paths described in the article.
 // Assumes Prod. Order Line and Item Journal Line extensions with field 50175 "Customer Batch Ref." Code[30].
 codeunit 50175 "Prod. Batch Ref. Journal"
 {
@@ -7,6 +7,12 @@ codeunit 50175 "Prod. Batch Ref. Journal"
     local procedure FromTypedOutputLine(var ItemJournalLine: Record "Item Journal Line"; ProdOrderLine: Record "Prod. Order Line")
     begin
         CopyBatchRef(ItemJournalLine, ProdOrderLine);
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"Item Journal Line", 'OnAfterCopyFromProdOrderComp', '', false, false)]
+    local procedure FromTypedConsumptionLine(var ItemJournalLine: Record "Item Journal Line"; ProdOrderComponent: Record "Prod. Order Component")
+    begin
+        CopyBatchRefFromComponent(ItemJournalLine, ProdOrderComponent);
     end;
 
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Production Journal Mgt", 'OnBeforeInsertOutputJnlLine', '', false, false)]
@@ -32,6 +38,11 @@ codeunit 50175 "Prod. Batch Ref. Journal"
 
     [EventSubscriber(ObjectType::Report, Report::"Calc. Consumption", 'OnBeforeInsertItemJnlLine', '', false, false)]
     local procedure FromCalcConsumption(var ItemJournalLine: Record "Item Journal Line"; ProdOrderComponent: Record "Prod. Order Component")
+    begin
+        CopyBatchRefFromComponent(ItemJournalLine, ProdOrderComponent);
+    end;
+
+    local procedure CopyBatchRefFromComponent(var ItemJournalLine: Record "Item Journal Line"; ProdOrderComponent: Record "Prod. Order Component")
     var
         ProdOrderLine: Record "Prod. Order Line";
     begin

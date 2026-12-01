@@ -20,7 +20,7 @@ Output and consumption are posted from `Item Journal Line` rows with `Order Type
 
 ## Best Practice
 
-Add the field to `Item Journal Line` and decide which paths the users of the feature run. Cover each of them with its event, reading the value from the production order line or component the event passes. Keep the copy in one procedure that all subscribers call, so the paths cannot drift apart. From the journal line, carry the value to the entries as described in [carry production journal fields to capacity and item ledger entries](carry-production-journal-fields-to-capacity-and-item-ledger.md).
+Add the field to `Item Journal Line` and decide which paths the users of the feature run. Cover each of them with its event. When typed consumption or Calc. Consumption passes a component, read the parent production order line using the component's status, order number and order line number. Keep the copy in one procedure that all subscribers call. From the journal line, carry the value to the entries as described in [carry production journal fields to capacity and item ledger entries](carry-production-journal-fields-to-capacity-and-item-ledger.md).
 
 A path the request does not mention is a question for the requester, not one to skip silently: a value that appears only when users work from the Production Journal page is a defect the first time someone explodes a routing instead.
 

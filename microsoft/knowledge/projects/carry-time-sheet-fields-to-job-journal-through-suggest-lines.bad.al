@@ -1,17 +1,24 @@
 // Demonstration only; independently authored, not copied from BaseApp.
-// Wrong: the value is patched onto the ledger entry after it is inserted.
-// Assumes "Activity Code" (field 50180) on Time Sheet Line and Job Ledger Entry only.
-codeunit 50183 "Activity Code Ledger Patch"
+tableextension 50180 "TS Line Activity Code" extends "Time Sheet Line"
 {
-    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Job Jnl.-Post Line", 'OnAfterJobLedgEntryInsert', '', false, false)]
-    local procedure PatchLedgerEntry(var JobLedgerEntry: Record "Job Ledger Entry"; JobJournalLine: Record "Job Journal Line")
-    var
-        TimeSheetLine: Record "Time Sheet Line";
-    begin
-        // Extra read and write for every posted entry; the journal line never shows the value.
-        if not TimeSheetLine.Get(JobJournalLine."Time Sheet No.", JobJournalLine."Time Sheet Line No.") then
-            exit;
-        JobLedgerEntry."Activity Code" := TimeSheetLine."Activity Code";
-        JobLedgerEntry.Modify();
-    end;
+    fields
+    {
+        field(50180; "Activity Code"; Code[20])
+        {
+            Caption = 'Activity Code';
+            DataClassification = CustomerContent;
+        }
+    }
+}
+
+tableextension 50181 "Job Jnl. Line Activity Code" extends "Job Journal Line"
+{
+    fields
+    {
+        field(50180; "Activity Code"; Code[20])
+        {
+            Caption = 'Activity Code';
+            DataClassification = CustomerContent;
+        }
+    }
 }

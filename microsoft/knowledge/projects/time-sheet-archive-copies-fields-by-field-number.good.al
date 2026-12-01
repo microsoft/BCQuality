@@ -1,6 +1,16 @@
 // Demonstration only; independently authored, not copied from BaseApp.
-// Same field number on the live and archive tables: TransferFields archives the value.
-// Assumes the Time Sheet Line extension with field 50185 "Site Code" Code[20].
+tableextension 50184 "TS Line Site Code" extends "Time Sheet Line"
+{
+    fields
+    {
+        field(50185; "Site Code"; Code[20])
+        {
+            Caption = 'Site Code';
+            DataClassification = CustomerContent;
+        }
+    }
+}
+
 tableextension 50185 "TS Line Arch. Site Code" extends "Time Sheet Line Archive"
 {
     fields
