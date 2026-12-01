@@ -1,0 +1,3 @@
+{
+  "context": "The warehouse user sets Carrier Slot on the live Warehouse Shipment Header. After posting, the corresponding Posted Whse. Shipment Header must show that same value without re-entry."
+}

@@ -1,0 +1,3 @@
+{
+  "context": "The purchase freight-charge suggestion must handle three eligible lines with equal freight factors and allocate 10.00 in a currency with 0.01 precision. Some documents also have already-invoiced lines."
+}
