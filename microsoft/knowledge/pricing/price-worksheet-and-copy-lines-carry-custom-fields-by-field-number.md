@@ -1,5 +1,5 @@
 ---
-bc-version: [all]
+bc-version: [19..]
 domain: pricing
 keywords: [price-worksheet-line, price-list-line, transferfields, implementnewprices, copylines, addlines, suggest-price-lines, tableextension, field-number, pricing]
 technologies: [al]

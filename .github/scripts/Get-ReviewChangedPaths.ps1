@@ -27,10 +27,11 @@ if ($EventName -eq 'pull_request') {
     $BaseSha = $commits[1]
 }
 
+# A registration rename must also check coverage lost at its old path.
 $paths = if (-not $BaseSha -or $BaseSha -match '^0+$') {
-    @(git diff-tree --no-commit-id --name-only -r $CommitSha)
+    @(git diff-tree --no-renames --no-commit-id --name-only -r $CommitSha)
 } else {
-    @(git diff --name-only $BaseSha $CommitSha)
+    @(git diff --no-renames --name-only $BaseSha $CommitSha)
 }
 if ($LASTEXITCODE -ne 0) { throw "Cannot collect changed paths for '$CommitSha'." }
 $paths | Set-Content -LiteralPath $OutputPath -Encoding utf8NoBOM

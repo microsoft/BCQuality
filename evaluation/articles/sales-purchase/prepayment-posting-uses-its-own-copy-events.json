@@ -1,0 +1,3 @@
+{
+  "context": "Compress Prepayment is disabled for these orders. The header value is needed on the customer ledger entry and Project Ref. on each posted sales prepayment invoice line, not in the G/L."
+}

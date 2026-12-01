@@ -1,7 +1,7 @@
 ---
 bc-version: [all]
 domain: sales-purchase
-keywords: [onafterchecksalesdoc, onaftercheckpurchdoc, onchecksalespostrestrictions, oncheckpurchasepostrestrictions, onchecksalesreleaserestrictions, oncheckpurchasereleaserestrictions, posting-preview, errormessagemgt, release-document]
+keywords: [onafterchecksalesdoc, onaftercheckpurchdoc, onchecksalespostrestrictions, oncheckpurchasepostrestrictions, onchecksalesreleaserestrictions, oncheckpurchasereleaserestrictions, errormessagemgt, onbeforeaction, modify-post, onafterpostsalesdoc]
 technologies: [al]
 countries: [w1]
 application-area: [all]

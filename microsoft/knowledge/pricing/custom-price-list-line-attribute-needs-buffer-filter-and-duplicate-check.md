@@ -1,5 +1,5 @@
 ---
-bc-version: [all]
+bc-version: [24..]
 domain: pricing
 keywords: [price-list-line, price-calculation-buffer, onafterfillbuffer, onaftersetfilters, onaftersetassetfilters, duplicate-price-lines, onafterisimprovedline, tableextension, pricing]
 technologies: [al]
@@ -25,7 +25,7 @@ Plan the attribute end to end:
 2. Fill the buffer field in `OnAfterFillBuffer` of each line type in scope.
 3. In `OnAfterSetFilters` of `Price Calculation Buffer Mgt.`, filter with `SetFilter(Field, '%1|%2', Value, '')`, so lines without the attribute stay generic. This is the same shape the buffer uses for currency and unit of measure.
 4. If a specific line must win over a cheaper generic one, set `Result` in `OnAfterIsImprovedLine` and `OnAfterIsDegradedLine` of `Price Calculation - V16`.
-5. Add the attribute to the duplicate filters in `OnAfterSetAssetFilters` of `Price List Management`.
+5. Add the attribute to the duplicate filters in `OnAfterSetAssetFilters` of `Price List Management`. This event is available from BC24.
 6. Recalculate when the attribute changes on the document line; see [a new price source needs a recalculation trigger](../data-modeling/new-price-source-must-add-candidate-and-trigger-recalculation.md).
 
 See sample: [`custom-price-list-line-attribute-needs-buffer-filter-and-duplicate-check.good.al`](custom-price-list-line-attribute-needs-buffer-filter-and-duplicate-check.good.al).

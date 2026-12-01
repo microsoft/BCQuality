@@ -1,5 +1,5 @@
 ---
-bc-version: [all]
+bc-version: [23..]
 domain: pricing
 keywords: [price-list-header, price-list-line, price-status, allow-updating-defaults, activatedraftlines, allow-editing-active-price, copyfrom, price-list-management, pricing]
 technologies: [al]
@@ -24,7 +24,7 @@ Editing an active line also changes its status. When `Allow Editing Active Price
 - Header: `Init`, set `Price Type` for project lists, validate `Source Type` and `Source No.` (and `Parent Source No.` for project tasks), currency and dates, then `Insert(true)`. With a blank `Code`, the number series supplies one.
 - Line: set `Price List Code`, call `SetNextLineNo` and `CopyFrom(PriceListHeader)`, validate `Asset Type`, `Asset No.`, unit of measure, `Minimum Quantity` and the amount, then `Insert(true)`. With `Allow Updating Defaults` on, `CopyFrom` leaves the source, dates and currency to the line, so validate them on the line too.
 - Activate: `Validate(Status, Status::Active)` on the header and `Modify(true)`.
-- After code changes to an active list, call `PriceListManagement.ActivateDraftLines(PriceListHeader, true)`. It activates only the Draft lines last modified by the current user.
+- After code changes to an active list, call `PriceListManagement.ActivateDraftLines(PriceListHeader, true)`. The overload with `SkipMessage` is available from BC23. It activates only the Draft lines last modified by the current user.
 
 `Library - Price Calculation` in the test library builds headers and lines the same way (`CreatePriceHeader`, `CreatePriceListLine`).
 

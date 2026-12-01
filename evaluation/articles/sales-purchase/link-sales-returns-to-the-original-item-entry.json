@@ -1,0 +1,3 @@
+{
+  "context": "The integration creates a sales return order line for an untracked item and requires exact reversal of the original inventory cost. The caller has validated item, variant and quantity, uses the base unit of measure, and passes the original outbound Item Ledger Entry for the single shipment being returned. The caller persists the changed line after this procedure."
+}

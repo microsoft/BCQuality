@@ -1,6 +1,29 @@
 // Demonstration only; independently authored, not copied from BaseApp.
 // Detects preview through Gen. Jnl.-Post Preview and records an outbox row for a recurring job.
-// Assumes an outbox table "Supplier Notice Outbox" with an AutoIncrement key and a "Purch. Invoice No." field.
+table 50160 "Supplier Notice Outbox"
+{
+    DataClassification = CustomerContent;
+
+    fields
+    {
+        field(1; "Entry No."; Integer)
+        {
+            AutoIncrement = true;
+        }
+        field(2; "Purch. Invoice No."; Code[20])
+        {
+        }
+    }
+
+    keys
+    {
+        key(PK; "Entry No.")
+        {
+            Clustered = true;
+        }
+    }
+}
+
 codeunit 50160 "Supplier Notice Scheduler"
 {
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Purch.-Post", 'OnAfterPostPurchaseDoc', '', false, false)]

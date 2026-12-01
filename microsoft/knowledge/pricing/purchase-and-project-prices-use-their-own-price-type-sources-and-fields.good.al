@@ -1,5 +1,37 @@
 // Demonstration only; independently authored, not copied from BaseApp.
-// Assumes "Price Agreement No." on Price List Line, Purchase Line and Job Planning Line.
+tableextension 50110 "Price List Agreement" extends "Price List Line"
+{
+    fields
+    {
+        field(50110; "Price Agreement No."; Code[20])
+        {
+            DataClassification = CustomerContent;
+        }
+    }
+}
+
+tableextension 50111 "Purchase Line Agreement" extends "Purchase Line"
+{
+    fields
+    {
+        field(50110; "Price Agreement No."; Code[20])
+        {
+            DataClassification = CustomerContent;
+        }
+    }
+}
+
+tableextension 50112 "Job Planning Line Agreement" extends "Job Planning Line"
+{
+    fields
+    {
+        field(50110; "Price Agreement No."; Code[20])
+        {
+            DataClassification = CustomerContent;
+        }
+    }
+}
+
 codeunit 50110 "Project Cost Prices"
 {
     procedure CreateProjectResourceCostList(JobNo: Code[20]; ResourceNo: Code[20]; UnitCost: Decimal; DirectUnitCost: Decimal): Code[20]

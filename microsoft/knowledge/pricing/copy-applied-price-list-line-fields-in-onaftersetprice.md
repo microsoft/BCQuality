@@ -1,5 +1,5 @@
 ---
-bc-version: [all]
+bc-version: [25..]
 domain: pricing
 keywords: [price-list-line, onaftersetprice, sales-line-price, purchase-line-price, job-planning-line-price, isrealline, amount-type, tableextension, pricing]
 technologies: [al]
@@ -13,7 +13,7 @@ application-area: [all]
 
 The price calculation selects a `Price List Line` and hands it to `SetPrice` of the `Line With Price` codeunit. `SetPrice` assigns only named fields, such as `Unit Price`, `Allow Line Disc.` and `Allow Invoice Disc.` on a sales line, `Direct Unit Cost` on a purchase line, or `Line Discount %` for a discount. A custom field on the price list line never reaches the document line on its own.
 
-`SetPrice` ends with `OnAfterSetPrice`, which is the only event that receives the applied price list line together with the document line:
+`SetPrice` ends with `OnAfterSetPrice`, which receives the applied price list line together with the document line. The signatures below apply from BC25: the sales and purchase signatures are already present in BC21, but the project signature did not include `CurrPriceType` through BC24.
 - `Sales Line - Price`: `OnAfterSetPrice(var SalesLine; PriceListLine; AmountType; var SalesHeader)`.
 - `Purchase Line - Price`: `OnAfterSetPrice(var PurchaseLine; PriceListLine; AmountType; CurrPriceType; var PurchaseHeader)`.
 - `Job Planning Line - Price`: `OnAfterSetPrice(var JobPlanningLine; PriceListLine; AmountType; CurrPriceType)`.

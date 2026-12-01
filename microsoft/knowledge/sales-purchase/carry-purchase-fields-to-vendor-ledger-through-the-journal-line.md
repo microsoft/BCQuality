@@ -21,6 +21,8 @@ Add the field to `Gen. Journal Line` and `Vendor Ledger Entry`, then subscribe t
 
 The value is then part of the posting itself, with no extra write. Store the field on the ledger entry only when users must see or filter it as a native list column, or it is read on almost every access. For optional or integration-only attributes, prefer a related table keyed by the entry number; see [prefer a related table over stored fields on hot ledgers](../performance/prefer-related-table-over-extension-on-hot-ledgers.md). Sales documents follow the same shape; see [carry sales fields to the customer ledger](carry-sales-fields-to-customer-ledger-through-the-journal-line.md).
 
+The sample covers ordinary invoices only. If the requirement includes prepayment invoices, [use the prepayment copy events as well](prepayment-posting-uses-its-own-copy-events.md).
+
 See sample: [`carry-purchase-fields-to-vendor-ledger-through-the-journal-line.good.al`](carry-purchase-fields-to-vendor-ledger-through-the-journal-line.good.al).
 
 ## Anti Pattern

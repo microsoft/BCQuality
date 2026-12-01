@@ -1,7 +1,7 @@
 // Demonstration only; independently authored, not copied from BaseApp.
 // Default set on insert: it runs before the template, so the template value is ignored.
 // The template field also has a different name and length, so it is never copied.
-tableextension 50121 "Customer Templ. Delivery Window" extends "Customer Templ."
+tableextension 50121 "Cust. Templ. Delivery Window" extends "Customer Templ."
 {
     fields
     {

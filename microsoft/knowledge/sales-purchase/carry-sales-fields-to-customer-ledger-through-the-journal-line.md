@@ -21,6 +21,8 @@ Add the field to `Gen. Journal Line` and `Cust. Ledger Entry`, then subscribe to
 
 The journal-line field also lets the value reach other entries built from the same line. For example, `OnAfterCopyGLEntryFromGenJnlLine` on `G/L Entry` can copy it to the G/L entries, if the plan needs it there. Purchase posting follows the same shape with `CopyFromPurchHeader` and `Vendor Ledger Entry`.
 
+The sample covers ordinary invoices only. If the requirement includes prepayment invoices, [use the prepayment copy events as well](prepayment-posting-uses-its-own-copy-events.md).
+
 See sample: [`carry-sales-fields-to-customer-ledger-through-the-journal-line.good.al`](carry-sales-fields-to-customer-ledger-through-the-journal-line.good.al).
 
 ## Anti Pattern

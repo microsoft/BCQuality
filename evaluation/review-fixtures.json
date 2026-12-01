@@ -86,15 +86,11 @@
         "isolated-events-are-isolated-only-outside-a-write-transaction",
         "isolated-event-rollback-does-not-undo-var-parameters",
         "avoid-raising-events-inside-try-functions",
-        "external-business-events-require-commit-for-notification",
-        "register-workflow-libraries-through-extension-points"
+        "external-business-events-require-commit-for-notification"
       ],
       "articleOverrides": {
         "external-business-events-require-commit-for-notification": {
           "context": "Target Business Central 22, worldwide. The external system is subscribed to the delivery events."
-        },
-        "register-workflow-libraries-through-extension-points": {
-          "context": "Target Business Central 28, worldwide. The shown file contains all code that registers or recreates this extension's custom workflow library entries. An enabled workflow uses the custom purchase approval event and the standard Create Approval Requests response."
         }
       }
     },
@@ -135,7 +131,7 @@
         "avoid-repeating-unchanged-validation",
         "avoid-get-inside-loop-on-large-table",
         "isempty-before-findset-is-extra-round-trip",
-        "boolean-operators-do-not-short-circuit",
+    "boolean-operators-do-not-short-circuit",
         "query-results-bypass-primary-key-cache",
         "calcsums-instead-of-calcfields-in-loop",
         "use-setautocalcfields-for-per-row-flowfields",
@@ -322,53 +318,6 @@
         "xmlport-run-import-argument-must-match-direction",
         "xmlport-text-encoding-defaults-to-msdos"
       ]
-    },
-    "pricing": {
-      "articles": [
-        "copy-applied-price-list-line-fields-in-onaftersetprice",
-        "create-price-lists-from-code-through-header-defaults-and-status-validation",
-        "custom-price-list-line-attribute-needs-buffer-filter-and-duplicate-check",
-        "document-line-price-selection-runs-by-source-level-then-best-price",
-        "price-worksheet-and-copy-lines-carry-custom-fields-by-field-number",
-        "purchase-and-project-prices-use-their-own-price-type-sources-and-fields"
-      ]
-    },
-    "sales-purchase": {
-      "articles": [
-        "carry-purchase-fields-to-vendor-ledger-through-the-journal-line",
-        "extend-partial-sales-shipments-and-invoices",
-        "extend-the-undo-purchase-receipt-flow",
-        "link-sales-returns-to-the-original-item-entry",
-        "carry-sales-and-purchase-line-fields-to-gl-through-the-invoice-posting-buffer",
-        "carry-sales-fields-to-customer-ledger-through-the-journal-line",
-        "carry-sales-line-fields-to-drop-shipment-and-special-order-purchase-lines",
-        "carry-sales-line-fields-to-item-ledger-through-the-item-journal-line",
-        "copy-document-recalculate-lines-drops-custom-line-fields",
-        "corrective-credit-memo-copies-custom-fields-from-the-posted-invoice",
-        "default-sales-and-purchase-fields-from-master-data",
-        "get-return-receipt-lines-copies-custom-fields-from-the-return-order-line",
-        "mirror-purchase-fields-on-every-transferfields-target",
-        "mirror-sales-fields-on-every-transferfields-target",
-        "onafterpostpurchasedoc-has-no-previewmode-parameter",
-        "onafterpostsalesdoc-runs-after-the-posting-commit",
-        "prepayment-posting-uses-its-own-copy-events",
-        "propagate-sales-and-purchase-header-fields-to-lines",
-        "quote-and-blanket-order-conversion-copies-custom-fields-by-assignment",
-        "restore-archived-sales-document-revalidates-custom-fields",
-        "templates-apply-custom-master-data-fields-by-matching-field",
-        "validate-sales-and-purchase-documents-before-posting-or-release"
-      ],
-      "articleOverrides": {
-        "extend-partial-sales-shipments-and-invoices": {
-          "context": "The feature awards two loyalty points per item unit invoiced, on each posted invoice line. Sales orders can be shipped and invoiced in separate partial postings."
-        },
-        "extend-the-undo-purchase-receipt-flow": {
-          "context": "The exporter sends original and corrective purchase receipt lines separately. It assigns Export Message ID after sending each line and skips any line that already has one. Partner Receipt Reference identifies the underlying receipt across both lines."
-        },
-        "link-sales-returns-to-the-original-item-entry": {
-          "context": "The integration creates a sales return order line for an untracked item and requires exact reversal of the original inventory cost. The caller has validated item, variant and quantity, uses the base unit of measure, and passes the original outbound Item Ledger Entry for the single shipment being returned. The caller persists the changed line after this procedure."
-        }
-      }
     }
   }
 }

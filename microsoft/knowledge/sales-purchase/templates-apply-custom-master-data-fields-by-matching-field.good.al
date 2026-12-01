@@ -12,7 +12,7 @@ tableextension 50120 "Customer Delivery Window" extends Customer
     }
 }
 
-tableextension 50121 "Customer Templ. Delivery Window" extends "Customer Templ."
+tableextension 50121 "Cust. Templ. Delivery Window" extends "Customer Templ."
 {
     fields
     {

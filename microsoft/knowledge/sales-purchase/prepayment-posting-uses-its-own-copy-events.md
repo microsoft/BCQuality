@@ -23,7 +23,7 @@ For a header field on the customer entry, add a subscriber to `OnAfterCopyGenJnl
 
 For a line field on the posted prepayment line, add it to `Prepayment Inv. Line Buffer` and copy it in `OnAfterCopyFromSalesLine` or `OnAfterCopyFromPurchLine` on that table. Carry it to the posted line in `OnBeforeSalesInvLineInsert` or `OnBeforeSalesCrMemoLineInsert` on `Sales-Post Prepayments`. This only works with `Compress Prepayment` off; state that in the design or define the value for merged lines. A value that must reach the prepayment G/L entries per line belongs in a dimension, because the dimension set is part of the buffer key.
 
-Include a prepayment order in the tests whenever the feature touches posted invoices or ledger entries.
+Include a prepayment order in the tests when prepayments are in the feature scope. The sample assumes `Compress Prepayment` is off and the line field is needed only on the posted prepayment invoice line, not in the G/L.
 
 See sample: [`prepayment-posting-uses-its-own-copy-events.good.al`](prepayment-posting-uses-its-own-copy-events.good.al).
 

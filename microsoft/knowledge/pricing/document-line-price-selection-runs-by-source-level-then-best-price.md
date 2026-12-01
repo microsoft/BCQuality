@@ -1,5 +1,5 @@
 ---
-bc-version: [all]
+bc-version: [20..]
 domain: pricing
 keywords: [price-list-line, price-calculation-v16, line-with-price, price-source-list, onafteraddsources, setlevel, price-calculation-buffer, sales-line-price, lowest-price, pricing]
 technologies: [al]
@@ -15,7 +15,7 @@ application-area: [all]
 
 Each call copies the line into the temporary `Price Calculation Buffer` through `CopyToBuffer`. `Price Calculation Buffer Mgt.`.`SetFiltersOnPriceListLine` then filters `Price List Line` on line `Status` Active, `Price Type`, `Amount Type`, dates, currency and unit of measure. `FindLines` walks the `Price Source List` from the highest level down and stops at the first level that returns lines. Only inside that level does `CalcBestAmount` keep the cheapest line, after currency, unit of measure and VAT conversion. The chosen line reaches the document through `SetPrice` on the `Line With Price` codeunit.
 
-Levels decide the outcome before amounts do. `Sales Line - Price` adds the customer, contact, campaign, price group and discount group sources at level 0. On a sales invoice with a project, `AddJobAsSources` adds `All Jobs`, `Job` and `Job Task` on levels 1 to 3. A project price therefore wins over a cheaper customer price. `OnAfterAddSources` runs after these calls, so `Price Source List`.`Add` in a subscriber uses whatever level was current. The same source can land on level 0 or on the project-task level, depending on the document.
+Levels decide the outcome before amounts do. `Sales Line - Price` adds the customer, contact, campaign, price group and discount group sources at level 0. From BC20, on a sales invoice with a project, `AddJobAsSources` adds `All Jobs`, `Job` and `Job Task` on levels 1 to 3. A project price therefore wins over a cheaper customer price. `OnAfterAddSources` runs after these calls, so `Price Source List`.`Add` in a subscriber uses whatever level was current. The same source can land on level 0 or on the project-task level, depending on the document.
 
 The old tables `Sales Price`, `Sales Line Discount` and `Purchase Price` still exist in version 30.0 and are not obsolete. `IsExtendedPriceCalculationEnabled` still checks the `SalesPrices` feature key. When the key is off, `FindSetup` returns the `Business Central (Version 15.0)` implementation, which reads the old tables. Price list lines are then ignored.
 

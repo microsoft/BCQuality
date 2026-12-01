@@ -1,5 +1,5 @@
 ---
-bc-version: [all]
+bc-version: [25..]
 domain: pricing
 keywords: [purchase-line-price, job-planning-line-price, price-type, direct-unit-cost, unit-cost, purchase-price-source-type, job-price-source-type, project-prices, price-list-header, pricing]
 technologies: [al]
@@ -20,7 +20,7 @@ The price list model is shared, but each document reads a different slice of it.
 
 ## Best Practice
 
-For each document in scope, name the price type, the `Line With Price` codeunit and the amount field that the rule changes. Subscribe to that codeunit's own events, such as `OnAfterAddSources`, `OnAfterFillBuffer` and `OnAfterSetPrice`, because the sales, purchase and project codeunits each publish their own, with different parameters. Write purchase prices to `Direct Unit Cost` and project cost prices to `Unit Cost`. Set `Price Type` explicitly when creating project price lists; see [create price lists from code](create-price-lists-from-code-through-header-defaults-and-status-validation.md). A new source type must extend the matching subset enum; see [extend Price Source Type with the document subset enum](../data-modeling/extend-price-source-type-must-sync-document-subset-enum.md).
+For each document in scope, name the price type, the `Line With Price` codeunit and the amount field that the rule changes. Subscribe to that codeunit's own events, such as `OnAfterAddSources`, `OnAfterFillBuffer` and `OnAfterSetPrice`, because the sales, purchase and project codeunits each publish their own, with different parameters. The sample uses the BC25 project `OnAfterSetPrice` signature with `CurrPriceType` to distinguish sale from cost. Write purchase prices to `Direct Unit Cost` and project cost prices to `Unit Cost`. Set `Price Type` explicitly when creating project price lists; see [create price lists from code](create-price-lists-from-code-through-header-defaults-and-status-validation.md). A new source type must extend the matching subset enum; see [extend Price Source Type with the document subset enum](../data-modeling/extend-price-source-type-must-sync-document-subset-enum.md).
 
 See sample: [`purchase-and-project-prices-use-their-own-price-type-sources-and-fields.good.al`](purchase-and-project-prices-use-their-own-price-type-sources-and-fields.good.al).
 
