@@ -20,6 +20,12 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $report = Get-Content -LiteralPath $ReportPath -Raw -Encoding utf8 | ConvertFrom-Json
+$design = $report.design
+$root = Split-Path -Parent $PSScriptRoot
+
+if ($report.outcome -eq 'no-knowledge' -and ($design.PSObject.Properties | Where-Object { @($_.Value).Count -gt 0 })) {
+    throw 'A no-knowledge report must not contain design entries.'
+}
 
 function Format-Cell([string] $Text) {
     if (-not $Text) { return '' }
@@ -29,17 +35,25 @@ function Format-Cell([string] $Text) {
 # Number the knowledge sources once; design elements refer to them as [n].
 $sourceNumber = [ordered]@{}
 $n = 0
-foreach ($k in @($report.knowledge)) { $n++; $sourceNumber[$k.path] = $n }
+foreach ($k in @($report.knowledge)) {
+    if (-not (Test-Path -LiteralPath (Join-Path $root $k.path) -PathType Leaf)) {
+        throw "Cited article does not exist: $($k.path)"
+    }
+    $n++
+    $sourceNumber[$k.path] = $n
+}
 
 function Format-Sources($Paths) {
+    if ($null -eq $Paths -or @($Paths).Count -eq 0) { return 'agent judgment' }
     $refs = foreach ($p in @($Paths)) {
-        if ($p -and $sourceNumber.Contains($p)) { "[$($sourceNumber[$p])]" }
+        if (-not $p -or -not $sourceNumber.Contains($p)) {
+            throw "Design citation is not listed in knowledge: '$p'"
+        }
+        "[$($sourceNumber[$p])]"
     }
-    if (-not $refs) { return 'agent judgment' }
     return ($refs -join ' ')
 }
 
-$design = $report.design
 $lines = [System.Collections.Generic.List[string]]::new()
 function Add([string] $Line = '') { $lines.Add($Line) }
 

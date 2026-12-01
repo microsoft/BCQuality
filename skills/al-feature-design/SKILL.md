@@ -41,8 +41,10 @@ caller asks for them (step 7).
    its Preparation step. Resolve every repo-relative path Entry names against
    `PLUGIN_ROOT`. Run Preparation's index build as
    `pwsh PLUGIN_ROOT/tools/Build-KnowledgeIndex.ps1`; if `PLUGIN_ROOT` is
-   inside the caller's repository, pass `-IndexPath` to a location outside it.
-   With no caller repository, build it at its default location. If `pwsh` is unavailable or the build fails, continue with READ's path-based
+   inside the caller's repository or the checkout is immutable, pass
+   `-IndexPath` to an external artifact location. After a successful external
+   build, supply that resolved index path to the dispatched skill. Otherwise
+   use the default index location. If `pwsh` is unavailable or the build fails, continue with READ's path-based
    discovery; a failed build is not empty knowledge.
 5. Follow Entry's dispatch. Invoke only the returned action skills, pass each
    dispatch entry's exact input subset, and read `PLUGIN_ROOT/skills/read.md`
@@ -61,8 +63,11 @@ caller asks for them (step 7).
      naming them is enough; do not repeat the Markdown.
    - If `pwsh` is unavailable, present the report yourself in the same
      order: questions to answer, objects, data flow, event subscriptions,
-     setup and lifecycle, tests, limits, numbered sources. Add nothing the
-     report does not contain.
+     setup and lifecycle, required app dependencies (when present), tests,
+     limits, numbered sources. Show app names, available IDs and publishers,
+     reasons, and source references. Label only uncited choices as agent
+     judgment; report unlisted or missing citations as errors. Add nothing
+     the report does not contain.
    - Tell the caller where the JSON is, for tools and pipelines that need it.
 
 The internal `microsoft/skills/development/al-feature-design.md` action skill

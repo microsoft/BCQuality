@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -24,14 +23,14 @@ def norm(text: str) -> str:
 
 
 def norm_target(text: str) -> str:
-    """Object name without annotations: '"Billing Line" (Subscription Billing)' -> 'billing line'."""
-    return norm(re.sub(r"\([^)]*\)", "", text))
+    """Normalize AL quoting and casing without removing parts of the object name."""
+    return norm(text)
 
 
 def design_paths(design: dict) -> set[str]:
     paths: set[str] = set()
-    for section in ("objects", "data-flow", "subscriptions", "lifecycle", "tests"):
-        for element in design.get(section, []):
+    for elements in design.values():
+        for element in elements:
             paths.update(element.get("knowledge", []))
     return paths
 
@@ -58,7 +57,6 @@ def score(case: dict, report: dict, root: Path) -> list[tuple[bool, str]]:
         results.append((path in cited, f"cites {path.rsplit('/', 1)[-1]}"))
 
     targets = {norm_target(o["target"]) for o in design["objects"]}
-    target_texts = " | ".join(norm(o["target"]) for o in design["objects"])
     for target in case.get("must-extend", []):
         results.append((norm_target(target) in targets, f"designs object for {target}"))
 
@@ -83,7 +81,7 @@ def score(case: dict, report: dict, root: Path) -> list[tuple[bool, str]]:
     for rule in case.get("must-cover-any", []):
         hit = False
         for option in rule["any"]:
-            if "object-target" in option and (norm_target(option["object-target"]) in targets or norm(option["object-target"]) in target_texts):
+            if "object-target" in option and norm_target(option["object-target"]) in targets:
                 hit = True
             if "open-question-contains" in option and norm(option["open-question-contains"]) in norm(questions):
                 hit = True

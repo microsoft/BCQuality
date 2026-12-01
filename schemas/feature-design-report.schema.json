@@ -519,6 +519,27 @@
       "if": {
         "properties": {
           "outcome": {
+            "const": "no-knowledge"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "properties": {
+          "design": {
+            "additionalProperties": {
+              "maxItems": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
             "enum": [
               "not-applicable",
               "no-knowledge",
