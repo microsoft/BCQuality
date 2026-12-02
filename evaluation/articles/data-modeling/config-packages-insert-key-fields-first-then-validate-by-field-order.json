@@ -1,0 +1,3 @@
+{
+  "context": "Customers import site contracts via a configuration package with the default field processing order and validate the customer number. Delayed Insert and Skip Table Triggers are off. The file supplies both Customer No. and a site name specific to the contract."
+}
