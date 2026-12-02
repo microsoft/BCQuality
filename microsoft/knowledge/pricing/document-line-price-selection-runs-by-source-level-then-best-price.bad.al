@@ -1,8 +1,20 @@
 // Demonstration only; independently authored, not copied from BaseApp.
 // Replaces the price calculation with its own Price List Line query.
-// Assumes the Customer table extension from the good sample.
 // It ignores line status, ending dates, minimum quantity, source levels,
 // currency, unit of measure and VAT conversion, and rounding.
+tableextension 50100 "Customer Price Parent" extends Customer
+{
+    fields
+    {
+        field(50100; "Price Parent Customer No."; Code[20])
+        {
+            Caption = 'Price Parent Customer No.';
+            DataClassification = CustomerContent;
+            TableRelation = Customer;
+        }
+    }
+}
+
 codeunit 50100 "Parent Customer Price Source"
 {
     [EventSubscriber(ObjectType::Table, Database::"Sales Line", 'OnUpdateUnitPriceOnBeforeFindPrice', '', false, false)]
