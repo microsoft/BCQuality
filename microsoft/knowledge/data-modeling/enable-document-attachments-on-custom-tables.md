@@ -1,5 +1,5 @@
 ---
-bc-version: [all]
+bc-version: [25..]
 domain: data-modeling
 keywords: [document-attachment, document-attachment-mgmt, doc-attachment-list-factbox, onaftertablehasnumberfieldprimarykey, onaftergetreftable, oncopyattachmentsonaftersetfromparameters, copyattachments, deleteattacheddocuments, moveattachmentswithinsamerecordtype, posted-document]
 technologies: [al]

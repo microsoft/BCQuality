@@ -27,6 +27,7 @@ codeunit 50100 "Contoso E-Doc. Format" implements "E-Document"
     var
         SalesInvoiceHeader: Record "Sales Invoice Header";
         EDocumentErrorHelper: Codeunit "E-Document Error Helper";
+        Document: XmlDocument;
         OutStr: OutStream;
     begin
         if EDocument."Document Type" <> EDocument."Document Type"::"Sales Invoice" then begin
@@ -35,8 +36,10 @@ codeunit 50100 "Contoso E-Doc. Format" implements "E-Document"
         end;
         // The record ref is a mapped temporary copy; read it, do not Get the posted invoice again.
         SourceDocumentHeader.SetTable(SalesInvoiceHeader);
+        Document := XmlDocument.Create();
+        Document.Add(XmlElement.Create('Invoice', '', XmlElement.Create('No', '', XmlText.Create(SalesInvoiceHeader."No."))));
         TempBlob.CreateOutStream(OutStr, TextEncoding::UTF8);
-        OutStr.WriteText('<Invoice><No>' + SalesInvoiceHeader."No." + '</No></Invoice>');
+        Document.WriteTo(OutStr);
     end;
 
     procedure CreateBatch(EDocumentService: Record "E-Document Service"; var EDocuments: Record "E-Document"; var SourceDocumentHeaders: RecordRef; var SourceDocumentsLines: RecordRef; var TempBlob: Codeunit "Temp Blob")
