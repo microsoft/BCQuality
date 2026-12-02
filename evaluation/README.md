@@ -179,8 +179,9 @@ it must extend, events it must or must not subscribe to, guards it must apply,
 and gaps it must either design or raise as an open question. A `must-cover-any`
 rule passes when any of its options holds: `object-target`,
 `open-question-contains`, `lifecycle-concern`, `subscribes-to` (an event name),
-`design-contains` (text in an element's purpose, note or step), `cites` (an
-article path) or `object-type-count`.
+`design-contains` (text in an element's purpose, note or step),
+`codeunit-implements` (an interface explicitly listed after `implements` in a
+codeunit's purpose), `cites` (an article path) or `object-type-count`.
 
 Score a report produced for one case with:
 
@@ -199,9 +200,9 @@ Each `.md` file is the readable version that
 user sees. Reports were generated as the knowledge grew, so a few reflect an
 earlier state:
 
-The published run passed all checks for 54 of 58 saved reports. That is the
-historical result under the original fixtures, not a rescore against later
-expectations.
+The published run passed all checks for 54 of 58 saved reports, using the
+fixture file at commit `ec2cb26c0` and the scorer at commit `ffc32d89f`.
+That is the historical result, not a rescore against later expectations.
 
 - The three first sales reports used the first version of the skill.
 - `sales-defaults-propagation-and-gl` was generated before the

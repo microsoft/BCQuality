@@ -1047,10 +1047,7 @@
           "why": "Delivery is confirmed asynchronously; the sender must implement IDocumentResponseHandler instead of a custom polling job.",
           "any": [
             {
-              "object-target": "IDocumentResponseHandler"
-            },
-            {
-              "open-question-contains": "asynchron"
+              "codeunit-implements": "IDocumentResponseHandler"
             }
           ]
         },

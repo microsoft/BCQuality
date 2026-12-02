@@ -28,6 +28,16 @@ def norm_target(text: str) -> str:
     return norm(re.sub(r"\([^)]*\)", "", text))
 
 
+def codeunit_implements(objects: list[dict], interface: str) -> bool:
+    declarations = re.compile(r"\b(?<!never )(?<!not )implements ([a-z0-9_]+(?:(?:, (?:and )?| and )[a-z0-9_]+)*)")
+    for obj in objects:
+        if obj["object-type"] == "codeunit":
+            for match in declarations.finditer(norm(obj["purpose"])):
+                if norm(interface) in re.split(r", (?:and )?| and ", match.group(1)):
+                    return True
+    return False
+
+
 def design_paths(design: dict) -> set[str]:
     paths: set[str] = set()
     for section in ("objects", "data-flow", "subscriptions", "lifecycle", "tests"):
@@ -84,6 +94,8 @@ def score(case: dict, report: dict, root: Path) -> list[tuple[bool, str]]:
         hit = False
         for option in rule["any"]:
             if "object-target" in option and (norm_target(option["object-target"]) in targets or norm(option["object-target"]) in target_texts):
+                hit = True
+            if "codeunit-implements" in option and codeunit_implements(design["objects"], option["codeunit-implements"]):
                 hit = True
             if "open-question-contains" in option and norm(option["open-question-contains"]) in norm(questions):
                 hit = True
