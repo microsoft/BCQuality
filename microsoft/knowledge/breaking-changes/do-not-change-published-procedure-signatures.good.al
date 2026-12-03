@@ -16,9 +16,14 @@ codeunit 50300 "Discount Api Good"
 
 codeunit 50301 "Ledger Entry Api Good"
 {
-    // Previously Integer parameter, local, and return; widened on runtime 18.0+.
-    // Integer consumers must still handle overflow when using the larger range.
-    procedure GetNextEntryNo(LastEntryNo: BigInteger): BigInteger
+    // Keep the published Integer return contract.
+    procedure GetNextEntryNo(LastEntryNo: Integer): Integer
+    begin
+        exit(LastEntryNo + 1);
+    end;
+
+    // A new API carries the larger range without changing the published return.
+    procedure GetNextEntryNoBigInteger(LastEntryNo: BigInteger): BigInteger
     var
         NextEntryNo: BigInteger;
     begin
@@ -26,7 +31,8 @@ codeunit 50301 "Ledger Entry Api Good"
         exit(NextEntryNo);
     end;
 
-    // Widening preserves the existing var modifier.
+    // Runtime 18.0+ supports parameter widening with the existing var modifier.
+    // Integer callers must still handle overflow when using the larger range.
     procedure AdvanceEntryNo(var EntryNo: BigInteger)
     begin
         EntryNo += 1;

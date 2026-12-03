@@ -37,7 +37,15 @@
       "article": "wire-all-three-agent-interfaces"
     },
     "breaking-changes": {
-      "article": "do-not-expose-sensitive-data-through-public-api"
+      "articles": [
+        "do-not-expose-sensitive-data-through-public-api",
+        "do-not-change-published-procedure-signatures"
+      ],
+      "articleOverrides": {
+        "do-not-change-published-procedure-signatures": {
+          "context": "Target Business Central 29, runtime 18.0, with AppSourceCop enabled and no suppressed compatibility diagnostics. The previously published discount API has CalculateDiscount(Amount: Decimal): Decimal; CalculateDiscountWithRate is new. The previously published ledger API has GetNextEntryNo(LastEntryNo: Integer): Integer and AdvanceEntryNo(var EntryNo: Integer); GetNextEntryNoBigInteger is new."
+        }
+      }
     },
     "data-modeling": {
       "articles": [
@@ -60,8 +68,14 @@
         "round-calculated-unit-prices-to-unit-amount-precision",
         "table-design-must-match-bc-table-type-conventions",
         "tablerelation-field-length-must-match-related-field",
-        "transferfields-mirrored-fields-must-match-type-and-length"
-      ]
+        "transferfields-mirrored-fields-must-match-type-and-length",
+        "do-not-change-primary-key"
+      ],
+      "articleOverrides": {
+        "do-not-change-primary-key": {
+          "context": "Target Business Central 29, runtime 18.0. Table 50100 existed in the previously published app, contains persisted rows, and had only field 1 Period Start of type Date with clustered key PK on Period Start alone. Table 50101 is new in this version. The Some Flow enum is available from an existing dependency."
+        }
+      }
     },
     "error-handling": {
       "articles": [
@@ -79,8 +93,14 @@
         "database-trigger-setup-flags-may-only-be-set-to-true",
         "isolated-events-are-isolated-only-outside-a-write-transaction",
         "isolated-event-rollback-does-not-undo-var-parameters",
-        "avoid-raising-events-inside-try-functions"
-      ]
+        "avoid-raising-events-inside-try-functions",
+        "treat-local-and-internal-events-as-subscriber-contracts"
+      ],
+      "articleOverrides": {
+        "treat-local-and-internal-events-as-subscriber-contracts": {
+          "context": "Target Business Central 29, runtime 18.0. Each shown publisher is an independent revision of a previously published codeunit whose local IntegrationEvent OnCustomerScored had parameters CustomerNo: Code[20] and var Score: Integer. Dependent extensions subscribe using those names and types. The ScoreCustomer helper procedures are newly added in this revision. Where shown, the existing subscriber was published against the previous event contract."
+        }
+      }
     },
     "finance": {
       "articles": [
@@ -262,10 +282,14 @@
         "upgrade-tag-logic-must-not-nest-deeply",
         "no-changecompany-in-upgrade",
         "datatransfer-for-bulk-init",
-        "datatransfer-skips-triggers-and-subscribers"
+        "datatransfer-skips-triggers-and-subscribers",
+        "breaking-changes-only-on-tables-without-data"
       ],
       "context": "The extended table existed in the previous app version and already contains rows.",
       "articleOverrides": {
+        "breaking-changes-only-on-tables-without-data": {
+          "context": "Target Business Central 29, runtime 18.0. Each shown table existed in the previously published app and contains persisted rows. Previously, table 50232 had field 1 Entry No. of type Integer, while table 50233 had field 1 Entry No. of type BigInteger and contains values above 2147483647. In both tables, field 2 Customer No. was Code[20], field 3 Posting Date was Date, the clustered primary key PK contained only Entry No., and the secondary key ByCustomer contained Customer No. followed by Posting Date. Field IDs and key membership are unchanged in this revision."
+        },
         "datatransfer-for-bulk-init": {
           "context": "Target Business Central 28, worldwide. The Upgrade Entry table existed in the previous app version, currently contains 12 rows in this company, and has no enforced row-count limit. It is an accumulating entry history that can realistically grow to large volumes in other companies. The Category Code field is added by this version and is initialized from Legacy Code for positive entry numbers. There are no table triggers or subscribers for writes to this table. The shown helper is called from an existing per-company upgrade-tag guard outside this example."
         },

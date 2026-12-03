@@ -110,6 +110,37 @@ foreach ($case in @($performance.cases | Where-Object id -notin $performanceCont
     Assert-True ($case.PSObject.Properties.Name -notcontains 'context') 'Article-specific context leaked to another performance article.'
 }
 
+$compatibilityArticles = [ordered]@{
+    'breaking-changes' = 'do-not-change-published-procedure-signatures'
+    'data-modeling' = 'do-not-change-primary-key'
+    'events' = 'treat-local-and-internal-events-as-subscriber-contracts'
+    'upgrade' = 'breaking-changes-only-on-tables-without-data'
+}
+foreach ($domainName in $compatibilityArticles.Keys) {
+    $articleSlug = $compatibilityArticles[$domainName]
+    $context = $fixtureManifest.overrides.$domainName.articleOverrides.$articleSlug.context
+    Assert-True ($context.Contains('runtime 18.0')) "Missing compatibility runtime: $articleSlug"
+    $domainRequest = Get-Content -LiteralPath (Join-Path $prepared "request-$domainName.json") -Raw | ConvertFrom-Json
+    foreach ($kind in 'bad', 'good') {
+        $id = Get-OpaqueId "$domainName-$articleSlug-$kind"
+        $single = Get-Content -LiteralPath (Join-Path $prepared "request-$id.json") -Raw | ConvertFrom-Json
+        foreach ($request in $all, $domainRequest, $single) {
+            $case = @($request.cases | Where-Object id -eq $id)
+            Assert-True ($case.Count -eq 1) "Compatibility case $articleSlug/$kind must occur once in each request format."
+            Assert-True ($case[0].context -ceq $context) "Compatibility case $articleSlug/$kind lost its previous-version context."
+            $keys = @($case[0].PSObject.Properties.Name | Sort-Object) -join ','
+            Assert-True ($keys -ceq 'context,file,id') "Compatibility case $articleSlug/$kind reveals internal fixture metadata."
+        }
+        $code = Get-Content -LiteralPath (Join-Path $prepared "$id.al") -Raw
+        Assert-True ($code -notmatch '(?m)^\s*//') "Compatibility case $articleSlug/$kind must not rely on retained comments."
+        $articlePath = "microsoft/knowledge/$domainName/$articleSlug.md"
+        Assert-True ($articlePath -cin @($single.candidateArticles.path)) "Compatibility case $articleSlug/$kind lost its primary candidate."
+    }
+}
+$schemaContext = $fixtureManifest.overrides.upgrade.articleOverrides.'breaking-changes-only-on-tables-without-data'.context
+Assert-True ($schemaContext.Contains('table 50232 had field 1 Entry No. of type Integer')) 'The widening baseline must identify the previous Integer field.'
+Assert-True ($schemaContext.Contains('table 50233 had field 1 Entry No. of type BigInteger and contains values above 2147483647')) 'The narrowing baseline must retain the previous BigInteger type and persisted range.'
+
 # Exercise scoring through the public CLI. Other positive cases intentionally
 # have no findings; only the context control's specific diagnostics are asserted.
 $results = [pscustomobject]@{ cases = @($all.cases | ForEach-Object { [pscustomobject]@{ id = $_.id; findings = @() } }) }
