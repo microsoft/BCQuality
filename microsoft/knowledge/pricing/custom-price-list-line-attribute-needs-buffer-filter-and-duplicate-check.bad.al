@@ -14,6 +14,18 @@ tableextension 50104 "Price List Line Channel" extends "Price List Line"
     }
 }
 
+tableextension 50105 "Price Wksh. Line Channel" extends "Price Worksheet Line"
+{
+    fields
+    {
+        field(50104; "Sales Channel Code"; Code[10])
+        {
+            Caption = 'Sales Channel Code';
+            DataClassification = CustomerContent;
+        }
+    }
+}
+
 tableextension 50106 "Price Calc. Buffer Channel" extends "Price Calculation Buffer"
 {
     fields

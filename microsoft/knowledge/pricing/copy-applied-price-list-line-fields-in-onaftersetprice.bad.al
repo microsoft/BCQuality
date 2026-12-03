@@ -14,6 +14,18 @@ tableextension 50101 "Price List Line Agreement" extends "Price List Line"
     }
 }
 
+tableextension 50102 "Price Wksh. Line Agreement" extends "Price Worksheet Line"
+{
+    fields
+    {
+        field(50101; "Price Agreement No."; Code[20])
+        {
+            Caption = 'Price Agreement No.';
+            DataClassification = CustomerContent;
+        }
+    }
+}
+
 tableextension 50103 "Sales Line Agreement" extends "Sales Line"
 {
     fields
