@@ -31,6 +31,8 @@ sub-skills:
   - microsoft/skills/review/al-scm-review.md
   - microsoft/skills/review/al-finance-review.md
   - microsoft/skills/review/al-xmlport-review.md
+  - microsoft/skills/review/al-sales-purchase-review.md
+  - microsoft/skills/review/al-pricing-review.md
 ---
 
 # AL code review

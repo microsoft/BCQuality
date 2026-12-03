@@ -1,0 +1,3 @@
+{
+  "context": "Carry the purchase header field to the vendor ledger entry for ordinary invoices only. Prepayment invoices and prepayment G/L entries are out of scope."
+}
