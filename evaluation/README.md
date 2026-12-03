@@ -180,8 +180,11 @@ and gaps it must either design or raise as an open question. A `must-cover-any`
 rule passes when any of its options holds: `object-target`,
 `open-question-contains`, `lifecycle-concern`, `subscribes-to` (an event name),
 `design-contains` (text in an element's purpose, note or step),
-`codeunit-implements` (an interface explicitly listed after `implements` in a
-codeunit's purpose), `cites` (an article path) or `object-type-count`.
+`codeunit-implements` (all listed interface names must match exactly after
+`implements` in the same codeunit's purpose), `cites` (an article path) or
+`object-type-count`. For asynchronous E-Documents this checks that the codeunit
+implements both `IDocumentSender` and `IDocumentResponseHandler`; reviewers
+still need to verify that the `Service Integration` value binds that sender.
 
 Score a report produced for one case with:
 

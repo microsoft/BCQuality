@@ -12,9 +12,9 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
+import re
 
 from jsonschema import Draft7Validator
 
@@ -28,13 +28,23 @@ def norm_target(text: str) -> str:
     return norm(re.sub(r"\([^)]*\)", "", text))
 
 
-def codeunit_implements(objects: list[dict], interface: str) -> bool:
-    declarations = re.compile(r"\b(?<!never )(?<!not )implements ([a-z0-9_]+(?:(?:, (?:and )?| and )[a-z0-9_]+)*)")
+def codeunit_implements(objects: list[dict], interfaces: list[str]) -> bool:
+    identifier = r'"[^"\n]+"|[a-z_][a-z0-9_]*'
+    separator = r",\s*(?:and\s+)?|\s+and\s+"
+    declarations = re.compile(
+        rf"\b(?<!never )(?<!not )implements\s+((?:{identifier})(?:(?:{separator})(?:{identifier}))*)",
+        re.IGNORECASE,
+    )
+    required = {norm(interface) for interface in interfaces}
     for obj in objects:
         if obj["object-type"] == "codeunit":
-            for match in declarations.finditer(norm(obj["purpose"])):
-                if norm(interface) in re.split(r", (?:and )?| and ", match.group(1)):
-                    return True
+            implemented = {
+                norm(name.group())
+                for declaration in declarations.finditer(obj["purpose"])
+                for name in re.finditer(identifier, declaration.group(1), re.IGNORECASE)
+            }
+            if required <= implemented:
+                return True
     return False
 
 
