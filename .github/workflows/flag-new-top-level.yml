@@ -41,7 +41,7 @@ jobs:
             // is flagged for a human to eyeball.
             const ALLOWED_DIRS = new Set([
               '.claude-plugin', '.github', 'community', 'custom', 'docs', 'evaluation',
-              'microsoft', 'skills', 'tools',
+              'microsoft', 'schemas', 'skills', 'tools',
             ]);
             const ALLOWED_FILES = new Set([
               '.gitignore', 'CODEOWNERS', 'LICENSE', 'README.md',
