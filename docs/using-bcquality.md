@@ -236,6 +236,8 @@ Each article describes one concern. Where samples exist, use its linked
 | Compatibility | [Breaking changes](../microsoft/knowledge/breaking-changes/) |
 | Data modeling | [Data modeling](../microsoft/knowledge/data-modeling/) |
 | Error handling | [Error handling](../microsoft/knowledge/error-handling/) |
+| Sales and purchase extensions | [sales-purchase](../microsoft/knowledge/sales-purchase/) |
+| Price lists and price calculation | [pricing](../microsoft/knowledge/pricing/) |
 | Warehouse and transfers | [warehouse](../microsoft/knowledge/warehouse/) |
 | Item tracking and inventory | [inventory](../microsoft/knowledge/inventory/) |
 | Service management | [service](../microsoft/knowledge/service/) |
