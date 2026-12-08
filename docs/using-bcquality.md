@@ -236,6 +236,9 @@ Each article describes one concern. Where samples exist, use its linked
 | Compatibility | [Breaking changes](../microsoft/knowledge/breaking-changes/) |
 | Data modeling | [Data modeling](../microsoft/knowledge/data-modeling/) |
 | Error handling | [Error handling](../microsoft/knowledge/error-handling/) |
+| Service management | [service](../microsoft/knowledge/service/) |
+| Shopify Connector extensions | [shopify](../microsoft/knowledge/shopify/) |
+| Subscription Billing extensions | [subscription-billing](../microsoft/knowledge/subscription-billing/) |
 | Finance, payments and fixed assets | [finance-extensions](../microsoft/knowledge/finance-extensions/) |
 | E-Documents app extensions | [e-documents](../microsoft/knowledge/e-documents/) |
 | Manufacturing and assembly | [manufacturing](../microsoft/knowledge/manufacturing/) |
