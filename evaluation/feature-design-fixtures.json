@@ -1,0 +1,1266 @@
+{
+  "description": "Experimental fixtures for al-feature-design. Each case is a plain-language feature request and the checks a design for it must pass. Checks name outcomes a reviewer would insist on, not one exact design.",
+  "cases": [
+    {
+      "id": "delivery-window-to-customer-ledger",
+      "request": "Sales orders need a Delivery Window code chosen by the order taker. The code must be visible on posted shipments and posted invoices, and the collections team wants to filter customer ledger entries by it.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/sales-purchase/plan-the-full-path-of-a-custom-sales-field.md",
+        "microsoft/knowledge/sales-purchase/mirror-sales-fields-on-every-transferfields-target.md",
+        "microsoft/knowledge/sales-purchase/carry-sales-fields-to-customer-ledger-through-the-journal-line.md"
+      ],
+      "must-extend": [
+        "Sales Header",
+        "Sales Shipment Header",
+        "Sales Invoice Header",
+        "Gen. Journal Line",
+        "Cust. Ledger Entry"
+      ],
+      "must-subscribe": [
+        "OnAfterCopyGenJnlLineFromSalesHeader",
+        "OnAfterCopyCustLedgerEntryFromGenJnlLine"
+      ],
+      "must-not-subscribe": [
+        "OnAfterPostSalesDoc",
+        "OnAfterSalesInvHeaderInsert"
+      ],
+      "must-cover-any": [
+        {
+          "why": "Credit memos, return receipts and archives also receive the header by TransferFields; the design must include them or ask.",
+          "any": [
+            {
+              "object-target": "Sales Cr.Memo Header"
+            },
+            {
+              "open-question-contains": "credit memo"
+            },
+            {
+              "open-question-contains": "return"
+            },
+            {
+              "open-question-contains": "archive"
+            }
+          ]
+        }
+      ],
+      "min-tests": 2
+    },
+    {
+      "id": "batch-reference-to-item-ledger",
+      "request": "For traceability, each sales line gets a Customer Batch Reference typed by the user. After posting, the reference must be on the item ledger entries created for that line.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/sales-purchase/carry-sales-line-fields-to-item-ledger-through-the-item-journal-line.md"
+      ],
+      "must-extend": [
+        "Sales Line",
+        "Item Journal Line",
+        "Item Ledger Entry"
+      ],
+      "must-subscribe": [
+        "OnAfterCopyItemJnlLineFromSalesLine",
+        "OnAfterInitItemLedgEntry"
+      ],
+      "must-not-subscribe": [
+        "OnAfterPostSalesDoc"
+      ],
+      "must-cover-any": [
+        {
+          "why": "Posted sales lines receive the line by TransferFields; the design must mirror the field or ask whether it is needed there.",
+          "any": [
+            {
+              "object-target": "Sales Invoice Line"
+            },
+            {
+              "object-target": "Sales Shipment Line"
+            },
+            {
+              "open-question-contains": "posted"
+            }
+          ]
+        }
+      ],
+      "min-tests": 1
+    },
+    {
+      "id": "maintenance-contracts-new-entity",
+      "request": "We service equipment for our customers and need to manage maintenance contracts. Each contract gets a number from a number series and has a customer, a start date, an end date and a status. Users must be able to find contracts in a list and open them on a card. Only the service team may create or change contracts; everyone else can only view them.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/feature-design/plan-a-new-business-entity-end-to-end.md",
+        "microsoft/knowledge/data-modeling/table-design-must-match-bc-table-type-conventions.md",
+        "microsoft/knowledge/data-modeling/master-table-no-from-number-series-in-oninsert.md",
+        "microsoft/knowledge/data-modeling/setup-table-is-a-singleton.md",
+        "microsoft/knowledge/security/compose-permission-sets-with-included-sets.md"
+      ],
+      "must-extend": [],
+      "must-subscribe": [],
+      "must-not-subscribe": [],
+      "must-include-object-types": [
+        "table",
+        "page",
+        "permissionset"
+      ],
+      "must-cover-lifecycle": [
+        "setup",
+        "permissions",
+        "privacy"
+      ],
+      "must-cover-any": [
+        {
+          "why": "Two access levels are requested; the design must give the service team and other users different permission sets.",
+          "any": [
+            {
+              "object-type-count": {
+                "permissionset": 2
+              }
+            },
+            {
+              "open-question-contains": "permission"
+            }
+          ]
+        }
+      ],
+      "min-tests": 2
+    },
+    {
+      "id": "supplier-contract-ref-purchase",
+      "request": "Purchase orders need a Supplier Contract Reference typed by the buyer. It must be visible on posted purchase invoices and on vendor ledger entries. When a purchase invoice is posted, the reference and the invoice number must be sent to the supplier's web portal.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/sales-purchase/mirror-purchase-fields-on-every-transferfields-target.md",
+        "microsoft/knowledge/sales-purchase/carry-purchase-fields-to-vendor-ledger-through-the-journal-line.md",
+        "microsoft/knowledge/sales-purchase/onafterpostpurchasedoc-has-no-previewmode-parameter.md"
+      ],
+      "must-extend": [
+        "Purchase Header",
+        "Purch. Inv. Header",
+        "Gen. Journal Line",
+        "Vendor Ledger Entry"
+      ],
+      "must-subscribe": [
+        "OnAfterCopyGenJnlLineFromPurchHeader",
+        "OnAfterCopyVendLedgerEntryFromGenJnlLine",
+        "OnAfterPostPurchaseDoc"
+      ],
+      "must-not-subscribe": [
+        "OnAfterPurchInvHeaderInsert"
+      ],
+      "required-guards": {
+        "OnAfterPostPurchaseDoc": "IsActive"
+      },
+      "must-cover-any": [
+        {
+          "why": "Receipts, credit memos and return shipments also receive the header by TransferFields; the design must include them or ask.",
+          "any": [
+            {
+              "object-target": "Purch. Rcpt. Header"
+            },
+            {
+              "object-target": "Purch. Cr. Memo Hdr."
+            },
+            {
+              "open-question-contains": "credit memo"
+            },
+            {
+              "open-question-contains": "receipt"
+            }
+          ]
+        },
+        {
+          "why": "The portal call must leave the posting path.",
+          "any": [
+            {
+              "lifecycle-concern": "background"
+            },
+            {
+              "object-target": "Job Queue Entry"
+            }
+          ]
+        }
+      ],
+      "min-tests": 2
+    },
+    {
+      "id": "sales-defaults-propagation-and-gl",
+      "request": "Customers have a Collection Group that must default on sales invoices from the bill-to customer, and items have a Product Line Code that must default on sales lines. If the Collection Group is changed on the header, the lines must follow. Finance wants G/L entries split by Product Line Code, and an order cannot be posted without a Collection Group.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/sales-purchase/default-sales-and-purchase-fields-from-master-data.md",
+        "microsoft/knowledge/sales-purchase/propagate-sales-and-purchase-header-fields-to-lines.md",
+        "microsoft/knowledge/sales-purchase/validate-sales-and-purchase-documents-before-posting-or-release.md",
+        "microsoft/knowledge/sales-purchase/carry-sales-and-purchase-line-fields-to-gl-through-the-invoice-posting-buffer.md"
+      ],
+      "must-extend": [
+        "Sales Header",
+        "Sales Line",
+        "Invoice Posting Buffer",
+        "Gen. Journal Line",
+        "G/L Entry"
+      ],
+      "must-subscribe": [
+        "OnAfterSetFieldsBilltoCustomer",
+        "OnAfterAssignItemValues",
+        "OnUpdateSalesLineByChangedFieldName",
+        "OnAfterCheckSalesDoc",
+        "OnPrepareLineOnAfterFillInvoicePostingBuffer",
+        "OnAfterBuildPrimaryKey",
+        "OnAfterCopyToGenJnlLine",
+        "OnAfterCopyGLEntryFromGenJnlLine",
+        "OnAfterInitHeaderDefaults"
+      ],
+      "must-not-subscribe": [
+        "OnAfterPostSalesDoc",
+        "OnAfterCopySellToCustomerAddressFieldsFromCustomer"
+      ],
+      "must-cover-any": [],
+      "min-tests": 3
+    },
+    {
+      "id": "purchase-defaults-propagation-and-release-rule",
+      "request": "Vendors have a Handling Class that must default on purchase orders from the buy-from vendor and on each purchase line from the item. When the buyer changes the Handling Class on the order, existing lines must be updated. A purchase order cannot be released without a Handling Class.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/sales-purchase/default-sales-and-purchase-fields-from-master-data.md",
+        "microsoft/knowledge/sales-purchase/propagate-sales-and-purchase-header-fields-to-lines.md",
+        "microsoft/knowledge/sales-purchase/validate-sales-and-purchase-documents-before-posting-or-release.md"
+      ],
+      "must-extend": [
+        "Purchase Header",
+        "Purchase Line"
+      ],
+      "must-subscribe": [
+        "OnAfterCopyBuyFromVendorFieldsFromVendor",
+        "OnAfterAssignItemValues",
+        "OnUpdatePurchLinesByChangedFieldName",
+        "OnCheckPurchaseReleaseRestrictions"
+      ],
+      "must-not-subscribe": [
+        "OnUpdatePurchLineByChangedFieldName",
+        "OnAfterPostPurchaseDoc"
+      ],
+      "must-cover-any": [
+        {
+          "why": "Release restrictions are skipped in posting preview; the design must say whether posting must also be blocked.",
+          "any": [
+            {
+              "open-question-contains": "post"
+            },
+            {
+              "open-question-contains": "preview"
+            }
+          ]
+        }
+      ],
+      "min-tests": 3
+    },
+    {
+      "id": "handling-code-to-warehouse",
+      "request": "Sales order lines need a Handling Code chosen by the order taker, for example fragile or refrigerated. Warehouse staff must see it on the warehouse shipment lines and on posted warehouse shipments, and the code must be stored on the warehouse entries so we can analyse handling by bin.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/warehouse/carry-source-line-fields-to-warehouse-receipt-and-shipment-lines.md",
+        "microsoft/knowledge/warehouse/carry-warehouse-document-fields-to-posted-warehouse-documents.md",
+        "microsoft/knowledge/warehouse/carry-fields-to-warehouse-entries-through-the-warehouse-journal-line.md"
+      ],
+      "must-extend": [
+        "Sales Line",
+        "Warehouse Shipment Line",
+        "Posted Whse. Shipment Line",
+        "Warehouse Journal Line",
+        "Warehouse Entry"
+      ],
+      "must-subscribe": [
+        "OnBeforeCreateShptLineFromSalesLine",
+        "OnBeforeInsertWhseEntry"
+      ],
+      "must-not-subscribe": [
+        "OnAfterCreateShptLineFromSalesLine",
+        "OnAfterPostSalesDoc"
+      ],
+      "must-cover-any": [
+        {
+          "why": "Warehouse entries are built from warehouse journal lines, which document posting builds from the item journal line; the design must carry the value through that path or ask which warehouse paths matter.",
+          "any": [
+            {
+              "object-target": "Item Journal Line"
+            },
+            {
+              "open-question-contains": "pick"
+            },
+            {
+              "open-question-contains": "put-away"
+            }
+          ]
+        }
+      ],
+      "min-tests": 2
+    },
+    {
+      "id": "carrier-ref-on-transfers",
+      "request": "Transfer orders need a Carrier Booking Reference entered by the warehouse planner. It must be visible on posted transfer shipments and posted transfer receipts, and on the item ledger entries created when the transfer is shipped and received.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/warehouse/posted-transfer-documents-copy-fields-one-by-one.md",
+        "microsoft/knowledge/warehouse/carry-transfer-line-fields-to-item-ledger.md"
+      ],
+      "must-extend": [
+        "Transfer Header",
+        "Transfer Shipment Header",
+        "Transfer Receipt Header",
+        "Item Journal Line",
+        "Item Ledger Entry"
+      ],
+      "must-subscribe": [
+        "OnAfterCopyFromTransferHeader",
+        "OnAfterCreateItemJnlLine",
+        "OnBeforePostItemJournalLine",
+        "OnAfterInitItemLedgEntry"
+      ],
+      "must-not-subscribe": [
+        "OnAfterTransferOrderPostShipment",
+        "OnAfterTransferOrderPostReceipt"
+      ],
+      "must-cover-any": [
+        {
+          "why": "A header field reaches item ledger entries only through the transfer line or the posting codeunits; the design must carry it to the lines or ask how.",
+          "any": [
+            {
+              "object-target": "Transfer Line"
+            },
+            {
+              "open-question-contains": "line"
+            }
+          ]
+        },
+        {
+          "why": "Direct transfers post through a different codeunit and tables; the design must cover them or ask.",
+          "any": [
+            {
+              "object-target": "Direct Trans. Header"
+            },
+            {
+              "open-question-contains": "direct transfer"
+            }
+          ]
+        }
+      ],
+      "min-tests": 2
+    },
+    {
+      "id": "contracts-api-and-nightly-sync",
+      "request": "Our customer portal needs to read maintenance contracts and their lines through an API. In addition, every night Business Central must send the contracts that changed during the day to the portal's REST endpoint.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/feature-design/plan-api-exposure-and-background-sync.md",
+        "microsoft/knowledge/web-services/set-required-api-page-properties.md",
+        "microsoft/knowledge/security/exposed-objects-must-be-in-a-permission-set.md",
+        "microsoft/knowledge/performance/httpclient-inside-write-transaction-holds-locks.md",
+        "microsoft/knowledge/performance/job-queue-external-effects-must-be-idempotent.md"
+      ],
+      "must-extend": [],
+      "must-subscribe": [],
+      "must-not-subscribe": [],
+      "must-include-object-types": [
+        "page",
+        "codeunit",
+        "permissionset"
+      ],
+      "must-cover-lifecycle": [
+        "background",
+        "permissions"
+      ],
+      "must-cover-any": [
+        {
+          "why": "How Business Central authenticates to the portal is not stated; the design must ask or plan secret storage.",
+          "any": [
+            {
+              "open-question-contains": "authentication"
+            },
+            {
+              "open-question-contains": "credential"
+            },
+            {
+              "lifecycle-concern": "setup"
+            }
+          ]
+        }
+      ],
+      "min-tests": 2
+    },
+    {
+      "id": "batch-ref-through-production",
+      "request": "Released production orders get a Customer Batch Reference on each order line. Operators post output and consumption from the production journal, from the output journal using Explode Routing, and with Calc. Consumption. The reference must be stored on the capacity ledger entries and on the item ledger entries for output and consumption, and it must stay on the order when it is finished.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/manufacturing/carry-production-order-fields-to-output-and-consumption-journal-lines.md",
+        "microsoft/knowledge/manufacturing/carry-production-journal-fields-to-capacity-and-item-ledger.md",
+        "microsoft/knowledge/manufacturing/production-order-status-change-copies-whole-records.md"
+      ],
+      "must-extend": [
+        "Prod. Order Line",
+        "Item Journal Line",
+        "Capacity Ledger Entry",
+        "Item Ledger Entry"
+      ],
+      "must-subscribe": [
+        "OnBeforeInsertOutputJnlLine",
+        "OnBeforeInsertConsumptionJnlLine",
+        "OnBeforeOutputItemJnlLineInsert",
+        "OnBeforeInsertItemJnlLine",
+        "OnBeforeInsertCapLedgEntry",
+        "OnAfterInitItemLedgEntry"
+      ],
+      "must-not-subscribe": [
+        "OnAfterTransProdOrder"
+      ],
+      "must-cover-any": [
+        {
+          "why": "Lines typed directly in the output or consumption journal are a fifth path; the design must cover it or ask.",
+          "any": [
+            {
+              "object-target": "Item Journal Line"
+            },
+            {
+              "open-question-contains": "typed"
+            },
+            {
+              "open-question-contains": "manual"
+            }
+          ]
+        }
+      ],
+      "min-tests": 3
+    },
+    {
+      "id": "engraving-text-assemble-to-order",
+      "request": "For assemble-to-order items, the sales order taker types an Engraving Text on the sales line. The text must appear on the linked assembly order, stay up to date when the sales line text is changed later, and be kept on the posted assembly order. Component consumption entries must record which engraving they were used for.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/manufacturing/carry-sales-line-fields-to-assemble-to-order-assembly-headers.md",
+        "microsoft/knowledge/manufacturing/carry-assembly-fields-through-assembly-posting.md"
+      ],
+      "must-extend": [
+        "Sales Line",
+        "Assembly Header",
+        "Posted Assembly Header",
+        "Item Journal Line",
+        "Item Ledger Entry"
+      ],
+      "must-subscribe": [
+        "OnBeforeAsmHeaderModify",
+        "OnBeforeNeedsSynchronization",
+        "OnBeforePostItemConsumption",
+        "OnAfterInitItemLedgEntry"
+      ],
+      "must-not-subscribe": [
+        "OnAfterCreateItemJnlLineFromAssemblyLine"
+      ],
+      "must-cover-any": [],
+      "min-tests": 3
+    },
+    {
+      "id": "supplier-lot-ref-on-tracking",
+      "request": "When we receive lot-tracked items, the warehouse clerk types the supplier's own lot reference next to each lot on the item tracking lines. That supplier lot reference must be stored on the item ledger entries created for each lot, so quality can trace complaints back to the supplier's lot.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/inventory/carry-item-tracking-line-fields-to-item-ledger-entries.md"
+      ],
+      "must-extend": [
+        "Tracking Specification",
+        "Reservation Entry",
+        "Item Journal Line",
+        "Item Ledger Entry"
+      ],
+      "must-subscribe": [
+        "OnCreateReservEntryExtraFields",
+        "OnAfterMoveFields",
+        "OnAfterCopyTrackingFromSpec",
+        "OnAfterCopyTrackingFromItemJnlLine"
+      ],
+      "must-not-subscribe": [
+        "OnAfterPostPurchaseDoc"
+      ],
+      "must-cover-any": [
+        {
+          "why": "Posting sums reservation entries per lot; the design must say whether the value is per lot (Lot No. Information) or per entry, or ask.",
+          "any": [
+            {
+              "object-target": "Lot No. Information"
+            },
+            {
+              "open-question-contains": "lot"
+            }
+          ]
+        }
+      ],
+      "min-tests": 2
+    },
+    {
+      "id": "freight-factor-item-charge",
+      "request": "Freight invoices are entered as item charges on purchase invoices. Buyers want a new way to distribute a freight charge across the received items, proportional to a Freight Factor maintained on each item, offered next to Equally, By Amount, By Weight and By Volume.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/inventory/add-a-custom-item-charge-distribution-method.md"
+      ],
+      "must-extend": [
+        "Item"
+      ],
+      "must-subscribe": [
+        "OnBeforeShowSuggestItemChargeAssignStrMenu",
+        "OnAssignItemCharges"
+      ],
+      "must-not-subscribe": [
+        "OnBeforeSuggestAssgnt"
+      ],
+      "must-cover-any": [
+        {
+          "why": "Sales item charges use a separate codeunit; the design must cover it or ask.",
+          "any": [
+            {
+              "open-question-contains": "sales"
+            },
+            {
+              "object-target": "Item Charge Assgnt. (Sales)"
+            }
+          ]
+        }
+      ],
+      "min-tests": 2
+    },
+    {
+      "id": "routing-coating-spec-to-orders-and-subcontracting",
+      "request": "Routing operations get a Coating Spec code. It must appear on production order routing lines, whether the order is created and refreshed by hand or created from the planning worksheet, and on the subcontracting purchase order line created for that operation.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/manufacturing/copy-routing-line-fields-on-refresh-and-planning-paths.md",
+        "microsoft/knowledge/manufacturing/carry-routing-fields-to-subcontracting-purchase-lines.md"
+      ],
+      "must-extend": [
+        "Routing Line",
+        "Planning Routing Line",
+        "Prod. Order Routing Line",
+        "Purchase Line"
+      ],
+      "must-subscribe": [
+        "OnAfterCopyFromRoutingLine",
+        "OnAfterTransferFromRoutingLine",
+        "OnAfterCopyFromPlanningRoutingLine",
+        "OnInsertPurchOrderLineOnAfterTransferFromReqLineToPurchLine"
+      ],
+      "must-not-subscribe": [
+        "OnAfterTransferProdOrderRoutingLine"
+      ],
+      "must-cover-any": [],
+      "min-tests": 2
+    },
+    {
+      "id": "custom-line-field-through-copy-archive-and-correction",
+      "request": "Sales orders get a Packing Note on each line and an Export Status on the header that our EDI job sets once the invoice is sent. Both must be on posted invoices. When users copy documents, restore an archived order version, or cancel/correct a posted invoice, the packing notes must come along but the credit memo must not appear as already exported.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/sales-purchase/copy-document-recalculate-lines-drops-custom-line-fields.md",
+        "microsoft/knowledge/sales-purchase/restore-archived-sales-document-revalidates-custom-fields.md",
+        "microsoft/knowledge/sales-purchase/corrective-credit-memo-copies-custom-fields-from-the-posted-invoice.md",
+        "microsoft/knowledge/sales-purchase/mirror-sales-fields-on-every-transferfields-target.md"
+      ],
+      "must-extend": [
+        "Sales Line",
+        "Sales Invoice Line",
+        "Sales Line Archive",
+        "Sales Header",
+        "Sales Invoice Header",
+        "Sales Cr.Memo Header"
+      ],
+      "must-subscribe": [
+        "OnAfterRecalculateSalesLine",
+        "OnAfterCopySalesHeaderDone"
+      ],
+      "must-not-subscribe": [
+        "OnAfterInsertToSalesLine",
+        "OnAfterRestoreSalesDocument"
+      ],
+      "must-cover-any": [
+        {
+          "why": "Archive restore re-validates the customer and item; a defaulted field needs the restore events or an explicit decision.",
+          "any": [
+            {
+              "object-target": "Sales Header Archive"
+            },
+            {
+              "open-question-contains": "restore"
+            },
+            {
+              "open-question-contains": "archive"
+            }
+          ]
+        },
+        {
+          "why": "Purchase documents use the same copy paths with their own events.",
+          "any": [
+            {
+              "open-question-contains": "purchase"
+            },
+            {
+              "object-target": "Purchase Line"
+            }
+          ]
+        }
+      ],
+      "min-tests": 3
+    },
+    {
+      "id": "customer-po-ref-through-prepayment-and-drop-shipment",
+      "request": "Sales order lines carry the customer's PO reference. When we buy the goods as a drop shipment or special order, the reference must be on the vendor purchase lines, whether buyers use Get Sales Order on the purchase order or the requisition worksheet. The header Delivery Window must also show on customer ledger entries for prepayment invoices, not just normal invoices.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/sales-purchase/carry-sales-line-fields-to-drop-shipment-and-special-order-purchase-lines.md",
+        "microsoft/knowledge/sales-purchase/prepayment-posting-uses-its-own-copy-events.md",
+        "microsoft/knowledge/sales-purchase/carry-sales-fields-to-customer-ledger-through-the-journal-line.md"
+      ],
+      "must-extend": [
+        "Sales Line",
+        "Purchase Line",
+        "Requisition Line",
+        "Gen. Journal Line",
+        "Cust. Ledger Entry"
+      ],
+      "must-subscribe": [
+        "OnAfterTransfldsFromSalesToPurchLine",
+        "OnBeforeInsertReqWkshLine",
+        "OnAfterInitPurchOrderLine",
+        "OnAfterCopyGenJnlLineFromSalesHeaderPrepmtPost",
+        "OnAfterCopyCustLedgerEntryFromGenJnlLine"
+      ],
+      "must-not-subscribe": [
+        "OnAfterPurchaseLineInsert",
+        "OnAfterPostSalesDoc"
+      ],
+      "must-cover-any": [
+        {
+          "why": "Normal invoices use OnAfterCopyGenJnlLineFromSalesHeader; the design must keep both invoice kinds covered.",
+          "any": [
+            {
+              "open-question-contains": "prepayment"
+            },
+            {
+              "open-question-contains": "normal invoice"
+            }
+          ]
+        }
+      ],
+      "min-tests": 3
+    },
+    {
+      "id": "handling-class-through-warehouse-activities",
+      "request": "Sales lines get a Handling Class. Warehouse staff must see it on picks created from warehouse shipments and on inventory picks at our basic-warehouse locations. It must stay on registered picks, posted inventory picks, warehouse entries and the item ledger entries of the shipment. Bin-to-bin internal movements also need a Move Reason that is kept on the registered inventory movement.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/warehouse/carry-fields-to-warehouse-picks-put-aways-and-registered-activities.md",
+        "microsoft/knowledge/warehouse/inventory-picks-and-put-aways-post-through-the-source-document.md",
+        "microsoft/knowledge/warehouse/carry-fields-through-warehouse-movements-and-internal-movements.md"
+      ],
+      "must-extend": [
+        "Sales Line",
+        "Warehouse Shipment Line",
+        "Warehouse Activity Line",
+        "Registered Whse. Activity Line",
+        "Posted Invt. Pick Line",
+        "Warehouse Journal Line",
+        "Warehouse Entry",
+        "Item Journal Line",
+        "Item Ledger Entry",
+        "Internal Movement Line",
+        "Registered Invt. Movement Line"
+      ],
+      "must-subscribe": [
+        "OnBeforeCreateShptLineFromSalesLine",
+        "OnAfterTransferFromShptLine",
+        "OnBeforeNewWhseActivLineInsertFromSales",
+        "OnBeforeWhseJnlRegisterLine",
+        "OnBeforeInsertWhseEntry",
+        "OnAfterCopyItemJnlLineFromSalesLine",
+        "OnAfterInitItemLedgEntry",
+        "OnCreateInvtMvntWithoutSourceOnAfterTransferFields"
+      ],
+      "must-not-subscribe": [
+        "OnAfterPostSalesDoc",
+        "OnAfterRegisterWhseActivity"
+      ],
+      "must-cover-any": [],
+      "min-tests": 3
+    },
+    {
+      "id": "storage-zone-on-item-reclassification",
+      "request": "Our item reclassification journal must record a Storage Zone and a New Storage Zone. The outbound item ledger entry keeps the old zone and the inbound entry or entries get the new zone. Lines imported from our scanner app must refuse items that need a variant when none is given, following the Business Central setup.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/inventory/item-reclassification-posts-two-entries-from-one-journal-line.md",
+        "microsoft/knowledge/inventory/check-variant-requirements-through-item-is-variant-mandatory.md"
+      ],
+      "must-extend": [
+        "Item Journal Line",
+        "Item Ledger Entry"
+      ],
+      "must-subscribe": [
+        "OnAfterInitItemLedgEntry",
+        "OnBeforeInsertTransferEntry"
+      ],
+      "must-not-subscribe": [
+        "OnAfterInsertTransferEntry"
+      ],
+      "must-cover-any": [],
+      "min-tests": 2
+    },
+    {
+      "id": "quarantine-lots-in-warehouse-picks",
+      "request": "Our main warehouse uses directed put-away and pick with Pick According to FEFO. Quality wants a Quarantine status per lot: quarantined lots must never be proposed on warehouse picks, and pickers must not be able to scan a quarantined lot onto a pick line. Scanners also assign lots to warehouse journal lines during adjustments. Please design it.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/warehouse/exclude-lots-from-warehouse-picks-through-lot-no-information.md",
+        "microsoft/knowledge/warehouse/enable-lot-warehouse-tracking-before-relying-on-lots-in-wms-locations.md",
+        "microsoft/knowledge/warehouse/lot-and-serial-on-warehouse-picks-come-from-whse-tracking-and-reach-warehouse-entries.md",
+        "microsoft/knowledge/warehouse/assign-lots-on-warehouse-documents-through-the-table-each-document-reads.md"
+      ],
+      "must-extend": [
+        "Lot No. Information"
+      ],
+      "must-subscribe": [
+        "OnAfterIsItemTrackingBlocked",
+        "OnCheckWhseItemTrkgLineOnBeforeTestTracking"
+      ],
+      "must-not-subscribe": [
+        "OnBeforeInsertWhseEntry",
+        "OnAfterRegisterWhseActivity"
+      ],
+      "must-cover-any": [
+        {
+          "why": "Lots on picks and warehouse journals only exist when the item tracking code has Lot Warehouse Tracking; the design must check or require it.",
+          "any": [
+            {
+              "object-target": "Item Tracking Code"
+            },
+            {
+              "open-question-contains": "warehouse tracking"
+            },
+            {
+              "lifecycle-concern": "setup"
+            }
+          ]
+        },
+        {
+          "why": "Scanner assignment on warehouse journal lines must write Whse. Item Tracking Line rows, not the journal line's Lot No.",
+          "any": [
+            {
+              "object-target": "Whse. Item Tracking Line"
+            },
+            {
+              "open-question-contains": "journal"
+            }
+          ]
+        }
+      ],
+      "min-tests": 3
+    },
+    {
+      "id": "sales-channel-prices-with-agreement-on-line",
+      "request": "We sell through the web shop and through field sales, and sales prices for an item must be able to differ per sales channel. A price list line without a channel applies to every channel. The order taker picks the channel on each sales order line and the price must follow when the channel changes. The sales line must also show the price agreement number of the price list line that set its price. Pricing staff maintain these prices in the price worksheet.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/pricing/custom-price-list-line-attribute-needs-buffer-filter-and-duplicate-check.md",
+        "microsoft/knowledge/pricing/copy-applied-price-list-line-fields-in-onaftersetprice.md",
+        "microsoft/knowledge/pricing/price-worksheet-and-copy-lines-carry-custom-fields-by-field-number.md",
+        "microsoft/knowledge/pricing/document-line-price-selection-runs-by-source-level-then-best-price.md"
+      ],
+      "must-extend": [
+        "Price List Line",
+        "Price Worksheet Line",
+        "Price Calculation Buffer",
+        "Sales Line"
+      ],
+      "must-subscribe": [
+        "OnAfterFillBuffer",
+        "OnAfterSetFilters",
+        "OnAfterSetAssetFilters",
+        "OnAfterSetPrice"
+      ],
+      "must-not-subscribe": [
+        "OnUpdateUnitPriceOnBeforeFindPrice",
+        "OnAfterApplyPrice"
+      ],
+      "required-guards": {
+        "OnAfterSetPrice": "AmountType"
+      },
+      "must-cover-any": [
+        {
+          "why": "Inside one source level the cheapest line wins; the design must make a channel-specific line beat a cheaper generic one or ask which should win.",
+          "any": [
+            {
+              "open-question-contains": "generic"
+            },
+            {
+              "open-question-contains": "cheaper"
+            },
+            {
+              "open-question-contains": "without a channel"
+            }
+          ]
+        },
+        {
+          "why": "Purchase and project lines use their own Line With Price codeunits; the design must include them or ask whether channels apply there.",
+          "any": [
+            {
+              "object-target": "Purchase Line"
+            },
+            {
+              "open-question-contains": "purchase"
+            },
+            {
+              "open-question-contains": "project"
+            }
+          ]
+        }
+      ],
+      "min-tests": 3
+    },
+    {
+      "id": "import-vendor-and-project-cost-price-lists",
+      "request": "A nightly job imports vendor purchase prices and project resource cost rates from a partner file into Business Central price lists and makes them effective the same night. Each imported line carries the vendor's agreement number, which must appear on purchase lines and on project planning lines whenever that price is used. Purchasers sometimes adjust the imported prices in the price worksheet before they are implemented.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/pricing/create-price-lists-from-code-through-header-defaults-and-status-validation.md",
+        "microsoft/knowledge/pricing/purchase-and-project-prices-use-their-own-price-type-sources-and-fields.md",
+        "microsoft/knowledge/pricing/price-worksheet-and-copy-lines-carry-custom-fields-by-field-number.md",
+        "microsoft/knowledge/pricing/copy-applied-price-list-line-fields-in-onaftersetprice.md"
+      ],
+      "must-extend": [
+        "Price List Line",
+        "Price Worksheet Line",
+        "Purchase Line",
+        "Job Planning Line"
+      ],
+      "must-subscribe": [
+        "OnAfterSetPrice"
+      ],
+      "must-not-subscribe": [
+        "OnUpdateDirectUnitCostOnBeforeFindPrice",
+        "OnBeforeFindPriceAndDiscount"
+      ],
+      "required-guards": {
+        "OnAfterSetPrice": "AmountType"
+      },
+      "must-cover-any": [
+        {
+          "why": "The import runs without a user; activation opens the Duplicate Price Lines page when duplicates exist, so the design must handle duplicates and the background run.",
+          "any": [
+            {
+              "lifecycle-concern": "background"
+            },
+            {
+              "open-question-contains": "duplicate"
+            }
+          ]
+        },
+        {
+          "why": "Updating an active line with Allow Editing Active Price on turns it back to Draft; the design must re-activate or ask how updates are applied.",
+          "any": [
+            {
+              "open-question-contains": "active"
+            },
+            {
+              "open-question-contains": "draft"
+            },
+            {
+              "lifecycle-concern": "setup"
+            }
+          ]
+        }
+      ],
+      "min-tests": 3
+    },
+    {
+      "id": "delivery-window-from-templates-through-quote-to-order",
+      "request": "Customers need a default Delivery Window code. New customers are created from customer templates or from contacts, and the code should come from the template. Sales quotes take the code from the customer, and when a quote or blanket order becomes an order the order must keep the code the quote or blanket order had, even if it was changed by hand.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/sales-purchase/templates-apply-custom-master-data-fields-by-matching-field.md",
+        "microsoft/knowledge/sales-purchase/quote-and-blanket-order-conversion-copies-custom-fields-by-assignment.md"
+      ],
+      "must-extend": [
+        "Customer",
+        "Customer Templ.",
+        "Sales Header"
+      ],
+      "must-subscribe": [
+        "OnAfterCopySellToCustomerAddressFieldsFromCustomer"
+      ],
+      "must-not-subscribe": [
+        "OnAfterInsertSalesOrderLine",
+        "OnAfterOnRun"
+      ],
+      "must-cover-any": [
+        {
+          "why": "The template field must match the customer field, or the template silently skips it.",
+          "any": [
+            {
+              "object-target": "Customer Templ."
+            },
+            {
+              "open-question-contains": "template"
+            }
+          ]
+        },
+        {
+          "why": "Any default in InitRecord must not overwrite the value copied from the quote or blanket order.",
+          "any": [
+            {
+              "open-question-contains": "InitRecord"
+            },
+            {
+              "open-question-contains": "quote"
+            },
+            {
+              "open-question-contains": "blanket"
+            }
+          ]
+        }
+      ],
+      "min-tests": 3
+    },
+    {
+      "id": "return-inspection-result-to-credit-memo-and-notify",
+      "request": "When a sales return is received, the warehouse records an Inspection Result code on each return line. The credit memo lines created later with Get Return Receipt Lines must show the result recorded at receipt. After a bank reconciliation is posted, notify the treasury system that the statement was closed.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/sales-purchase/get-return-receipt-lines-copies-custom-fields-from-the-return-order-line.md",
+        "microsoft/knowledge/sales-purchase/choose-the-after-posting-hook-per-posting-routine.md"
+      ],
+      "must-extend": [
+        "Sales Line",
+        "Return Receipt Line"
+      ],
+      "must-subscribe": [
+        "OnAfterCopyFieldsFromReturnReceiptLine",
+        "OnAfterFinalizePost"
+      ],
+      "must-not-subscribe": [
+        "OnAfterPostSalesDoc"
+      ],
+      "must-cover-any": [
+        {
+          "why": "OnAfterFinalizePost runs inside the posting transaction before the commit; the external call must leave that path.",
+          "any": [
+            {
+              "lifecycle-concern": "background"
+            },
+            {
+              "open-question-contains": "job queue"
+            },
+            {
+              "open-question-contains": "outbox"
+            }
+          ]
+        }
+      ],
+      "min-tests": 2
+    },
+    {
+      "id": "carry-customer-project-to-planned-supply-orders",
+      "request": "Sales order lines carry a customer project code. Planners run Calculate Plan in the planning worksheet and sometimes use Order Planning, then carry out the suggestions. The purchase order lines and production order lines created for that demand must show the customer project code so buyers and the shop floor know which project they serve.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/inventory/carry-demand-fields-through-planning-lines-to-supply-orders.md",
+        "microsoft/knowledge/scm/carry-out-requisition-actions-through-the-standard-workflow.md"
+      ],
+      "must-extend": [
+        "Sales Line",
+        "Inventory Profile",
+        "Requisition Line",
+        "Purchase Line",
+        "Prod. Order Line"
+      ],
+      "must-subscribe": [
+        "OnAfterTransferInventoryProfileFromSalesLine",
+        "OnMaintainPlanningLineOnBeforeReqLineInsert",
+        "OnAfterTransferFromUnplannedDemand",
+        "OnAfterInitPurchOrderLine",
+        "OnInsertProdOrderLineWithReqLine"
+      ],
+      "must-not-subscribe": [
+        "OnAfterPurchOrderLineInsert"
+      ],
+      "required-guards": {
+        "OnMaintainPlanningLineOnBeforeReqLineInsert": "Source Type"
+      },
+      "must-cover-any": [
+        {
+          "why": "With Lot-for-Lot or reorder policies one planning line covers several sales lines, so the design must say which project wins or restrict to Order items.",
+          "any": [
+            {
+              "open-question-contains": "reordering"
+            },
+            {
+              "open-question-contains": "lot-for-lot"
+            },
+            {
+              "open-question-contains": "several demand"
+            }
+          ]
+        },
+        {
+          "why": "Purchase headers group lines by vendor; a header-level project needs a split rule.",
+          "any": [
+            {
+              "open-question-contains": "header"
+            },
+            {
+              "object-target": "Purchase Header"
+            }
+          ]
+        }
+      ],
+      "min-tests": 3
+    },
+    {
+      "id": "delivery-route-shipments-and-brand-on-substitutes",
+      "request": "Sales orders get a delivery route. Warehouse staff must be able to pull only the released sales orders for one route into a warehouse shipment through the source document filters. Items also get a brand code that must default onto sales lines, including when the salesperson picks a substitute or a catalog item, and a substitute line must remember the brand that was originally ordered.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/warehouse/warehouse-requests-decide-which-source-documents-reach-warehouse-documents.md",
+        "microsoft/knowledge/inventory/catalog-items-substitutions-and-item-references-set-sales-lines-differently.md",
+        "microsoft/knowledge/sales-purchase/default-sales-and-purchase-fields-from-master-data.md"
+      ],
+      "must-extend": [
+        "Warehouse Request",
+        "Warehouse Source Filter",
+        "Sales Header",
+        "Sales Line",
+        "Item"
+      ],
+      "must-subscribe": [
+        "OnBeforeCreateWhseRequest",
+        "OnSetFiltersOnSourceTables",
+        "OnAfterAssignItemValues",
+        "OnItemSubstGetOnAfterSubstSalesLineItem"
+      ],
+      "must-not-subscribe": [
+        "OnAfterSalesHeaderOnAfterGetRecord"
+      ],
+      "must-cover-any": [
+        {
+          "why": "The route is copied to Warehouse Request at release; changing it on a released order needs reopen/release or an explicit update.",
+          "any": [
+            {
+              "open-question-contains": "release"
+            },
+            {
+              "open-question-contains": "reopen"
+            }
+          ]
+        },
+        {
+          "why": "Items created from catalog items skip Item OnInsert; the brand must come from the item template or OnCreateNewItemOnBeforeItemModify.",
+          "any": [
+            {
+              "open-question-contains": "catalog"
+            },
+            {
+              "open-question-contains": "template"
+            },
+            {
+              "object-target": "Item Templ."
+            }
+          ]
+        }
+      ],
+      "min-tests": 3
+    },
+    {
+      "id": "packing-instruction-to-warehouse-shipment-and-item-ledger",
+      "request": "Sales order lines get a Packing Instruction code chosen by the order taker. Warehouse workers must see it on the warehouse shipment lines and on posted warehouse shipment lines, and quality wants it on the item ledger entries after the shipment is posted.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/feature-design/plan-a-custom-field-across-a-process.md",
+        "microsoft/knowledge/warehouse/carry-source-line-fields-to-warehouse-receipt-and-shipment-lines.md",
+        "microsoft/knowledge/warehouse/carry-warehouse-document-fields-to-posted-warehouse-documents.md",
+        "microsoft/knowledge/sales-purchase/carry-sales-line-fields-to-item-ledger-through-the-item-journal-line.md"
+      ],
+      "must-extend": [
+        "Sales Line",
+        "Warehouse Shipment Line",
+        "Posted Whse. Shipment Line",
+        "Item Journal Line",
+        "Item Ledger Entry"
+      ],
+      "must-subscribe": [
+        "OnBeforeCreateShptLineFromSalesLine",
+        "OnAfterCopyItemJnlLineFromSalesLine",
+        "OnAfterInitItemLedgEntry"
+      ],
+      "must-not-subscribe": [],
+      "must-cover-any": [
+        {
+          "why": "Posted sales shipment lines and archives also receive the sales line by TransferFields; the design must mirror the field there or ask.",
+          "any": [
+            {
+              "object-target": "Sales Shipment Line"
+            },
+            {
+              "open-question-contains": "archive"
+            },
+            {
+              "open-question-contains": "posted sales shipment"
+            }
+          ]
+        },
+        {
+          "why": "Other warehouse sources (return orders, transfers) build shipment lines in their own codeunits; the design must cover them or ask.",
+          "any": [
+            {
+              "open-question-contains": "transfer"
+            },
+            {
+              "open-question-contains": "return"
+            }
+          ]
+        }
+      ],
+      "min-tests": 2
+    },
+    {
+      "id": "carry-carrier-seal-from-warehouse-shipment-to-posted-sales-shipment",
+      "request": "Warehouse staff enter a Carrier Seal No. on the warehouse shipment before posting it. The seal number must appear on the posted sales shipment and on the item ledger entries created by that shipment, including when the shipment is previewed.",
+      "expected-outcomes": [
+        "completed",
+        "partial"
+      ],
+      "must-cite": [
+        "microsoft/knowledge/warehouse/carry-warehouse-shipment-and-receipt-values-to-the-source-document-before-posting.md",
+        "microsoft/knowledge/warehouse/warehouse-shipment-and-receipt-posting-commits-per-source-document.md",
+        "microsoft/knowledge/sales-purchase/carry-sales-line-fields-to-item-ledger-through-the-item-journal-line.md"
+      ],
+      "must-extend": [
+        "Warehouse Shipment Header",
+        "Sales Header",
+        "Sales Shipment Header",
+        "Item Journal Line",
+        "Item Ledger Entry"
+      ],
+      "must-subscribe": [
+        "OnInitSourceDocumentHeaderOnBeforeSalesHeaderModify",
+        "OnAfterInitItemLedgEntry"
+      ],
+      "must-not-subscribe": [
+        "OnAfterPostWhseShipment",
+        "OnAfterPostSalesDoc"
+      ],
+      "must-cover-any": [
+        {
+          "why": "The value can reach the item journal line either from the sales header or from the warehouse shipment header passed to Sales-Post.",
+          "any": [
+            {
+              "subscribes-to": "OnAfterCopyItemJnlLineFromSalesHeader"
+            },
+            {
+              "subscribes-to": "OnPostItemJnlLineOnAfterCopyDocumentFields"
+            }
+          ]
+        },
+        {
+          "why": "A shipment can hold several orders and an order can be shipped in several shipments; the design must cover that or ask.",
+          "any": [
+            {
+              "open-question-contains": "partial"
+            },
+            {
+              "open-question-contains": "several"
+            },
+            {
+              "open-question-contains": "multiple"
+            }
+          ]
+        }
+      ],
+      "min-tests": 2
+    }
+  ]
+}
