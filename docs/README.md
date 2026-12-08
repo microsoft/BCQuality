@@ -37,3 +37,19 @@ prerequisites for using the plugin.
 | [DO](../skills/do.md) | Action-skill format and structured output contract. |
 | [WRITE](../skills/write.md) | Knowledge-authoring rules. |
 | [Review evaluation](../evaluation/README.md) | Sample conventions, fixture preparation, and scoring. |
+
+### Community integrations
+
+These are external projects maintained by community members. They are not
+part of BCQuality, and neither BCQuality nor Microsoft audits, tests,
+supports, or endorses them. Review external runner code and
+secrets/permissions handling before running them, and report problems to the
+owning project. See the
+[listing policy](contributing.md#community-integrations) before proposing an
+addition.
+
+| Project | Purpose |
+| --- | --- |
+| [ADO-BCQuality-Linux](https://github.com/MattTraxinger/ADO-BCQuality-Linux) (external, community-maintained) | Example runner for Azure DevOps pull-request reviews on Linux agents. |
+| [ADO-BCQuality-Windows](https://github.com/MattTraxinger/ADO-BCQuality-Windows) (external, community-maintained) | Example runner for Azure DevOps pull-request reviews on Windows agents. |
+
