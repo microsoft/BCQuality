@@ -1,19 +1,29 @@
 codeunit 50205 "Sec Sample Inherent Good"
 {
-    [InherentPermissions(PermissionObjectType::TableData, Database::Customer, 'r')]
-    procedure GetCustomerName(CustomerNo: Code[20]): Text
-    var
-        Customer: Record Customer;
-    begin
-        if Customer.Get(CustomerNo) then
-            exit(Customer.Name);
-    end;
+    Permissions = tabledata "Sec Sample Lookup Setup" = r;
 
-    [InherentPermissions(PermissionObjectType::TableData, Database::Item, 'r')]
-    procedure CheckItemExists(ItemNo: Code[20]): Boolean
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Sec Sample Lookup Setup", 'r', InherentPermissionsScope::Permissions)]
+    procedure GetDisplayName(SetupCode: Code[20]): Text[100]
     var
-        Item: Record Item;
+        LookupSetup: Record "Sec Sample Lookup Setup";
     begin
-        exit(Item.Get(ItemNo));
+        if LookupSetup.Get(SetupCode) then
+            exit(LookupSetup."Display Name");
     end;
+}
+
+table 50205 "Sec Sample Lookup Setup"
+{
+    DataClassification = CustomerContent;
+
+    fields
+    {
+        field(1; "Code"; Code[20]) { }
+        field(2; "Display Name"; Text[100]) { }
+    }
+
+    keys
+    {
+        key(PK; "Code") { Clustered = true; }
+    }
 }
