@@ -17,13 +17,13 @@ The letters specify both the operations and the kind of access. `R` and `r` are 
 
 ## Best Practice
 
-Grant only the operation the procedure performs on the specific object it needs. The read-only lookup in the [good sample](inherent-permissions-minimal-grant.good.al) grants indirect read (`'r'`) on an extension-owned setup table and pairs it with `Permissions = tabledata "Sec Sample Lookup Setup" = r` on the codeunit that reads the table. `InherentPermissionsScope::Permissions` limits the attribute to permissions rather than also granting inherent entitlements.
+Grant only the operation the procedure performs on the specific object it needs. The read-only lookup in the [`inherent-permissions-minimal-grant.good.al`](inherent-permissions-minimal-grant.good.al) grants indirect read (`'r'`) on an extension-owned setup table and pairs it with `Permissions = tabledata "Sec Sample Lookup Setup" = r` on the codeunit that reads the table. `InherentPermissionsScope::Permissions` limits the attribute to permissions rather than also granting inherent entitlements.
 
 In the [reported Business Central 28.4 on-premises test](https://github.com/microsoft/BCQuality/issues/212), a normal session with permissions lowered through Permissions Mock could read an extension-owned table with the indirect grant and the matching property, but not with the indirect grant alone. That test did not establish behavior in real low-privileged user sessions or in Business Central online.
 
 ## Anti Pattern
 
-The [bad sample](inherent-permissions-minimal-grant.bad.al) grants direct read, insert, modify, and delete (`'RIMD'`) even though the lookup only reads. Reviewers should flag the extra operations and check separately whether the grant should be direct or indirect. Do not switch an indirect grant to direct just to compensate for a missing `Permissions` property.
+The [`inherent-permissions-minimal-grant.bad.al`](inherent-permissions-minimal-grant.bad.al) grants direct read, insert, modify, and delete (`'RIMD'`) even though the lookup only reads. Reviewers should flag the extra operations and check separately whether the grant should be direct or indirect. Do not switch an indirect grant to direct just to compensate for a missing `Permissions` property.
 
 ## References
 
