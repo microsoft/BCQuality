@@ -64,6 +64,7 @@ Resolve layer conflicts per READ. When no sales-purchase knowledge exists, emit 
 Evaluate every worklist article against the changed objects and the subscribers that touch the process.
 
 - Emit `major` for a subscriber that modifies posted ledger entries, that performs external side effects during posting preview, that declares a parameter the publisher does not have, or that subscribes to an event that does not exist or is not available to the app's target.
+- Emit `major` for a posting-time check that rejects a credit memo or return order because of a header value the copy routines inherit, since Cancel then fails with nothing posted.
 - Emit `minor` for a missing copy path, a mismatched field number or a copy-and-modify subscriber on posted document tables.
 - Do not emit applicability-only information.
 
