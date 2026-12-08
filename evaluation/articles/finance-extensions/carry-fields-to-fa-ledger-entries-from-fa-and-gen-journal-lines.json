@@ -1,0 +1,6 @@
+{
+  "context": "Asset Project Code must appear on FA ledger entries posted from the FA journal, FA G/L journals, and purchase invoices. All three sources are used in this deployment.",
+  "cleanContexts": {
+    "fa-journal-only": "Asset Project Code is required only on FA ledger entries posted from the FA journal. FA G/L journals and purchase invoices are outside this feature's scope."
+  }
+}
