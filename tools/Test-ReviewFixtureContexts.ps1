@@ -60,8 +60,23 @@ $badCode = Get-Content -LiteralPath (Join-Path $prepared "$($ids.bad).al") -Raw
 $restCode = Get-Content -LiteralPath (Join-Path $prepared "$($ids.rest).al") -Raw
 Assert-True ($badCode -ceq $restCode) 'The non-MCP control must use exactly the positive case code; only deployment context changes.'
 Assert-True ($badCode -notmatch '(?m)^\s*//') 'Full-line comments must still be removed.'
+$fixtureManifest = & $manifestReader -Root $Root
+$externalEventSlug = 'raise-external-business-events-for-power-automate'
+$externalEventContext = $fixtureManifest.overrides.'web-services'.articleOverrides.$externalEventSlug.context
+Assert-True (-not [string]::IsNullOrWhiteSpace($externalEventContext)) 'Missing external-event deployment context.'
+$externalEventIds = @('bad', 'good' | ForEach-Object { Get-OpaqueId "web-services-$externalEventSlug-$_" })
+foreach ($id in $externalEventIds) {
+    $single = Get-Content -LiteralPath (Join-Path $prepared "request-$id.json") -Raw | ConvertFrom-Json
+    foreach ($request in $all, $domain, $single) {
+        $case = @($request.cases | Where-Object id -eq $id)
+        Assert-True ($case.Count -eq 1) "External-event case $id must occur once in each request format."
+        Assert-True ($case[0].context -ceq $externalEventContext) "External-event case $id lost its own deployment context."
+    }
+}
 foreach ($case in @($domain.cases | Where-Object { $_.id -notin @($ids.Values) })) {
-    Assert-True ($case.PSObject.Properties.Name -notcontains 'context') 'MCP context leaked to another web-services article.'
+    if ($case.id -notin $externalEventIds) {
+        Assert-True ($case.PSObject.Properties.Name -notcontains 'context') "Unexpected context on web-services case $($case.id)."
+    }
 }
 $finance = Get-Content -LiteralPath (Join-Path $prepared 'request-finance.json') -Raw | ConvertFrom-Json
 foreach ($case in $finance.cases) {
@@ -69,7 +84,6 @@ foreach ($case in $finance.cases) {
 }
 
 $licenseSlug = 'triage-posted-table-license-failures-against-baseline'
-$fixtureManifest = & $manifestReader -Root $Root
 $licenseContext = $fixtureManifest.overrides.testing.articleOverrides.$licenseSlug.context
 $testing = Get-Content -LiteralPath (Join-Path $prepared 'request-testing.json') -Raw | ConvertFrom-Json
 $licenseIds = @('bad', 'good' | ForEach-Object { Get-OpaqueId "testing-$licenseSlug-$_" })
