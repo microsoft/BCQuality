@@ -236,6 +236,8 @@ Each article describes one concern. Where samples exist, use its linked
 | Compatibility | [Breaking changes](../microsoft/knowledge/breaking-changes/) |
 | Data modeling | [Data modeling](../microsoft/knowledge/data-modeling/) |
 | Error handling | [Error handling](../microsoft/knowledge/error-handling/) |
+| Warehouse and transfers | [warehouse](../microsoft/knowledge/warehouse/) |
+| Item tracking and inventory | [inventory](../microsoft/knowledge/inventory/) |
 | Service management | [service](../microsoft/knowledge/service/) |
 | Shopify Connector extensions | [shopify](../microsoft/knowledge/shopify/) |
 | Subscription Billing extensions | [subscription-billing](../microsoft/knowledge/subscription-billing/) |

@@ -31,6 +31,8 @@ sub-skills:
   - microsoft/skills/review/al-scm-review.md
   - microsoft/skills/review/al-finance-review.md
   - microsoft/skills/review/al-xmlport-review.md
+  - microsoft/skills/review/al-warehouse-review.md
+  - microsoft/skills/review/al-inventory-review.md
   - microsoft/skills/review/al-service-review.md
   - microsoft/skills/review/al-shopify-review.md
   - microsoft/skills/review/al-subscription-billing-review.md
