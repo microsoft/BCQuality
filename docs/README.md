@@ -41,9 +41,12 @@ prerequisites for using the plugin.
 ### Community integrations
 
 These are external projects maintained by community members. They are not
-part of BCQuality, and BCQuality does not support, test, or validate them.
-Setup, supported versions, limitations, and support belong to each project;
-report problems there.
+part of BCQuality, and neither BCQuality nor Microsoft audits, tests,
+supports, or endorses them. Review external runner code and
+secrets/permissions handling before running them, and report problems to the
+owning project. See the
+[listing policy](contributing.md#community-integrations) before proposing an
+addition.
 
 | Project | Purpose |
 | --- | --- |
