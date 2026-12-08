@@ -236,6 +236,7 @@ Each article describes one concern. Where samples exist, use its linked
 | Compatibility | [Breaking changes](../microsoft/knowledge/breaking-changes/) |
 | Data modeling | [Data modeling](../microsoft/knowledge/data-modeling/) |
 | Error handling | [Error handling](../microsoft/knowledge/error-handling/) |
+| E-Documents app extensions | [e-documents](../microsoft/knowledge/e-documents/) |
 | Manufacturing and assembly | [manufacturing](../microsoft/knowledge/manufacturing/) |
 | Projects | [projects](../microsoft/knowledge/projects/) |
 | Events | [Events](../microsoft/knowledge/events/) |
