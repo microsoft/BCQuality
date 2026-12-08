@@ -239,6 +239,10 @@ Each article describes one concern. Where samples exist, use its linked
 | Service management | [service](../microsoft/knowledge/service/) |
 | Shopify Connector extensions | [shopify](../microsoft/knowledge/shopify/) |
 | Subscription Billing extensions | [subscription-billing](../microsoft/knowledge/subscription-billing/) |
+| Finance, payments and fixed assets | [finance-extensions](../microsoft/knowledge/finance-extensions/) |
+| E-Documents app extensions | [e-documents](../microsoft/knowledge/e-documents/) |
+| Manufacturing and assembly | [manufacturing](../microsoft/knowledge/manufacturing/) |
+| Projects | [projects](../microsoft/knowledge/projects/) |
 | Events | [Events](../microsoft/knowledge/events/) |
 | Finance | [Finance](../microsoft/knowledge/finance/) |
 | Interfaces | [Interfaces](../microsoft/knowledge/interfaces/) |

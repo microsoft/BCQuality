@@ -34,6 +34,10 @@ sub-skills:
   - microsoft/skills/review/al-service-review.md
   - microsoft/skills/review/al-shopify-review.md
   - microsoft/skills/review/al-subscription-billing-review.md
+  - microsoft/skills/review/al-finance-extensions-review.md
+  - microsoft/skills/review/al-e-documents-review.md
+  - microsoft/skills/review/al-manufacturing-review.md
+  - microsoft/skills/review/al-projects-review.md
 ---
 
 # AL code review
