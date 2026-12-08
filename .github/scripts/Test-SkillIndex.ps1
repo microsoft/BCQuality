@@ -99,7 +99,9 @@ try {
         'microsoft/skills/review/al-scm-review.md',
         'microsoft/skills/review/al-finance-review.md',
         'microsoft/skills/review/al-xmlport-review.md',
-        'microsoft/skills/review/al-e-documents-review.md'
+        'microsoft/skills/review/al-e-documents-review.md',
+        'microsoft/skills/review/al-manufacturing-review.md',
+        'microsoft/skills/review/al-projects-review.md'
     )
     $review = @($skills | Where-Object id -eq 'al-code-review')
     $knowledge = @($skills | Where-Object id -eq 'al-knowledge')

@@ -155,6 +155,23 @@ domain must have at least one complete good/bad pair for evaluation. Samples
 are self-contained demonstrations, not copied Base Application source and
 not a deployable or compiled application.
 
+## Community integrations
+
+External runners and integrations can be proposed for listing under
+[Community integrations](README.md#community-integrations) by pull request
+under these rules:
+
+- Listed projects must have an open-source license, be publicly readable, and
+  consume BCQuality's public contracts without modifying BCQuality or implying
+  official endorsement.
+- BCQuality and Microsoft do not audit, test, support, or endorse external
+  integrations; users are responsible for reviewing external runner code and
+  secrets/permissions handling before running them.
+- Maintainers may remove stale, broken, unmaintained, or out-of-scope links at
+  any time.
+- Once more than a few integrations exist, listings will move out of
+  `docs/README.md` to a dedicated page or GitHub Discussions.
+
 ## Before opening a PR
 
 From your BCQuality checkout, use the existing validators. The Python

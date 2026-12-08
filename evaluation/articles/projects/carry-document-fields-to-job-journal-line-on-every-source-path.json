@@ -1,0 +1,3 @@
+{
+  "context": "Site Visit Code already exists on Purchase Line, Job Planning Line, Job Journal Line and Job Ledger Entry. Project usage from both purchase posting and planning-line transfers must carry the value entered on the respective source line to the ledger."
+}
