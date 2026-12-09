@@ -194,11 +194,17 @@ using your normal compilation, analyzer, test, and human-review workflow.
 
 ## Coverage and limits
 
-The Microsoft broad review composes the Microsoft domains listed below.
-The Community Agents and Copilot reviews are separate skills selected by the request, not
-a nested part of that coordinator. All current review leaves accept app
-folders, files, and diffs; request an Agent SDK or Copilot review explicitly when that
-coverage matters and look for its separate report.
+The Microsoft broad review composes **31 Microsoft domain review leaves**
+listed below. It invokes every enabled, input-compatible leaf separately,
+without predicting relevance from the task's content. Each leaf then decides
+its own task-level applicability and selects knowledge within its domain;
+it can return `not-applicable` or `no-knowledge`.
+
+The Community Agents and Copilot reviews are **two additional leaves**
+selected by the request, not a nested part of that coordinator: **33 review
+leaves in total**. All current review leaves accept app folders, files, and
+diffs; request an Agent SDK or Copilot review explicitly when that coverage
+matters and look for its separate report.
 
 Available knowledge is **not** a promise that every rule will run. Selection
 depends on the task, target context, enabled layers, and source evidence.
@@ -208,14 +214,21 @@ The corpus combines technical AL guidance with targeted functional-domain
 invariants, not exhaustive functional validation or AppSource certification.
 
 The functional domains are deliberately focused. **Supply Chain Management**
-reviews selected inventory and costing, item application, reservation,
-tracking, and warehouse/posting workflows. **Finance** reviews selected
+provides selected inventory and costing, item application, reservation,
+tracking, and warehouse/posting guidance. **Finance** provides selected
 journal posting, financial ledger, application, VAT, and posting-dimension
-workflows. Each runs only when the code in scope touches those records or
-operations; a module name or broad `ApplicationArea` alone is not enough.
-Manufacturing, assembly, planning, and other areas are covered only where an
-article explicitly names the shared interface. Request a focused review, such
-as "Finance posting review", when only one domain is needed.
+guidance. Other shipped leaves address selected sales and purchase extensions,
+price calculation, inventory and warehouse/transfer extensions, manufacturing
+and assembly, projects (jobs), service, Finance extensions (including payments
+and fixed assets), E-Documents, Subscription Billing, and Shopify Connector
+extensions.
+
+These are article-level invariants and extension paths, not exhaustive module
+coverage. Applicability depends on the records, operations, versions, and
+interfaces named by the leaf and its articles; a module name or broad
+`ApplicationArea` alone is not enough. This decision happens **inside the
+invoked leaf**, not by skipping leaves in the broad coordinator. Request a
+focused review, such as "Finance posting review", when only one domain is needed.
 
 BCQuality intentionally does not duplicate mechanical diagnostics already
 enforced by the AL compiler or standard analyzers. Run the consuming app's
