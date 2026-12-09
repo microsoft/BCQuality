@@ -55,4 +55,86 @@ Outcome selection follows DO: `completed`, `no-knowledge`, `not-applicable`, `pa
 
 ## Output
 
-Output conforms to the DO findings-report contract. Every finding this skill emits MUST set `findings[].domain` to `"Pricing"`.
+Output conforms to the DO findings-report contract. Every finding this skill emits MUST set `findings[].domain` to `"Pricing"`. A populated example:
+
+```json
+{
+  "skill": {
+    "id": "al-pricing-review",
+    "version": 1
+  },
+  "outcome": "completed",
+  "summary": {
+    "counts": {
+      "blocker": 0,
+      "major": 1,
+      "minor": 0,
+      "info": 0
+    },
+    "coverage": {
+      "worklist-size": 1,
+      "items-evaluated": 1
+    }
+  },
+  "findings": [
+    {
+      "id": "microsoft/knowledge/pricing/copy-applied-price-list-line-fields-in-onaftersetprice.md",
+      "severity": "major",
+      "message": "The custom field is read from the first Price List Line that matches the item, not from the line the price calculation applied. Copy it in OnAfterSetPrice from the applied price list line.",
+      "location": {
+        "file": "src/Pricing/PriceGroupCopy.Codeunit.al",
+        "line": 15
+      },
+      "references": [
+        {
+          "path": "microsoft/knowledge/pricing/copy-applied-price-list-line-fields-in-onaftersetprice.md"
+        }
+      ],
+      "confidence": "high",
+      "domain": "Pricing",
+      "suggested-code-omission-reason": "the subscriber signature depends on the line type being priced"
+    }
+  ],
+  "suppressed": []
+}
+```
+
+When no applicable knowledge is available, the report is:
+
+```json
+{
+  "skill": {
+    "id": "al-pricing-review",
+    "version": 1
+  },
+  "outcome": "no-knowledge",
+  "summary": {
+    "counts": {
+      "blocker": 0,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "coverage": {
+      "worklist-size": 0,
+      "items-evaluated": 0
+    }
+  },
+  "findings": [],
+  "suppressed": []
+}
+```
+
+### Before returning
+
+Validate the draft report before returning it. Save it to a temporary file and run
+`tools/Validate-FindingsReport.ps1 -ReportPath <draft> -SourceRoot <review root> -SourcePaths <reviewed files> -RetrievedArticlePaths <every article path whose complete body Get-KnowledgeArticles returned>`
+from the BCQuality root. If it reports errors, correct the draft and validate again; never return a report that fails.
+Common corrections:
+
+- Always include `suppressed`; emit `[]` when nothing was suppressed.
+- Never emit `sub-results` or `skipped-sub-skills` from a leaf, not even as empty arrays.
+- Omit optional fields instead of emitting empty or guessed values. Omit `suggested-code` and set `suggested-code-omission-reason` when there is no safe replacement. Omit `references[].sha` unless you were given the BCQuality commit SHA; never use a helper's content `sha256`.
+- Keep `location.range.start-line` equal to `line`, and `items-evaluated` at most `worklist-size`.
+
+If the validator cannot run, check these rules and the DO contract by hand. Either way this check is self-attestation; the consumer still validates the returned report.

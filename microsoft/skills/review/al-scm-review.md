@@ -123,4 +123,90 @@ corpus with no matching operation is `completed` with an empty worklist.
 Output conforms to the DO findings-report contract and shared schema. Every
 finding MUST set `domain` to `"Supply Chain Management"`. Knowledge-backed ids
 equal the primary opened article's exact catalog path. The coordinator, not
-this leaf, sets `from-sub-skill`.
+this leaf, sets `from-sub-skill`. A populated example:
+
+```json
+{
+  "skill": {
+    "id": "al-scm-review",
+    "version": 1
+  },
+  "outcome": "completed",
+  "summary": {
+    "counts": {
+      "blocker": 0,
+      "major": 1,
+      "minor": 0,
+      "info": 0
+    },
+    "coverage": {
+      "worklist-size": 1,
+      "items-evaluated": 1
+    }
+  },
+  "findings": [
+    {
+      "id": "microsoft/knowledge/scm/cancel-reservations-through-reservation-management.md",
+      "severity": "major",
+      "message": "Reservation entries are deleted directly with DeleteAll. Persistent reservation entries are not disposable markers; cancel them through Reservation Management so tracking and surplus entries stay consistent.",
+      "location": {
+        "file": "src/Supply/ReleaseReservations.Codeunit.al",
+        "line": 30,
+        "range": {
+          "start-line": 30,
+          "end-line": 33
+        }
+      },
+      "references": [
+        {
+          "path": "microsoft/knowledge/scm/cancel-reservations-through-reservation-management.md"
+        }
+      ],
+      "confidence": "high",
+      "domain": "Supply Chain Management",
+      "suggested-code-omission-reason": "the cancellation call depends on which source line owns the reservation"
+    }
+  ],
+  "suppressed": []
+}
+```
+
+When no applicable knowledge is available, the report is:
+
+```json
+{
+  "skill": {
+    "id": "al-scm-review",
+    "version": 1
+  },
+  "outcome": "no-knowledge",
+  "summary": {
+    "counts": {
+      "blocker": 0,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "coverage": {
+      "worklist-size": 0,
+      "items-evaluated": 0
+    }
+  },
+  "findings": [],
+  "suppressed": []
+}
+```
+
+### Before returning
+
+Validate the draft report before returning it. Save it to a temporary file and run
+`tools/Validate-FindingsReport.ps1 -ReportPath <draft> -SourceRoot <review root> -SourcePaths <reviewed files> -RetrievedArticlePaths <every article path whose complete body Get-KnowledgeArticles returned>`
+from the BCQuality root. If it reports errors, correct the draft and validate again; never return a report that fails.
+Common corrections:
+
+- Always include `suppressed`; emit `[]` when nothing was suppressed.
+- Never emit `sub-results` or `skipped-sub-skills` from a leaf, not even as empty arrays.
+- Omit optional fields instead of emitting empty or guessed values. Omit `suggested-code` and set `suggested-code-omission-reason` when there is no safe replacement. Omit `references[].sha` unless you were given the BCQuality commit SHA; never use a helper's content `sha256`.
+- Keep `location.range.start-line` equal to `line`, and `items-evaluated` at most `worklist-size`.
+
+If the validator cannot run, check these rules and the DO contract by hand. Either way this check is self-attestation; the consumer still validates the returned report.

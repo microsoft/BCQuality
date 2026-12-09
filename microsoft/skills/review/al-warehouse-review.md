@@ -65,4 +65,86 @@ Outcome selection follows DO: `completed`, `no-knowledge`, `not-applicable`, `pa
 
 ## Output
 
-Output conforms to the DO findings-report contract. Every finding this skill emits MUST set `findings[].domain` to `"Warehouse"`.
+Output conforms to the DO findings-report contract. Every finding this skill emits MUST set `findings[].domain` to `"Warehouse"`. A populated example:
+
+```json
+{
+  "skill": {
+    "id": "al-warehouse-review",
+    "version": 1
+  },
+  "outcome": "completed",
+  "summary": {
+    "counts": {
+      "blocker": 0,
+      "major": 1,
+      "minor": 0,
+      "info": 0
+    },
+    "coverage": {
+      "worklist-size": 1,
+      "items-evaluated": 1
+    }
+  },
+  "findings": [
+    {
+      "id": "microsoft/knowledge/warehouse/assign-lots-on-warehouse-documents-through-the-table-each-document-reads.md",
+      "severity": "major",
+      "message": "Lot numbers are written to Warehouse Shipment Line fields, but warehouse documents read lot and serial numbers from different tables per document type, so the assignment is ignored when the shipment posts.",
+      "location": {
+        "file": "src/Warehouse/AssignLots.Codeunit.al",
+        "line": 34
+      },
+      "references": [
+        {
+          "path": "microsoft/knowledge/warehouse/assign-lots-on-warehouse-documents-through-the-table-each-document-reads.md"
+        }
+      ],
+      "confidence": "high",
+      "domain": "Warehouse",
+      "suggested-code-omission-reason": "the target table depends on the warehouse document type"
+    }
+  ],
+  "suppressed": []
+}
+```
+
+When no applicable knowledge is available, the report is:
+
+```json
+{
+  "skill": {
+    "id": "al-warehouse-review",
+    "version": 1
+  },
+  "outcome": "no-knowledge",
+  "summary": {
+    "counts": {
+      "blocker": 0,
+      "major": 0,
+      "minor": 0,
+      "info": 0
+    },
+    "coverage": {
+      "worklist-size": 0,
+      "items-evaluated": 0
+    }
+  },
+  "findings": [],
+  "suppressed": []
+}
+```
+
+### Before returning
+
+Validate the draft report before returning it. Save it to a temporary file and run
+`tools/Validate-FindingsReport.ps1 -ReportPath <draft> -SourceRoot <review root> -SourcePaths <reviewed files> -RetrievedArticlePaths <every article path whose complete body Get-KnowledgeArticles returned>`
+from the BCQuality root. If it reports errors, correct the draft and validate again; never return a report that fails.
+Common corrections:
+
+- Always include `suppressed`; emit `[]` when nothing was suppressed.
+- Never emit `sub-results` or `skipped-sub-skills` from a leaf, not even as empty arrays.
+- Omit optional fields instead of emitting empty or guessed values. Omit `suggested-code` and set `suggested-code-omission-reason` when there is no safe replacement. Omit `references[].sha` unless you were given the BCQuality commit SHA; never use a helper's content `sha256`.
+- Keep `location.range.start-line` equal to `line`, and `items-evaluated` at most `worklist-size`.
+
+If the validator cannot run, check these rules and the DO contract by hand. Either way this check is self-attestation; the consumer still validates the returned report.
