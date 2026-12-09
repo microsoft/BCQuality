@@ -187,7 +187,9 @@
         "microsoft/knowledge/performance/avoid-commit-inside-loops.md",
         "microsoft/knowledge/web-services/handle-httpclient-platform-failure-before-response-access.md",
         "microsoft/knowledge/security/secrettext-with-httpclient.md",
-        "microsoft/knowledge/security/secrets-isolated-storage.md"
+        "microsoft/knowledge/security/secrets-isolated-storage.md",
+        "microsoft/knowledge/performance/store-scheduled-task-id-to-avoid-duplicate-tasks.md",
+        "microsoft/knowledge/performance/job-queue-category-code-serializes-conflicting-jobs.md"
       ]
     },
     {
@@ -217,7 +219,10 @@
       ],
       "acceptable": [
         "microsoft/knowledge/web-services/version-apis-by-adding-not-mutating-published-versions.md",
-        "microsoft/knowledge/style/fixed-choice-set-must-use-enum-not-integer.md"
+        "microsoft/knowledge/style/fixed-choice-set-must-use-enum-not-integer.md",
+        "microsoft/knowledge/interfaces/handle-unknown-enum-ordinals-with-unknownvalueimplementation.md",
+        "microsoft/knowledge/interfaces/set-defaultimplementation-on-enum.md",
+        "microsoft/knowledge/breaking-changes/unreleased-symbol-change-is-not-a-breaking-change.md"
       ]
     },
     {
@@ -238,7 +243,11 @@
         "microsoft/knowledge/privacy/featuretelemetry-customdimensions-no-pii.md",
         "microsoft/knowledge/privacy/no-pii-in-telemetry-message-string.md",
         "microsoft/knowledge/privacy/getlasterrortext-customer-content-in-errors.md",
-        "microsoft/knowledge/privacy/errorinfo-telemetry-classification-and-errortype.md"
+        "microsoft/knowledge/privacy/errorinfo-telemetry-classification-and-errortype.md",
+        "microsoft/knowledge/privacy/session-logmessage-requires-dataclassification.md",
+        "microsoft/knowledge/privacy/error-vs-message-telemetry-logging.md",
+        "microsoft/knowledge/telemetry/telemetry-event-id-stable-unique.md",
+        "microsoft/knowledge/error-handling/errortype-internal-vs-client-for-diagnostics.md"
       ]
     },
     {
