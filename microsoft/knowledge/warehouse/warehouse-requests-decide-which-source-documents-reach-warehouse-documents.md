@@ -25,6 +25,8 @@ For a header-level value, such as a delivery route, add the field to `Warehouse 
 - `OnBeforeCreateWhseRequest` on `Whse.-Purch. Release`, with the `Purchase Header`.
 - `OnBeforeCreateWhseRequest` on `Whse.-Transfer Release`, raised for both the inbound and the outbound request.
 
+Subscribe only in the release codeunits whose documents carry the value. A value that exists only on `Sales Header`, such as a delivery route, needs only the `Whse.-Sales Release` subscriber. Requests from the other releases keep the field blank and are excluded only while a user filters on it, which is the intended result. Do not report missing purchase or transfer subscribers for such a value.
+
 To filter by it, add the field to `Warehouse Source Filter` and to page `Source Document Filter Card`. Then apply it in `OnSetFiltersOnSourceTables` on `Warehouse Source Filter`, which passes the `Warehouse Request` filter record by `var` before it reaches the report. Picking a single document for a shipment goes through `GetSingleOutboundDoc` and the `Source Documents` list instead; filter that list in `OnGetSingleOutboundDocOnAfterSetFilters` on `Get Source Doc. Outbound`.
 
 For a line-level condition, such as excluding lines with a hold flag, do not use `Warehouse Request`. It has one record per document and location. Use `OnAfterSetSalesLineFilters` or `OnAfterSetPurchLineFilters` on `Get Source Documents`.

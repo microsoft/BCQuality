@@ -25,7 +25,7 @@ See sample: [`xmlport-run-import-argument-must-match-direction.good.al`](xmlport
 
 `Xmlport.Run(Xmlport::"Customer Export", false);` against an XMLport declared with `Direction = Export`. The author suppressed the request page and assumed the declared direction would be used; the omitted third argument defaults to import and the call raises a run-time error. Reviewer signal: a two-argument `Xmlport.Run` whose target XMLport is export-only.
 
-Do not report a two-argument call when the target's `Direction` is `Import`, and do not infer the direction from the XMLport's name when its definition is not available.
+Do not report a two-argument call when the target's `Direction` is `Import`, and do not infer the direction from the XMLport's name when its definition is not available. A three-argument call such as `Xmlport.Run(Id, false, false)` is the compliant shape for an export-only XMLport, not a violation: the second argument is `RequestWindow` and the third is `Import`, so `Import` is already passed as `false`.
 
 See sample: [`xmlport-run-import-argument-must-match-direction.bad.al`](xmlport-run-import-argument-must-match-direction.bad.al).
 
