@@ -1,0 +1,102 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/microsoft/BCQuality/schemas/discovery-trace.schema.json",
+  "title": "BCQuality discovery trace record (one JSON Lines entry)",
+  "description": "Opt-in measurement record appended by the bounded retrieval helpers when BCQUALITY_DISCOVERY_TRACE is set. Contains BCQuality paths, hashes and counts only.",
+  "definitions": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "path": { "type": "string", "pattern": "^(microsoft|community|custom)/knowledge/[^/]+/.+$" },
+    "paths": { "type": "array", "items": { "$ref": "#/definitions/path" } },
+    "layers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["microsoft", "community", "custom"] }
+    },
+    "count": { "type": "integer", "minimum": 0 }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v", "tool", "preparedIndexSha256", "domain", "context", "enabledLayers",
+        "excludeConditional", "snapshot", "offset", "returnedCount", "totalCount",
+        "complete", "candidates", "excludedByConfiguration", "bytes"
+      ],
+      "properties": {
+        "v": { "const": 1 },
+        "tool": { "const": "catalog" },
+        "preparedIndexSha256": { "$ref": "#/definitions/sha256" },
+        "domain": { "type": "string", "minLength": 1 },
+        "context": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bc-version": { "type": "integer", "minimum": 1 },
+            "technologies": { "type": "array", "items": { "type": "string" } },
+            "countries": { "type": "array", "items": { "type": "string" } },
+            "application-area": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "enabledLayers": { "$ref": "#/definitions/layers" },
+        "excludeConditional": { "type": "boolean" },
+        "snapshot": { "$ref": "#/definitions/sha256" },
+        "offset": { "$ref": "#/definitions/count" },
+        "returnedCount": { "$ref": "#/definitions/count" },
+        "totalCount": { "$ref": "#/definitions/count" },
+        "complete": { "type": "boolean" },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "applicability", "unknownDimensions"],
+            "properties": {
+              "path": { "$ref": "#/definitions/path" },
+              "applicability": { "enum": ["applicable", "conditional"] },
+              "unknownDimensions": {
+                "type": "array",
+                "items": { "enum": ["bc-version", "technologies", "countries", "application-area"] }
+              }
+            }
+          }
+        },
+        "excludedByConfiguration": { "$ref": "#/definitions/paths" },
+        "bytes": { "$ref": "#/definitions/count" }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v", "tool", "preparedIndexSha256", "kind", "enabledLayers", "snapshot",
+        "requested", "delivered", "remaining", "complete", "bytes"
+      ],
+      "properties": {
+        "v": { "const": 1 },
+        "tool": { "const": "articles" },
+        "preparedIndexSha256": { "$ref": "#/definitions/sha256" },
+        "kind": { "enum": ["articles", "samples"] },
+        "enabledLayers": { "$ref": "#/definitions/layers" },
+        "snapshot": { "$ref": "#/definitions/sha256" },
+        "requested": { "$ref": "#/definitions/paths" },
+        "delivered": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "bytes", "sha256"],
+            "properties": {
+              "path": { "$ref": "#/definitions/path" },
+              "bytes": { "$ref": "#/definitions/count" },
+              "sha256": { "$ref": "#/definitions/sha256" }
+            }
+          }
+        },
+        "remaining": { "$ref": "#/definitions/paths" },
+        "complete": { "type": "boolean" },
+        "bytes": { "$ref": "#/definitions/count" }
+      }
+    }
+  ]
+}

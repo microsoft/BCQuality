@@ -43,3 +43,15 @@ jobs:
       - name: Check context-dependent fixture regressions
         shell: pwsh
         run: ./tools/Test-ReviewFixtureContexts.ps1 -Root .
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install knowledge-response validator dependencies
+        run: pip install jsonschema
+
+      - name: Check knowledge discovery measurement
+        shell: pwsh
+        run: ./tools/Test-KnowledgeDiscovery.ps1 -Root .

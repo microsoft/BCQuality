@@ -5,6 +5,10 @@
     Consumes Entry's prepared index read-only. Results are never ranked, sampled,
     top-k limited, deduplicated by basename, or narrowed by query text. Omit an
     unknown task dimension; an explicit empty array is a known empty set.
+
+    Discovery measurement is opt-in: when BCQUALITY_DISCOVERY_TRACE names an
+    absolute .jsonl path, each successful page also appends one trace record
+    (paths, applicability, counts, bytes). Standard output is unchanged.
 #>
 #requires -Version 7.2
 [CmdletBinding()]
@@ -29,7 +33,9 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Knowledge-Retrieval.ps1')
 . (Join-Path $PSScriptRoot 'Bounded-Results.ps1')
+. (Join-Path $PSScriptRoot 'Discovery-Trace.ps1')
 
+$tracePath = Get-DiscoveryTracePath
 $BCQualityRoot = Resolve-KnowledgeRoot $BCQualityRoot
 if (-not $IndexPath) {
     $IndexPath = Join-Path $BCQualityRoot 'knowledge-index.json'
@@ -241,4 +247,31 @@ $groups = [ordered]@{
 }
 $header.snapshot = Get-CatalogSnapshot -PreparedIndexSha256 $indexContent.sha256 -Request $header -Groups $groups
 
-ConvertTo-BoundedPage -Header $header -Groups $groups -Offset $Offset -Snapshot $Snapshot -MaxBytes $MaxBytes
+$json = ConvertTo-BoundedPage -Header $header -Groups $groups -Offset $Offset -Snapshot $Snapshot -MaxBytes $MaxBytes
+if ($tracePath) {
+    $page = $json | ConvertFrom-Json -AsHashtable
+    Write-DiscoveryTrace -Path $tracePath -Record ([ordered]@{
+        v = 1
+        tool = 'catalog'
+        preparedIndexSha256 = $indexContent.sha256
+        domain = $Domain
+        context = $context
+        enabledLayers = @($EnabledLayers)
+        excludeConditional = [bool]$ExcludeConditional
+        snapshot = $header.snapshot
+        offset = $Offset
+        returnedCount = $page.returnedCount
+        totalCount = $page.totalCount
+        complete = $page.complete
+        candidates = @($page.candidates | ForEach-Object {
+            [ordered]@{
+                path = $_.path
+                applicability = $_.applicability
+                unknownDimensions = @($_.unknownDimensions)
+            }
+        })
+        excludedByConfiguration = @($page.excludedByConfiguration | ForEach-Object { $_.path })
+        bytes = Get-SerializedByteCount -Json $json
+    })
+}
+$json

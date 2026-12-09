@@ -6,6 +6,11 @@
     newline. A body that cannot fit fails explicitly; it is never summarized or
     truncated. Samples are loaded only with -Samples and must be linked by their
     sibling article using READ's exact link convention.
+
+    Discovery measurement is opt-in: when BCQUALITY_DISCOVERY_TRACE names an
+    absolute .jsonl path, each successful call also appends one trace record
+    (requested, delivered and remaining paths with byte counts and hashes,
+    never bodies). Standard output is unchanged.
 #>
 #requires -Version 7.2
 [CmdletBinding()]
@@ -25,7 +30,9 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Knowledge-Retrieval.ps1')
 . (Join-Path $PSScriptRoot 'Bounded-Results.ps1')
+. (Join-Path $PSScriptRoot 'Discovery-Trace.ps1')
 
+$tracePath = Get-DiscoveryTracePath
 $BCQualityRoot = Resolve-KnowledgeRoot $BCQualityRoot
 if (-not $IndexPath) {
     $IndexPath = Join-Path $BCQualityRoot 'knowledge-index.json'
@@ -184,4 +191,25 @@ for ($i = 0; $i -lt [Math]::Min($MaxArticles, $Paths.Count); $i++) {
     $json = $next
 }
 
+if ($tracePath) {
+    Write-DiscoveryTrace -Path $tracePath -Record ([ordered]@{
+        v = 1
+        tool = 'articles'
+        preparedIndexSha256 = $preparedIndex.content.sha256
+        kind = if ($Samples) { 'samples' } else { 'articles' }
+        enabledLayers = @($EnabledLayers)
+        snapshot = $requestSnapshot
+        requested = @($Paths)
+        delivered = @($articles | ForEach-Object {
+            [ordered]@{ path = $_.path; bytes = $_.bytes; sha256 = $_.sha256 }
+        })
+        remaining = @(
+            if ($articles.Count -lt $Paths.Count) {
+                $Paths[$articles.Count..($Paths.Count - 1)]
+            }
+        )
+        complete = ($articles.Count -eq $Paths.Count)
+        bytes = Get-SerializedByteCount -Json $json
+    })
+}
 $json

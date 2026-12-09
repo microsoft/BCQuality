@@ -11,6 +11,9 @@
     emits review-request.json without expected answers. After the model writes a
     result matching evaluation/README.md, -ResultsPath scores exact knowledge-ID
     recall, clean-control rate, and unexpected findings.
+
+    -CasesPath writes the derived cases, including expected articles, for the
+    discovery classifier. Keep it outside any model-visible directory.
 #>
 [CmdletBinding()]
 param(
@@ -20,7 +23,8 @@ param(
     [string] $ResultsPath,
     [string] $ResultsDirectory,
     [string] $ChangedPathsFile,
-    [string] $CoverageReportPath
+    [string] $CoverageReportPath,
+    [string] $CasesPath
 )
 
 Set-StrictMode -Version Latest
@@ -30,7 +34,16 @@ $Root = (Resolve-Path -LiteralPath $Root).Path
 if ($ResultsPath -and $ResultsDirectory) {
     throw 'Specify either ResultsPath or ResultsDirectory, not both.'
 }
+if ($CasesPath -and $PrepareDirectory) {
+    $casesFull = [IO.Path]::GetFullPath($CasesPath)
+    $prepareFull = [IO.Path]::GetFullPath($PrepareDirectory).TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar) +
+        [IO.Path]::DirectorySeparatorChar
+    if ($casesFull.StartsWith($prepareFull, [StringComparison]::OrdinalIgnoreCase)) {
+        throw 'CasesPath contains expected answers and must be outside the model-visible PrepareDirectory.'
+    }
+}
 . (Join-Path $PSScriptRoot 'Review-FixtureText.ps1')
+. (Join-Path $PSScriptRoot 'Review-FixtureRanking.ps1')
 
 $manifest = & (Join-Path $PSScriptRoot 'Read-ReviewFixtureManifest.ps1') -Root $Root -ManifestPath $ManifestPath
 $problems = [System.Collections.Generic.List[string]]::new()
@@ -47,50 +60,6 @@ function Get-ModelCaseId {
     } finally {
         $sha.Dispose()
     }
-}
-
-function Get-RankedArticles {
-    param(
-        [object[]] $Articles,
-        [string] $CaseText,
-        [int] $Limit = 10
-    )
-
-    if ($Articles.Count -le $Limit) {
-        return @($Articles)
-    }
-
-    $normalized = (($CaseText.ToLowerInvariant() -replace '[^a-z0-9]+', ' ') -replace '\s+', ' ').Trim()
-    $compact = $normalized -replace ' ', ''
-    $ranked = foreach ($article in $Articles) {
-        $score = 0
-        foreach ($keyword in @($article.keywords)) {
-            $keywordText = ([string]$keyword).ToLowerInvariant()
-            $keywordCompact = $keywordText -replace '[^a-z0-9]+', ''
-            if ($keywordCompact -and $compact.Contains($keywordCompact)) {
-                $score += 8
-            }
-            foreach ($part in @($keywordText -split '[^a-z0-9]+')) {
-                if (($part.Length -ge 4) -and ($normalized -match "(^| )$([regex]::Escape($part))( |$)")) {
-                    $score += 1
-                }
-            }
-        }
-        $topicText = "$($article.title) $($article.description) $($article.path)".ToLowerInvariant()
-        foreach ($term in @($normalized -split ' ' | Where-Object Length -ge 5 | Sort-Object -Unique)) {
-            if ($topicText.Contains($term)) {
-                $score += 0.25
-            }
-        }
-        [pscustomobject]@{ score = $score; path = [string]$article.path; article = $article }
-    }
-
-    return @(
-        $ranked |
-            Sort-Object @{ Expression = 'score'; Descending = $true }, @{ Expression = 'path'; Descending = $false } |
-            Select-Object -First $Limit |
-            ForEach-Object article
-    )
 }
 
 if ($manifest.version -ne 2) {
@@ -522,6 +491,38 @@ if ($problems.Count) {
     Write-Host "Review fixture validation FAILED ($($problems.Count) problem(s)):" -ForegroundColor Red
     $problems | ForEach-Object { Write-Host "  - $_" -ForegroundColor Red }
     exit 1
+}
+
+if ($CasesPath) {
+    $casesParent = Split-Path -Parent $CasesPath
+    if ($casesParent -and -not (Test-Path -LiteralPath $casesParent)) {
+        New-Item -ItemType Directory -Path $casesParent -Force | Out-Null
+    }
+    [pscustomobject][ordered]@{
+        version = 1
+        cases = @(
+            foreach ($case in $cases) {
+                $entry = [ordered]@{
+                    id = [string]$case.id
+                    modelId = Get-ModelCaseId -ManifestId ([string]$case.id)
+                    domain = [string]$case.domain
+                    skill = [string]$leafByDomain[[string]$case.domain].RelativePath
+                    input = [string]$case.input
+                    expected = @($case.expected | ForEach-Object { [string]$_ })
+                }
+                if ($case.PSObject.Properties.Name -contains 'context') {
+                    $entry.context = [string]$case.context
+                }
+                if (($case.PSObject.Properties.Name -contains 'contextControl') -and $case.contextControl) {
+                    $entry.contextControl = $true
+                }
+                if (($case.PSObject.Properties.Name -contains 'keepComments') -and $case.keepComments) {
+                    $entry.keepComments = $true
+                }
+                [pscustomobject]$entry
+            }
+        )
+    } | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $CasesPath -Encoding utf8NoBOM
 }
 
 if ($PrepareDirectory) {
