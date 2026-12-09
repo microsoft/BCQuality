@@ -6,12 +6,12 @@ BCQuality grows through people sharing knowledge, correcting mistakes, and
 making that knowledge easier to use. Thank you to everyone helping the
 Business Central community.
 
-**19 community contributors, 229 knowledge articles added, and 69 merged
+**21 community contributors, 341 knowledge articles added, and 82 merged
 contribution credits.** Everyone is listed alphabetically below, including
 people whose work improves existing articles, tests, tools, or documentation.
 
-This is a **manually updated snapshot from 20 November 2026**, based on
-[this repository revision](https://github.com/microsoft/BCQuality/commit/dd49341915045164248349bd891b106ebb4b34cb).
+This is a **manually updated snapshot from 9 December 2026**, based on
+[this repository revision](https://github.com/microsoft/BCQuality/commit/42c14dbbc3d09fed5bd174e79d92660ba738cb97).
 It does not refresh automatically when a PR merges.
 
 ## Community contributors
@@ -19,14 +19,16 @@ It does not refresh automatically when a PR merges.
 | Contributor | 📚 Knowledge articles added | 🔀 Merged contributions |
 | --- | ---: | ---: |
 | <a href="https://github.com/aacnsilva"><img src="https://avatars.githubusercontent.com/u/50581065?v=4&amp;s=64" width="32" height="32" align="middle" alt=""></a> [@aacnsilva](https://github.com/aacnsilva) | 2 | 1 |
-| <a href="https://github.com/demiliani"><img src="https://avatars.githubusercontent.com/u/33155438?v=4&amp;s=64" width="32" height="32" align="middle" alt=""></a> [@demiliani](https://github.com/demiliani) | 100 | 17 |
+| <a href="https://github.com/demiliani"><img src="https://avatars.githubusercontent.com/u/33155438?v=4&amp;s=64" width="32" height="32" align="middle" alt=""></a> [@demiliani](https://github.com/demiliani) | 209 | 24 |
 | <a href="https://github.com/DmitryKatson"><img src="https://avatars.githubusercontent.com/u/29101017?v=4&amp;s=64" width="32" height="32" align="middle" alt=""></a> [@DmitryKatson](https://github.com/DmitryKatson) | 1 | 1 |
 | <a href="https://github.com/Drakonian"><img src="https://avatars.githubusercontent.com/u/16802407?v=4&amp;s=64" width="32" height="32" align="middle" alt=""></a> [@Drakonian](https://github.com/Drakonian) | 6 | 1 |
+| <a href="https://github.com/fernandoartalf"><img src="https://avatars.githubusercontent.com/u/51112932?v=4&amp;s=64" width="32" height="32" align="middle" alt=""></a> [@fernandoartalf](https://github.com/fernandoartalf) | 3 | 3 |
 | <a href="https://github.com/iti-maciej-filipowicz"><img src="https://avatars.githubusercontent.com/u/213981488?v=4&amp;s=64" width="32" height="32" align="middle" alt=""></a> [@iti-maciej-filipowicz](https://github.com/iti-maciej-filipowicz) | 0 | 1 |
 | <a href="https://github.com/javiarmesto"><img src="https://avatars.githubusercontent.com/u/25327760?v=4&amp;s=64" width="32" height="32" align="middle" alt=""></a> [@javiarmesto](https://github.com/javiarmesto) | 2 | 3 |
 | <a href="https://github.com/jeffreybulanadi"><img src="https://avatars.githubusercontent.com/u/41933086?v=4&amp;s=64" width="32" height="32" align="middle" alt=""></a> [@jeffreybulanadi](https://github.com/jeffreybulanadi) | 1 | 1 |
-| <a href="https://github.com/JeremyVyska"><img src="https://avatars.githubusercontent.com/u/35526546?v=4&amp;s=64" width="32" height="32" align="middle" alt=""></a> [@JeremyVyska](https://github.com/JeremyVyska) | 31 | 6 |
-| <a href="https://github.com/MichaelDieringer"><img src="https://avatars.githubusercontent.com/u/65093775?v=4&amp;s=64" width="32" height="32" align="middle" alt=""></a> [@MichaelDieringer](https://github.com/MichaelDieringer) | 69 | 17 |
+| <a href="https://github.com/JeremyVyska"><img src="https://avatars.githubusercontent.com/u/35526546?v=4&amp;s=64" width="32" height="32" align="middle" alt=""></a> [@JeremyVyska](https://github.com/JeremyVyska) | 31 | 7 |
+| <a href="https://github.com/MattTraxinger"><img src="https://avatars.githubusercontent.com/u/10426547?v=4&amp;s=64" width="32" height="32" align="middle" alt=""></a> [@MattTraxinger](https://github.com/MattTraxinger) | 0 | 1 |
+| <a href="https://github.com/MichaelDieringer"><img src="https://avatars.githubusercontent.com/u/65093775?v=4&amp;s=64" width="32" height="32" align="middle" alt=""></a> [@MichaelDieringer](https://github.com/MichaelDieringer) | 69 | 18 |
 | <a href="https://github.com/miljance"><img src="https://avatars.githubusercontent.com/u/42636293?v=4&amp;s=64" width="32" height="32" align="middle" alt=""></a> [@miljance](https://github.com/miljance) | 1 | 1 |
 | <a href="https://github.com/NavNab"><img src="https://avatars.githubusercontent.com/u/34076325?v=4&amp;s=64" width="32" height="32" align="middle" alt=""></a> [@NavNab](https://github.com/NavNab) | 1 | 1 |
 | <a href="https://github.com/Nikolaj1407"><img src="https://avatars.githubusercontent.com/u/242577394?v=4&amp;s=64" width="32" height="32" align="middle" alt=""></a> [@Nikolaj1407](https://github.com/Nikolaj1407) | 0 | 4 |
@@ -41,7 +43,7 @@ It does not refresh automatically when a PR merges.
 ## Microsoft
 
 <a href="https://github.com/microsoft"><img src="https://avatars.githubusercontent.com/u/6154722?v=4&amp;s=64" width="32" height="32" align="middle" alt=""></a>
-Microsoft is recognized collectively for **105 merged contributions**, rather
+Microsoft is recognized collectively for **109 merged contributions**, rather
 than listing its contributors individually. Its historical knowledge-article
 total is still being reconciled, so no article count is shown for the group.
 
@@ -84,7 +86,7 @@ can also be recognized. This snapshot includes:
   one contribution, alongside Microsoft's credit.
 
 Neither exception adds a new-article credit. Shared credit means the combined
-**174 contribution credits cover 173 distinct PRs**; summing people and the
+**191 contribution credits cover 190 distinct PRs**; summing people and the
 Microsoft group is not a unique-PR count.
 
 ### README spotlight

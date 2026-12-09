@@ -221,14 +221,38 @@ canonical READ, DO, WRITE, or Entry section instead.
 
 Maintainers cut content releases on demand, roughly monthly, using the
 `Release version` workflow on `main`. It tags the selected commit as
-`v{major}.{minor}`. Before running it, merge a PR that sets the `version` in
-both `plugin.json` and `.claude-plugin/marketplace.json` to
-`{major}.{minor}.0`, so hosts show a version that identifies the release.
+`v{major}.{minor}`. **Complete the scope and credit checks below before bumping
+the manifests, and finish the checklist before cutting the tag.** The
+maintainer preparing the release owns this work:
 
-The maintainer preparing each release also owns refreshing the
-[contributor snapshot](contributors.md#corrections-and-updates) and README
-spotlight. Merge their matching counts, source revision, and snapshot dates
-before running the workflow; the workflow does not update them automatically.
+1. Verify live upstream `main`, the latest content tag, and any existing
+   release-preparation PR. Compare shipped skills, routing, knowledge domains,
+   and capabilities with the README and
+   [coverage and limits](using-bcquality.md#coverage-and-limits). Update stale
+   scope claims, distinguish broad-review composition from separately routed
+   leaves, and preserve each leaf's applicability limits. Do not advertise
+   unmerged pilots as shipped capabilities.
+2. Refresh the [contributor snapshot](contributors.md#corrections-and-updates)
+   and README spotlight together from the same exact source revision and date.
+   Reconcile paginated merged PR history and first article introductions under
+   the documented credit rules, including moves, restorations, and reviewed
+   human coauthor exceptions. Verify totals and spotlight ordering; resolve or
+   disclose ambiguous attribution rather than guessing.
+3. Then set `version` in both `plugin.json` and
+   `.claude-plugin/marketplace.json` to `{major}.{minor}.0`, so hosts identify
+   the intended release. Align public version examples without claiming the
+   proposed tag already exists. Use the preparation PR summary as the
+   release-note draft, checked against the final source and previous tag.
+4. Validate the final diff against current `main`: scope/routing claims,
+   contributor arithmetic, matching source/date, relative links, both
+   manifests and the workflow's plugin-version guard. Run applicable native
+   checks and inspect the actual hosted CI results on the final source.
+   Merge the preparation PR only through normal review and branch gates.
+5. After that PR is merged and `main` is ready, run the existing
+   [`Release version` workflow](../.github/workflows/release-version.yml) on
+   `main` with the intended bump. Recheck the computed next tag and manifest
+   versions first. The workflow creates the tag; it does not refresh
+   documentation or contributor counts.
 
 Use a minor bump for normal content updates and a major bump for breaking
 changes. The minor is a monotonic counter: it increments across releases and
