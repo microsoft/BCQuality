@@ -33,6 +33,14 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Discovery-Trace.ps1')
 
 $tracePath = Get-DiscoveryTracePath
+trap {
+    $failedKind = if ($Samples) { 'samples' } else { 'articles' }
+    Write-DiscoveryFailureTrace -Path $tracePath -Tool 'articles' -Request ([ordered]@{
+        kind = $failedKind
+        requested = @($Paths)
+    }) -ErrorRecord $_
+    break
+}
 $BCQualityRoot = Resolve-KnowledgeRoot $BCQualityRoot
 if (-not $IndexPath) {
     $IndexPath = Join-Path $BCQualityRoot 'knowledge-index.json'

@@ -223,15 +223,20 @@ no ranking or omission to the catalog.
 ### Trace
 
 Set `BCQUALITY_DISCOVERY_TRACE` to an absolute `.jsonl` path in the process
-that runs one leaf or question. `Search-Knowledge.ps1` and
-`Get-KnowledgeArticles.ps1` then append one record per successful call, after
-building their unchanged output. Unset, no file is touched. An invalid or
+that runs one leaf or question. `Search-Knowledge.ps1` (catalog pages and
+`-ListDomains` directory pages) and `Get-KnowledgeArticles.ps1` then append one
+record per successful call, after building their unchanged output. Unset, no file is touched. An invalid or
 unwritable path fails the call rather than silently losing records. Records
 follow [`schemas/discovery-trace.schema.json`](../schemas/discovery-trace.schema.json)
 and contain only BCQuality paths, applicability, counts, hashes and byte sizes:
-never article bodies, source code or timestamps. Failed calls append nothing.
-Native-file fallback reads bypass the trace; a citation without a traced body
-fails acceptance and is excluded rather than guessed.
+never article bodies, source code or timestamps. A call that fails after its
+parameters bind appends one `failed` record with the requested domain or paths
+and the helper's first error line, then fails as before. Catalog records carry
+`domainKnown: false` when the requested domain is absent from the prepared index.
+Native-file reads bypass the helpers; a host may append `native-read` records
+(path, `via` tool, and `source`: `host-log` or `self-report`) from its own tool
+logs so they appear in the trace. A citation without a traced body fails
+acceptance and is excluded rather than guessed.
 
 Use one trace file per invocation so concurrent leaves never share a file.
 
@@ -274,9 +279,13 @@ prepares its index once, and records one directory per invocation:
 <run>/invocations/<name>/invocation.json
                                     kind (review|question), id (model case ID
                                     or question ID), sourcePaths (review),
+                                    optional repeat (positive integer, for
+                                    repeated questions or cases),
                                     optional contaminated/contaminationReason,
                                     optional usage {model, inputTokens,
-                                    outputTokens, aiCredits} from the host
+                                    outputTokens, aiCredits, modelCalls,
+                                    toolCalls, selfValidationCalls,
+                                    wallSeconds} from the host
 <run>/invocations/<name>/trace.jsonl   absent when no helper ran
 <run>/invocations/<name>/response.json the raw, unchanged return
 ```
@@ -303,17 +312,21 @@ article of a valid positive case or question gets the first matching class:
 | `not-covered` | absent from the prepared index |
 | `opened-not-cited` | complete body delivered, not cited |
 | `not-delivered` | requested, but no complete body was delivered |
+| `request-failed` | only requested by helper calls that failed |
 | `not-selected` | returned in a catalog page, never requested |
 | `filtered-by-applicability` | its domain was fully paged without it (reason `applicability`), or it was excluded by layer configuration (reason `configuration`) |
-| `not-surfaced` | its domain was never searched, or paging stopped before it |
+| `not-surfaced` | its domain was never searched, or paging stopped before it; the reason also names unknown domains searched and a native read of `knowledge-index.json` |
 
 Clean controls report whether any article was cited; positives report
 citations outside the expected set; gap questions count every citation as
 false. `discovery-report.json` and `discovery-report.md` give per-domain
 funnels (in catalog, requested, delivered, cited), miss classes, plain-language
-results by kind, helper calls, catalog and body bytes, estimated helper tokens
-(bytes / 4), host-reported tokens and AI credits when the host supplied them,
-and a list of every miss. Reports contain no timestamps and are deterministic.
+results by kind (one item per question repeat), helper calls including failed
+calls and domain-directory calls, native reads, catalog and body bytes,
+estimated helper tokens (bytes / 4), host-reported tokens, AI credits, tool
+calls, self-validation calls and wall time when the host supplied them,
+invalid outputs grouped by their most specific validator error, and a list of
+every miss. Reports contain no timestamps and are deterministic.
 
 ```powershell
 pwsh ./tools/Test-KnowledgeDiscovery.ps1 -Root .

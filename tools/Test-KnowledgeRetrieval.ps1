@@ -465,7 +465,36 @@ function Test-DiscoveryTrace {
         Assert-Throws {
             & $getArticles -BCQualityRoot $Root -IndexPath $IndexPath -Paths @('microsoft/knowledge/performance/does-not-exist.md')
         } 'Knowledge path does not exist' 'failed retrieval still fails'
-        Assert-Equal @([IO.File]::ReadAllText($tracePath, $utf8).Split("`n") | Where-Object { $_ }).Count $lineCount 'failed calls append no record'
+        $afterFailure = @([IO.File]::ReadAllText($tracePath, $utf8).Split("`n") | Where-Object { $_ })
+        Assert-Equal $afterFailure.Count ($lineCount + 1) 'a failed call appends one failed record'
+        $failedRecord = $afterFailure[-1] | ConvertFrom-Json
+        Assert-True ($failedRecord.failed -and $failedRecord.tool -ceq 'articles') 'failed record names the failing helper'
+        Assert-Sequence @($failedRecord.requested) @('microsoft/knowledge/performance/does-not-exist.md') 'failed record keeps the requested path'
+        if ((Get-Command Test-Json).Parameters.ContainsKey('SchemaFile')) {
+            Assert-True ($afterFailure[-1] | Test-Json -SchemaFile $schemaPath) 'failed record satisfies its schema'
+        }
+
+        $env:BCQUALITY_DISCOVERY_TRACE = $null
+        $untracedDomains = & $search -BCQualityRoot $Root -IndexPath $IndexPath -ListDomains -Technologies @('al')
+        $env:BCQUALITY_DISCOVERY_TRACE = $tracePath
+        $tracedDomains = & $search -BCQualityRoot $Root -IndexPath $IndexPath -ListDomains -Technologies @('al')
+        Assert-Equal $tracedDomains $untracedDomains 'traced domain directory is byte-identical'
+        $directory = $tracedDomains | ConvertFrom-Json
+        $indexDomains = @((Get-Content -LiteralPath $IndexPath -Raw | ConvertFrom-Json).articles.domain | Sort-Object -Unique -CaseSensitive)
+        Assert-True $directory.complete 'domain directory fits one page'
+        Assert-Sequence @($directory.domains.domain) $indexDomains 'domain directory lists every indexed domain alphabetically'
+        Assert-True (@($directory.domains | Where-Object { $_.applicable + $_.conditional -lt 1 }).Count -eq 0) 'every listed domain has rows'
+        $domainRecord = @([IO.File]::ReadAllText($tracePath, $utf8).Split("`n") | Where-Object { $_ })[-1] | ConvertFrom-Json
+        Assert-Equal $domainRecord.tool 'domains' 'domain directory call is traced'
+        Assert-Sequence @($domainRecord.domains) $indexDomains 'domain record lists returned domains'
+
+        $warnings = $null
+        $unknown = & $search -BCQualityRoot $Root -IndexPath $IndexPath -Domain 'no-such-domain' -WarningVariable warnings -WarningAction SilentlyContinue
+        Assert-Equal (@(($unknown | ConvertFrom-Json).candidates).Count) 0 'unknown domain keeps the empty page'
+        Assert-True ([string]$warnings -like '*-ListDomains*') 'unknown domain warns with the recovery'
+        $unknownRecord = @([IO.File]::ReadAllText($tracePath, $utf8).Split("`n") | Where-Object { $_ })[-1] | ConvertFrom-Json
+        Assert-True (-not $unknownRecord.domainKnown) 'unknown domain is traced as domainKnown=false'
+        Assert-True $records[0].domainKnown 'known domain is traced as domainKnown=true'
 
         foreach ($invalid in @('relative\trace.jsonl', (Join-Path $TraceDirectory 'trace.json'), (Join-Path $TraceDirectory 'missing\trace.jsonl'))) {
             $env:BCQUALITY_DISCOVERY_TRACE = $invalid

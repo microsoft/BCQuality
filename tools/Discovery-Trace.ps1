@@ -54,3 +54,33 @@ function Write-DiscoveryTrace {
         }
     }
 }
+
+function Write-DiscoveryFailureTrace {
+    param(
+        [string] $Path,
+        [Parameter(Mandatory)] [string] $Tool,
+        [Parameter(Mandatory)] [Collections.IDictionary] $Request,
+        [Parameter(Mandatory)] [System.Management.Automation.ErrorRecord] $ErrorRecord
+    )
+
+    if (-not $Path) {
+        return
+    }
+    # The first line of the helper's own error names BCQuality paths only; cap it to keep records small.
+    $message = (([string]$ErrorRecord.Exception.Message) -split "\r?\n")[0]
+    if ($message.Length -gt 300) {
+        $message = $message.Substring(0, 300)
+    }
+    $record = [ordered]@{ v = 1; tool = $Tool; failed = $true }
+    foreach ($key in $Request.Keys) {
+        $record[$key] = $Request[$key]
+    }
+    $record.errorType = $ErrorRecord.Exception.GetType().FullName
+    $record.error = $message
+    try {
+        Write-DiscoveryTrace -Path $Path -Record $record
+    }
+    catch {
+        # Never mask the helper's original failure with a trace-write failure.
+    }
+}

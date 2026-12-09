@@ -42,7 +42,7 @@ if (-not $QuestionsPath) {
 
 $classOrder = @(
     'cited', 'not-covered', 'filtered-by-applicability', 'not-surfaced',
-    'not-selected', 'not-delivered', 'opened-not-cited'
+    'not-selected', 'request-failed', 'not-delivered', 'opened-not-cited'
 )
 $layerRanks = @{ microsoft = 1; community = 2; custom = 3 }
 
@@ -240,8 +240,12 @@ function Read-DiscoveryTrace {
         valid = $true
         problem = ''
         catalogCalls = 0
+        domainsCalls = 0
         articleCalls = 0
         sampleCalls = 0
+        failedCalls = 0
+        nativeReads = 0
+        nativeIndexRead = $false
         catalogBytes = [long]0
         bodyBytes = [long]0
         indexSha256 = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -250,6 +254,8 @@ function Read-DiscoveryTrace {
         surfaced = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
         excludedByConfiguration = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
         requested = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        failedRequested = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        unknownDomains = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
         delivered = [Collections.Generic.Dictionary[string, object]]::new([StringComparer]::Ordinal)
     }
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
@@ -268,8 +274,30 @@ function Read-DiscoveryTrace {
             return [pscustomobject]$result
         }
         $record = $line | ConvertFrom-Json
+        if ($record.tool -ceq 'native-read') {
+            $result.nativeReads++
+            if (([string]$record.path -replace '\\', '/') -match '(^|/)knowledge-index\.json$') {
+                $result.nativeIndexRead = $true
+            }
+            continue
+        }
+        if ((Test-HasProperty $record 'failed') -and $record.failed) {
+            $result.failedCalls++
+            if ((Test-HasProperty $record 'kind') -and $record.kind -ceq 'articles') {
+                foreach ($path in @($record.requested)) { $result.failedRequested.Add([string]$path) | Out-Null }
+            }
+            continue
+        }
         $result.indexSha256.Add([string]$record.preparedIndexSha256) | Out-Null
+        if ($record.tool -ceq 'domains') {
+            $result.domainsCalls++
+            $result.catalogBytes += [long]$record.bytes
+            continue
+        }
         if ($record.tool -ceq 'catalog') {
+            if ((Test-HasProperty $record 'domainKnown') -and -not $record.domainKnown) {
+                $result.unknownDomains.Add([string]$record.domain) | Out-Null
+            }
             $result.catalogCalls++
             $result.catalogBytes += [long]$record.bytes
             $result.searchedDomains.Add([string]$record.domain) | Out-Null
@@ -338,12 +366,16 @@ function Get-MissClass {
     if (-not $IndexByPath.ContainsKey($Path)) { return @('not-covered', 'absent from the prepared index') }
     if ($Trace.delivered.ContainsKey($Path)) { return @('opened-not-cited', '') }
     if ($Trace.requested.Contains($Path)) { return @('not-delivered', 'requested but no complete body was delivered') }
+    if ($Trace.failedRequested.Contains($Path)) { return @('request-failed', 'requested, but every helper call for it failed') }
     if ($Trace.surfaced.Contains($Path)) { return @('not-selected', '') }
     if ($Trace.excludedByConfiguration.Contains($Path)) { return @('filtered-by-applicability', 'configuration') }
     $domain = [string]$IndexByPath[$Path].domain
     if ($Trace.completeDomains.Contains($domain)) { return @('filtered-by-applicability', 'applicability') }
     if ($Trace.searchedDomains.Contains($domain)) { return @('not-surfaced', 'catalog paging incomplete') }
-    return @('not-surfaced', 'domain not searched')
+    $notes = @('domain not searched')
+    if ($Trace.unknownDomains.Count) { $notes += 'unknown-domain-searched: ' + (@($Trace.unknownDomains | Sort-Object) -join ', ') }
+    if ($Trace.nativeIndexRead) { $notes += 'index-read-natively' }
+    return @('not-surfaced', ($notes -join '; '))
 }
 
 function New-DomainRow {
@@ -416,11 +448,11 @@ function Write-Reports {
     }
     else {
         $null = $md.AppendLine('## Review fixtures').AppendLine()
-        $null = $md.AppendLine('| Domain | Positives | Expected | In catalog | Requested | Delivered | Cited | Rate | Filtered | Not surfaced | Not selected | Not delivered | Opened, not cited | Not covered | Clean w/ citations | Unexpected |')
-        $null = $md.AppendLine('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|')
+        $null = $md.AppendLine('| Domain | Positives | Expected | In catalog | Requested | Delivered | Cited | Rate | Filtered | Not surfaced | Not selected | Request failed | Not delivered | Opened, not cited | Not covered | Clean w/ citations | Unexpected |')
+        $null = $md.AppendLine('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|')
         foreach ($row in @($Report.domains) + @($Report.totals.fixtures)) {
             $c = $row.classes
-            $null = $md.AppendLine("| $($row.domain) | $($row.positives) | $($row.expected) | $($row.inCatalog) | $($row.requested) | $($row.delivered) | $($row.cited) | $(Format-Rate $row.discoveryRate) | $($c.'filtered-by-applicability') | $($c.'not-surfaced') | $($c.'not-selected') | $($c.'not-delivered') | $($c.'opened-not-cited') | $($c.'not-covered') | $($row.cleanControlsWithCitations)/$($row.cleanControls) | $($row.unexpectedCitations) |")
+            $null = $md.AppendLine("| $($row.domain) | $($row.positives) | $($row.expected) | $($row.inCatalog) | $($row.requested) | $($row.delivered) | $($row.cited) | $(Format-Rate $row.discoveryRate) | $($c.'filtered-by-applicability') | $($c.'not-surfaced') | $($c.'not-selected') | $($c.'request-failed') | $($c.'not-delivered') | $($c.'opened-not-cited') | $($c.'not-covered') | $($row.cleanControlsWithCitations)/$($row.cleanControls) | $($row.unexpectedCitations) |")
         }
         $null = $md.AppendLine()
         if ($Report.questions -and @($Report.questions.byKind).Count) {
@@ -434,10 +466,19 @@ function Write-Reports {
         }
         $cost = $Report.cost
         $null = $md.AppendLine('## Cost').AppendLine()
-        $null = $md.AppendLine('| Invocations | Catalog calls | Article calls | Sample calls | Catalog bytes | Body bytes | Estimated helper tokens | Host input tokens | Host output tokens | AI credits |')
-        $null = $md.AppendLine('|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|')
-        $null = $md.AppendLine("| $($cost.invocations) | $($cost.catalogCalls) | $($cost.articleCalls) | $($cost.sampleCalls) | $($cost.catalogBytes) | $($cost.bodyBytes) | $($cost.estimatedHelperTokens) | $($cost.host.inputTokens ?? 'unavailable') | $($cost.host.outputTokens ?? 'unavailable') | $($cost.host.aiCredits ?? 'unavailable') |")
-        $null = $md.AppendLine().AppendLine('Estimated helper tokens are helper output bytes / 4. Host values are reported only from host evidence.').AppendLine()
+        $null = $md.AppendLine('| Invocations | Domain-list calls | Catalog calls | Article calls | Sample calls | Failed helper calls | Native reads | Catalog bytes | Body bytes | Estimated helper tokens | Host input tokens | Host output tokens | AI credits | Host tool calls | Self-validation calls | Wall seconds |')
+        $null = $md.AppendLine('|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|')
+        $null = $md.AppendLine("| $($cost.invocations) | $($cost.domainsCalls) | $($cost.catalogCalls) | $($cost.articleCalls) | $($cost.sampleCalls) | $($cost.failedCalls) | $($cost.nativeReads) | $($cost.catalogBytes) | $($cost.bodyBytes) | $($cost.estimatedHelperTokens) | $($cost.host.inputTokens ?? 'unavailable') | $($cost.host.outputTokens ?? 'unavailable') | $($cost.host.aiCredits ?? 'unavailable') | $($cost.host.toolCalls ?? 'unavailable') | $($cost.host.selfValidationCalls ?? 'unavailable') | $($cost.host.wallSeconds ?? 'unavailable') |")
+        $null = $md.AppendLine().AppendLine('Estimated helper tokens are helper output bytes / 4. Host values are reported only from host evidence. Native reads count native-read trace records (host log or self-report).').AppendLine()
+        if (@($Report.invalidCauses).Count) {
+            $null = $md.AppendLine('## Invalid outputs by cause').AppendLine()
+            $null = $md.AppendLine('| Count | Most specific cause |')
+            $null = $md.AppendLine('|---:|---|')
+            foreach ($cause in $Report.invalidCauses) {
+                $null = $md.AppendLine("| $($cause.count) | $($cause.cause -replace '\|', '&#124;') |")
+            }
+            $null = $md.AppendLine()
+        }
         if (@($Report.excluded).Count) {
             $null = $md.AppendLine('## Excluded invocations').AppendLine()
             foreach ($item in $Report.excluded) {
@@ -673,13 +714,20 @@ $questionItems = [Collections.Generic.List[object]]::new()
 $seenIds = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 $cost = [ordered]@{
     invocations = 0
+    domainsCalls = 0
     catalogCalls = 0
     articleCalls = 0
     sampleCalls = 0
+    failedCalls = 0
+    nativeReads = 0
     catalogBytes = [long]0
     bodyBytes = [long]0
     estimatedHelperTokens = [long]0
-    host = [ordered]@{ inputTokens = $null; outputTokens = $null; aiCredits = $null; invocationsWithEvidence = 0 }
+    host = [ordered]@{
+        inputTokens = $null; outputTokens = $null; aiCredits = $null
+        modelCalls = $null; toolCalls = $null; selfValidationCalls = $null; wallSeconds = $null
+        invocationsWithEvidence = 0
+    }
 }
 $observedModels = [Collections.Generic.SortedSet[string]]::new([StringComparer]::Ordinal)
 
@@ -690,8 +738,12 @@ foreach ($directory in $invocationDirectories) {
     if ($kind -cnotin 'review', 'question') {
         throw "$($directory.Name): kind must be review or question."
     }
-    if (-not $seenIds.Add("$kind`n$id")) {
-        throw "$($directory.Name): duplicate invocation for $kind '$id'."
+    $repeat = if (Test-HasProperty $invocation 'repeat') { [int]$invocation.repeat } else { 1 }
+    if ($repeat -lt 1) {
+        throw "$($directory.Name): repeat must be a positive integer."
+    }
+    if (-not $seenIds.Add("$kind`n$id`n$repeat")) {
+        throw "$($directory.Name): duplicate invocation for $kind '$id' (repeat $repeat)."
     }
     $case = $null
     $question = $null
@@ -706,7 +758,10 @@ foreach ($directory in $invocationDirectories) {
 
     $trace = Read-DiscoveryTrace -Path (Join-Path $directory.FullName 'trace.jsonl') -SchemaPath $schemaPath
     $cost.invocations++
+    $cost.domainsCalls += $trace.domainsCalls
     $cost.catalogCalls += $trace.catalogCalls
+    $cost.failedCalls += $trace.failedCalls
+    $cost.nativeReads += $trace.nativeReads
     $cost.articleCalls += $trace.articleCalls
     $cost.sampleCalls += $trace.sampleCalls
     $cost.catalogBytes += $trace.catalogBytes
@@ -714,7 +769,7 @@ foreach ($directory in $invocationDirectories) {
     if (Test-HasProperty $invocation 'usage') {
         $usage = $invocation.usage
         $cost.host.invocationsWithEvidence++
-        foreach ($name in 'inputTokens', 'outputTokens', 'aiCredits') {
+        foreach ($name in 'inputTokens', 'outputTokens', 'aiCredits', 'modelCalls', 'toolCalls', 'selfValidationCalls', 'wallSeconds') {
             if ((Test-HasProperty $usage $name) -and $null -ne $usage.$name) {
                 $cost.host[$name] = [double]($cost.host[$name] ?? 0) + [double]$usage.$name
             }
@@ -860,6 +915,7 @@ foreach ($directory in $invocationDirectories) {
         }
         $questionItems.Add([ordered]@{
             id = [string]$question.id
+            repeat = $repeat
             kind = $qkind
             outcome = $outcome
             domainsSearched = @($trace.searchedDomains | Sort-Object)
@@ -884,6 +940,16 @@ foreach ($row in $questionRows.Values) {
     $row.domainsSearchedAverage = if ($row.questions) { [Math]::Round($row.domainsSearched / $row.questions, 2) } else { $null }
 }
 $cost.estimatedHelperTokens = Get-EstimatedTokens -Bytes ($cost.catalogBytes + $cost.bodyBytes)
+$invalidCauses = @(
+    $excluded | Where-Object { $_.status -ceq 'invalid' } | ForEach-Object {
+        # The validators list the most specific cause first; group on it with identifiers masked.
+        $cause = ([string]$_.reason -replace '^(Invalid findings-report JSON or schema: The JSON is not valid with the schema: |Findings-report acceptance failed: )', '' -split '; ')[0]
+        $cause = $cause -replace 'case-[0-9a-f]{8}', 'case-*' -replace '\[\d+\]', '[n]' -replace '/\d+/', '/n/'
+        if ($cause.Length -gt 200) { $cause = $cause.Substring(0, 200) }
+        $cause
+    } | Group-Object -CaseSensitive | Sort-Object @{ Expression = 'Count'; Descending = $true }, Name |
+        ForEach-Object { [ordered]@{ count = $_.Count; cause = $_.Name } }
+)
 
 $report = [ordered]@{
     version = 1
@@ -908,6 +974,7 @@ $report = [ordered]@{
     }
     cost = $cost
     excluded = @($excluded)
+    invalidCauses = $invalidCauses
     misses = @($misses | Sort-Object { $_.source }, { $_.id }, { $_.expected })
 }
 Write-Reports -Report $report -Directory ([IO.Path]::GetFullPath($OutputDirectory))
