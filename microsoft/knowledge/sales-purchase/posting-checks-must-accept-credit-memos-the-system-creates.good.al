@@ -10,7 +10,7 @@ codeunit 50165 "Export Payment Rules"
         if not PaymentMethod.Get(PaymentMethodCode) then
             exit(CreditTransferCodeTok);
 
-        // A credit document has no mandate: an inherited direct debit method is exported as a credit transfer.
+        // A credit memo has no mandate: an inherited direct debit method is exported as a credit transfer.
         if IsCreditDocument and PaymentMethod."Direct Debit" then
             exit(CreditTransferCodeTok);
 

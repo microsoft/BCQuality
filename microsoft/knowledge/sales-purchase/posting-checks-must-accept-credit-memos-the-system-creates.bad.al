@@ -1,5 +1,5 @@
 // Demonstration only; independently authored, not copied from BaseApp.
-// Rejects a payment method on every credit document, including the credit memo that Cancel creates and posts in one step.
+// Rejects a payment method on every credit memo, including the one that Cancel creates and posts in one step.
 codeunit 50165 "Export Payment Rules"
 {
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Sales-Post", 'OnAfterCheckSalesDoc', '', false, false)]
