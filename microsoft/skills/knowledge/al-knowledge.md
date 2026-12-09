@@ -64,7 +64,10 @@ Open each chosen article in full, including relevant sibling samples if cited
 by that article. If the question spans domains, select each necessary domain;
 do not turn a narrow question into an exhaustive corpus summary. Follow READ's
 [bounded retrieval workflow](../../../skills/read.md#bounded-retrieval-for-review-skills),
-including all continuation pages and complete bodies. Never truncate helper
+including all continuation pages and complete bodies. Request each new chunk
+of exact paths from `Get-KnowledgeArticles.ps1` without `-Snapshot`; its
+`-Snapshot` only continues that chunk with the previous article page's
+`continuation.snapshot`, never a catalog page's `snapshot`. Never truncate helper
 output or treat an unread body as evidence. Do not cite an article merely
 because it appeared in the index.
 

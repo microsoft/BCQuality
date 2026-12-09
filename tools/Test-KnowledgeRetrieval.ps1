@@ -987,6 +987,21 @@ try {
         & $getArticles -BCQualityRoot $bodyRoot -IndexPath $bodyIndex `
             -Paths @($firstBodyPage.remainingPaths) -Snapshot ('0' * 64)
     } 'Article snapshot changed' 'wrong article continuation snapshot fails'
+    $neutralCatalog = & $search -BCQualityRoot $bodyRoot -IndexPath $bodyIndex -Domain neutral | ConvertFrom-Json
+    Assert-Throws {
+        & $getArticles -BCQualityRoot $bodyRoot -IndexPath $bodyIndex `
+            -Paths $continuationPaths -Snapshot $neutralCatalog.snapshot
+    } 'Omit -Snapshot when requesting a new chunk; a Search-Knowledge catalog snapshot is never valid here' 'catalog snapshot on a new article chunk names the recovery'
+    foreach ($helper in @($search, $getArticles)) {
+        foreach ($parameter in (Get-Command $helper).Parameters.Keys | Where-Object { $_ -notin [Management.Automation.PSCmdlet]::CommonParameters }) {
+            $description = (Get-Help $helper -Parameter $parameter).description | Out-String
+            Assert-True (-not [string]::IsNullOrWhiteSpace($description)) "$(Split-Path $helper -Leaf) documents -$parameter"
+        }
+    }
+    $snapshotHelp = (Get-Help $getArticles -Parameter Snapshot).description | Out-String
+    Assert-True ($snapshotHelp -match 'Continuation only' -and $snapshotHelp -match 'Search-Knowledge') 'article -Snapshot help says it is continuation-only and rejects catalog snapshots'
+    $defaultHelp = Get-Help $getArticles | Out-String -Width 400
+    Assert-True ($defaultHelp -match 'Snapshot is continuation-only' -and $defaultHelp -match 'catalog snapshot is always rejected') 'default help view (as shown by -?) carries the -Snapshot guidance'
     Add-Content -LiteralPath (Join-Path $bodyRoot 'microsoft\knowledge\neutral\continuation-two.md') -Value 'changed' -Encoding utf8NoBOM
     Assert-Throws {
         & $getArticles -BCQualityRoot $bodyRoot -IndexPath $bodyIndex `

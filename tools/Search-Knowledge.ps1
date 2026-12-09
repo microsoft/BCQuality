@@ -11,9 +11,48 @@
     and conditional counts. Use it to choose -Domain values; a -Domain absent from
     the prepared index returns an empty page and a warning on the error stream.
 
+    -Offset and -Snapshot only continue an incomplete page of the same request.
+    A catalog snapshot is never passed to Get-KnowledgeArticles.
+
     Discovery measurement is opt-in: when BCQUALITY_DISCOVERY_TRACE names an
     absolute .jsonl path, each successful page also appends one trace record
     (paths, applicability, counts, bytes). Standard output is unchanged.
+.PARAMETER BCQualityRoot
+    BCQuality root that contains the prepared knowledge-index.json. Defaults to
+    the parent of this tools folder.
+.PARAMETER Domain
+    One domain name taken from the -ListDomains directory.
+.PARAMETER ListDomains
+    Returns the complete domain directory instead of a catalog.
+.PARAMETER EnabledLayers
+    Layers the request may read: microsoft, community, custom.
+.PARAMETER BCVersion
+    Known target Business Central major version. Omit when unknown.
+.PARAMETER Technologies
+    Known target technologies, for example al. Omit when unknown.
+.PARAMETER Countries
+    Known target countries. Omit when unknown.
+.PARAMETER ApplicationAreas
+    Known target application areas. Omit when unknown.
+.PARAMETER ExcludeConditional
+    Omits rows whose applicability depends on an unknown dimension.
+.PARAMETER IndexPath
+    Prepared index to read. Defaults to knowledge-index.json under BCQualityRoot.
+.PARAMETER MaxBytes
+    Byte bound for one serialized page (1024-16000, default 16000).
+.PARAMETER Offset
+    Continuation only: continuation.offset of the previous page of this request.
+.PARAMETER Snapshot
+    Continuation only: continuation.snapshot of the previous page of this same
+    request, passed with -Offset while complete is false. Omit it on the first
+    page. Catalog snapshots are never passed to Get-KnowledgeArticles.
+.EXAMPLE
+    & .\tools\Search-Knowledge.ps1 -ListDomains -Technologies @('al')
+.EXAMPLE
+    $page = & .\tools\Search-Knowledge.ps1 -Domain performance -Technologies @('al') | ConvertFrom-Json
+
+    While $page.complete is false, repeat the same request with
+    -Offset $page.continuation.offset -Snapshot $page.continuation.snapshot.
 #>
 #requires -Version 7.2
 [CmdletBinding(DefaultParameterSetName = 'Catalog')]
