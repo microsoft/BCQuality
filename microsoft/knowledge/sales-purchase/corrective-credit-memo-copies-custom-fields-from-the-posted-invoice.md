@@ -23,7 +23,7 @@ Cancel also posts the credit memo in the same run, normally after a `Commit`. If
 
 Classify every custom field that is mirrored on the posted invoice. Business data stays mirrored and needs no code; see [mirror sales fields on every TransferFields target](mirror-sales-fields-on-every-transferfields-target.md). Per-document state is cleared in a subscriber to `OnAfterCopySalesHeaderDone` on `Copy Document Mgt.`, which runs after the header copy and before the header is modified. Use `OnAfterCopyPurchHeaderDone` for purchases. Clearing it there covers Cancel, Correct, creating a corrective credit memo without posting, and a manual Copy Document from a posted invoice.
 
-Make custom posting checks valid for a credit memo created this way. Test Cancel on an invoice that has the custom fields filled, and read the posted credit memo back.
+Make custom posting checks valid for a credit memo created this way; see [posting checks must accept credit memos the system creates](posting-checks-must-accept-credit-memos-the-system-creates.md). Test Cancel on an invoice that has the custom fields filled, and read the posted credit memo back.
 
 See sample: [`corrective-credit-memo-copies-custom-fields-from-the-posted-invoice.good.al`](corrective-credit-memo-copies-custom-fields-from-the-posted-invoice.good.al).
 

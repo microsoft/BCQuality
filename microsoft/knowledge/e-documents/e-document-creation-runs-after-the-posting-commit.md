@@ -22,7 +22,7 @@ From BC28, the sales-posting subscriber skips creation when `OnAfterPostSalesDoc
 
 ## Best Practice
 
-Put every rule that must stop posting in the format's `Check`, and use the processing phase to decide when it applies. Keep `Create` for building the file. Log problems there with `"E-Document Error Helper"` so that they show on the E-Document.
+Put every rule that must stop posting in the format's `Check`, and use the processing phase to decide when it applies. `Check` also runs for credit memos that Cancel and Correct create and post in one step, so a rule about an inherited header value must not reject them; see [posting checks must accept credit memos the system creates](../sales-purchase/posting-checks-must-accept-credit-memos-the-system-creates.md). Keep `Create` for building the file. Log problems there with `"E-Document Error Helper"` so that they show on the E-Document.
 
 When a feature posts sales documents from code with commit suppressed, do not expect an E-Document right after posting. Plan for the user to send the posted document, or let the normal posting commit run. Tests must also enable the document sending profile, the workflow and the supported types. Without them, no E-Document is created and no error is raised.
 

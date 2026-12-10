@@ -1,0 +1,3 @@
+{
+  "context": "Sales credit memos in this app are also created by Cancel and Correct on posted invoices, which copy the invoice header and post in one step. The Payment Method Code on the document must stay unchanged because posting reads it."
+}
