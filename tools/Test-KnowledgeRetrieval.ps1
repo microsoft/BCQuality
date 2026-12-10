@@ -473,6 +473,31 @@ function Test-DiscoveryTrace {
         if ((Get-Command Test-Json).Parameters.ContainsKey('SchemaFile')) {
             Assert-True ($afterFailure[-1] | Test-Json -SchemaFile $schemaPath) 'failed record satisfies its schema'
         }
+        Assert-Equal $failedRecord.errorCategory 'invalid-path' 'failed record carries a stable error category'
+
+        $localPath = Join-Path $TraceDirectory 'private\notes.md'
+        Assert-Throws {
+            & $getArticles -BCQualityRoot $Root -IndexPath $IndexPath -Paths @($localPath)
+        } 'Invalid knowledge path' 'absolute path request fails'
+        $absoluteLine = @([IO.File]::ReadAllText($tracePath, $utf8).Split("`n") | Where-Object { $_ })[-1]
+        $absoluteRecord = $absoluteLine | ConvertFrom-Json
+        Assert-Equal @($absoluteRecord.requested).Count 0 'failed record drops a non-relative requested path'
+        Assert-Equal $absoluteRecord.invalidRequested 1 'failed record counts the dropped path'
+        Assert-True (-not $absoluteLine.Contains($TraceDirectory.Replace('\', '\\')) -and -not $absoluteLine.Contains($TraceDirectory)) 'failed record keeps no absolute local path'
+        Assert-True ($absoluteRecord.error -like '*<absolute-path>*') 'failed record redacts the absolute path in the error'
+        $missingIndex = Join-Path $TraceDirectory 'missing-index.json'
+        Assert-Throws {
+            & $search -BCQualityRoot $Root -IndexPath $missingIndex -Domain 'Bad Domain' -Technologies @('al')
+        } 'Knowledge index' 'missing index fails'
+        $catalogLine = @([IO.File]::ReadAllText($tracePath, $utf8).Split("`n") | Where-Object { $_ })[-1]
+        $catalogFailure = $catalogLine | ConvertFrom-Json
+        Assert-True ($catalogFailure.invalidDomain -and -not ($catalogFailure.PSObject.Properties.Name -contains 'domain')) 'failed record drops a malformed domain'
+        Assert-Equal $catalogFailure.errorCategory 'index-unavailable' 'missing index is categorized'
+        Assert-True (-not $catalogLine.Contains($TraceDirectory.Replace('\', '\\'))) 'catalog failure keeps no absolute local path'
+        if ((Get-Command Test-Json).Parameters.ContainsKey('SchemaFile')) {
+            Assert-True ($absoluteLine | Test-Json -SchemaFile $schemaPath) 'redacted article failure satisfies its schema'
+            Assert-True ($catalogLine | Test-Json -SchemaFile $schemaPath) 'redacted catalog failure satisfies its schema'
+        }
 
         $env:BCQUALITY_DISCOVERY_TRACE = $null
         $untracedDomains = & $search -BCQualityRoot $Root -IndexPath $IndexPath -ListDomains -Technologies @('al')
@@ -501,6 +526,33 @@ function Test-DiscoveryTrace {
             Assert-Throws { & $search @catalogArguments } 'BCQUALITY_DISCOVERY_TRACE' "invalid trace path fails explicitly: $invalid"
             Assert-Throws { & $getArticles -BCQualityRoot $Root -IndexPath $IndexPath -Paths $articlePaths } 'BCQUALITY_DISCOVERY_TRACE' "invalid trace path fails body retrieval: $invalid"
         }
+
+        # A fresh process has no caller variable to fall back on, so the helper's
+        # own error handler must not mask the configuration error.
+        $freshDirectory = Join-Path $TraceDirectory 'fresh'
+        New-Item -ItemType Directory -Force -Path $freshDirectory | Out-Null
+        $otherTrace = Join-Path $freshDirectory 'other.jsonl'
+        [IO.File]::WriteAllText($otherTrace, "{`"existing`":true}`n")
+        $otherBefore = [IO.File]::ReadAllBytes($otherTrace)
+        $env:BCQUALITY_DISCOVERY_TRACE = 'other.jsonl'
+        foreach ($command in @(
+            "& '$search' -BCQualityRoot '$Root' -IndexPath '$IndexPath' -Domain performance -Technologies al",
+            "& '$getArticles' -BCQualityRoot '$Root' -IndexPath '$IndexPath' -Paths '$($articlePaths[0])'"
+        )) {
+            Push-Location $freshDirectory
+            try {
+                $output = (& pwsh -NoProfile -NonInteractive -Command $command 2>&1 | Out-String)
+                $exitCode = $LASTEXITCODE
+            }
+            finally {
+                Pop-Location
+            }
+            Assert-True ($exitCode -ne 0) "fresh-process helper fails on an invalid trace setting: $command"
+            Assert-True ($output -match 'BCQUALITY_DISCOVERY_TRACE must be an absolute') "fresh-process helper reports the configuration error: $output"
+            Assert-True ($output -notmatch 'cannot be retrieved because it has not been set') 'configuration error is not masked by the error handler'
+        }
+        Assert-Sequence ([IO.File]::ReadAllBytes($otherTrace)) $otherBefore 'invalid trace setting leaves other trace files untouched'
+        Assert-Equal @(Get-ChildItem -LiteralPath $freshDirectory -File).Count 1 'invalid trace setting creates no file'
         Write-Host "Discovery trace check passed: $($lines.Count) records, byte-identical output."
     }
     finally {

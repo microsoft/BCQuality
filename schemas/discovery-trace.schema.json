@@ -314,9 +314,10 @@
         "tool",
         "failed",
         "errorType",
+        "errorCategory",
         "error"
       ],
-      "description": "A helper call that threw after its parameters bound. Requested paths are recorded verbatim, even when malformed.",
+      "description": "A helper call that threw after its parameters bound. Only canonical relative knowledge paths and domain names are kept; malformed values are counted, not recorded. The error is a stable category plus the helper's first error line with absolute paths redacted.",
       "properties": {
         "v": {
           "const": 1
@@ -332,7 +333,11 @@
           "const": true
         },
         "domain": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "invalidDomain": {
+          "const": true
         },
         "offset": {
           "$ref": "#/definitions/count"
@@ -344,18 +349,39 @@
           ]
         },
         "requested": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "$ref": "#/definitions/paths"
+        },
+        "invalidRequested": {
+          "type": "integer",
+          "minimum": 1
         },
         "errorType": {
           "type": "string",
           "minLength": 1
         },
+        "errorCategory": {
+          "enum": [
+            "trace-configuration",
+            "snapshot-mismatch",
+            "batch-too-large",
+            "response-too-large",
+            "sample-link",
+            "path-not-indexed",
+            "hash-mismatch",
+            "invalid-path",
+            "invalid-utf8",
+            "invalid-request",
+            "index-unavailable",
+            "stopped",
+            "other"
+          ]
+        },
         "error": {
           "type": "string",
-          "maxLength": 300
+          "maxLength": 300,
+          "not": {
+            "pattern": "([A-Za-z]:[\\\\/]|\\\\\\\\)"
+          }
         }
       }
     },

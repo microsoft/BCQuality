@@ -233,6 +233,26 @@ function Get-RankerArticles {
     )
 }
 
+function Get-RequestContextLabel {
+    param([object] $Record)
+
+    $parts = [Collections.Generic.List[string]]::new()
+    if ((Test-HasProperty $Record 'context') -and $null -ne $Record.context) {
+        foreach ($property in $Record.context.PSObject.Properties) {
+            $parts.Add("$($property.Name)=$(@($property.Value) -join ',')")
+        }
+    }
+    if ((Test-HasProperty $Record 'excludeConditional') -and $Record.excludeConditional) {
+        $parts.Add('excludeConditional')
+    }
+    if (Test-HasProperty $Record 'enabledLayers') {
+        $layers = @($Record.enabledLayers | Sort-Object)
+        if (($layers -join ',') -cne 'community,custom,microsoft') { $parts.Add("layers=$($layers -join ',')") }
+    }
+    if (-not $parts.Count) { return 'no context' }
+    return $parts -join '; '
+}
+
 function Read-DiscoveryTrace {
     param([string] $Path, [string] $SchemaPath)
 
@@ -250,7 +270,7 @@ function Read-DiscoveryTrace {
         bodyBytes = [long]0
         indexSha256 = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
         searchedDomains = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-        completeDomains = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        domainRequests = [Collections.Generic.Dictionary[string, object]]::new([StringComparer]::Ordinal)
         surfaced = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
         excludedByConfiguration = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
         requested = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -303,10 +323,13 @@ function Read-DiscoveryTrace {
             $result.searchedDomains.Add([string]$record.domain) | Out-Null
             foreach ($row in @($record.candidates)) { $result.surfaced.Add([string]$row.path) | Out-Null }
             foreach ($path in @($record.excludedByConfiguration)) { $result.excludedByConfiguration.Add([string]$path) | Out-Null }
+            # One catalog request is one snapshot (domain, layers, context and
+            # filters); completion is tracked per request, never per domain.
             $key = "$($record.domain)`n$($record.snapshot)"
             if (-not $coverage.ContainsKey($key)) {
                 $coverage[$key] = [pscustomobject]@{
                     domain = [string]$record.domain
+                    context = Get-RequestContextLabel -Record $record
                     total = [int]$record.totalCount
                     rows = [Collections.Generic.HashSet[int]]::new()
                 }
@@ -325,9 +348,13 @@ function Read-DiscoveryTrace {
         }
     }
     foreach ($entry in $coverage.Values) {
-        if ($entry.rows.Count -eq $entry.total) {
-            $result.completeDomains.Add($entry.domain) | Out-Null
+        if (-not $result.domainRequests.ContainsKey($entry.domain)) {
+            $result.domainRequests[$entry.domain] = [Collections.Generic.List[object]]::new()
         }
+        $result.domainRequests[$entry.domain].Add([pscustomobject]@{
+            complete = ($entry.rows.Count -eq $entry.total)
+            context = $entry.context
+        })
     }
     if ($result.indexSha256.Count -gt 1) {
         $result.valid = $false
@@ -370,7 +397,19 @@ function Get-MissClass {
     if ($Trace.surfaced.Contains($Path)) { return @('not-selected', '') }
     if ($Trace.excludedByConfiguration.Contains($Path)) { return @('filtered-by-applicability', 'configuration') }
     $domain = [string]$IndexByPath[$Path].domain
-    if ($Trace.completeDomains.Contains($domain)) { return @('filtered-by-applicability', 'applicability') }
+    if ($Trace.domainRequests.ContainsKey($domain)) {
+        $requests = @($Trace.domainRequests[$domain])
+        $complete = @($requests | Where-Object complete)
+        $contexts = (@($complete | ForEach-Object context | Sort-Object -Unique) -join ' | ')
+        if ($complete.Count -eq $requests.Count) {
+            # Every request for this domain was fully paged and none returned the article.
+            return @('filtered-by-applicability', "applicability ($contexts)")
+        }
+        if ($complete.Count) {
+            return @('not-surfaced', "catalog paging incomplete; ambiguous: a complete request ($contexts) also omitted it")
+        }
+        return @('not-surfaced', 'catalog paging incomplete')
+    }
     if ($Trace.searchedDomains.Contains($domain)) { return @('not-surfaced', 'catalog paging incomplete') }
     $notes = @('domain not searched')
     if ($Trace.unknownDomains.Count) { $notes += 'unknown-domain-searched: ' + (@($Trace.unknownDomains | Sort-Object) -join ', ') }
@@ -489,10 +528,19 @@ function Write-Reports {
     }
     if (@($Report.misses).Count) {
         $null = $md.AppendLine('## Misses').AppendLine()
-        $null = $md.AppendLine('| Source | Case | Expected article | Class | Reason |')
-        $null = $md.AppendLine('|---|---|---|---|---|')
-        foreach ($miss in $Report.misses) {
-            $null = $md.AppendLine("| $($miss.source) | $($miss.id) | $($miss.expected) | $($miss.class) | $($miss.reason) |")
+        if ($Report.mode -ceq 'run') {
+            $null = $md.AppendLine('| Source | Case | Invocation | Repeat | Expected article | Class | Reason |')
+            $null = $md.AppendLine('|---|---|---|---:|---|---|---|')
+            foreach ($miss in $Report.misses) {
+                $null = $md.AppendLine("| $($miss.source) | $($miss.id) | $($miss.invocation) | $($miss.repeat) | $($miss.expected) | $($miss.class) | $($miss.reason) |")
+            }
+        }
+        else {
+            $null = $md.AppendLine('| Source | Case | Expected article | Class | Reason |')
+            $null = $md.AppendLine('|---|---|---|---|---|')
+            foreach ($miss in $Report.misses) {
+                $null = $md.AppendLine("| $($miss.source) | $($miss.id) | $($miss.expected) | $($miss.class) | $($miss.reason) |")
+            }
         }
     }
     Set-Content -LiteralPath (Join-Path $Directory 'discovery-report.md') -Value $md.ToString().TrimEnd() -Encoding utf8NoBOM
@@ -879,7 +927,7 @@ foreach ($directory in $invocationDirectories) {
             $row.classes[$class]++
             if ($class -ceq 'cited') { $row.cited++ }
             else {
-                $misses.Add([ordered]@{ source = 'fixture'; id = [string]$case.id; expected = $path; class = $class; reason = $why })
+                $misses.Add([ordered]@{ source = 'fixture'; id = [string]$case.id; invocation = $directory.Name; repeat = $repeat; expected = $path; class = $class; reason = $why })
             }
         }
     }
@@ -910,7 +958,7 @@ foreach ($directory in $invocationDirectories) {
             $itemClasses[$path] = $class
             if ($class -ceq 'cited') { $row.cited++ }
             else {
-                $misses.Add([ordered]@{ source = 'question'; id = [string]$question.id; expected = $path; class = $class; reason = $why })
+                $misses.Add([ordered]@{ source = 'question'; id = [string]$question.id; invocation = $directory.Name; repeat = $repeat; expected = $path; class = $class; reason = $why })
             }
         }
         $questionItems.Add([ordered]@{

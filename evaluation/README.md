@@ -228,10 +228,15 @@ that runs one leaf or question. `Search-Knowledge.ps1` (catalog pages and
 record per successful call, after building their unchanged output. Unset, no file is touched. An invalid or
 unwritable path fails the call rather than silently losing records. Records
 follow [`schemas/discovery-trace.schema.json`](../schemas/discovery-trace.schema.json)
-and contain only BCQuality paths, applicability, counts, hashes and byte sizes:
-never article bodies, source code or timestamps. A call that fails after its
-parameters bind appends one `failed` record with the requested domain or paths
-and the helper's first error line, then fails as before. Catalog records carry
+and contain only relative BCQuality paths, applicability, request context,
+counts, hashes and byte sizes: never article bodies, source code, absolute local
+paths or timestamps. A call that fails after its parameters bind appends one
+`failed` record with a stable `errorCategory`, the helper's first error line with
+absolute paths redacted, and the requested domain or paths only when they are
+canonical relative names (others are counted in `invalidDomain` or
+`invalidRequested`), then fails as before. Traces still show which articles an
+agent consulted for a private case, so keep run directories with the rest of
+the private evaluation data. Catalog records carry
 `domainKnown: false` when the requested domain is absent from the prepared index.
 Native-file reads bypass the helpers; a host may append `native-read` records
 (path, `via` tool, and `source`: `host-log` or `self-report`) from its own tool
@@ -314,8 +319,8 @@ article of a valid positive case or question gets the first matching class:
 | `not-delivered` | requested, but no complete body was delivered |
 | `request-failed` | only requested by helper calls that failed |
 | `not-selected` | returned in a catalog page, never requested |
-| `filtered-by-applicability` | its domain was fully paged without it (reason `applicability`), or it was excluded by layer configuration (reason `configuration`) |
-| `not-surfaced` | its domain was never searched, or paging stopped before it; the reason also names unknown domains searched and a native read of `knowledge-index.json` |
+| `filtered-by-applicability` | every catalog request for its domain was fully paged without it (reason `applicability (<request context>)`), or it was excluded by layer configuration (reason `configuration`) |
+| `not-surfaced` | its domain was never searched, or a request for it stopped paging before it; the reason says when another complete request in a different context also omitted it (`ambiguous`), and names unknown domains searched and a native read of `knowledge-index.json` |
 
 Clean controls report whether any article was cited; positives report
 citations outside the expected set; gap questions count every citation as
@@ -326,7 +331,7 @@ calls and domain-directory calls, native reads, catalog and body bytes,
 estimated helper tokens (bytes / 4), host-reported tokens, AI credits, tool
 calls, self-validation calls and wall time when the host supplied them,
 invalid outputs grouped by their most specific validator error, and a list of
-every miss. Reports contain no timestamps and are deterministic.
+every miss with its invocation and repeat. Reports contain no timestamps and are deterministic.
 
 ```powershell
 pwsh ./tools/Test-KnowledgeDiscovery.ps1 -Root .

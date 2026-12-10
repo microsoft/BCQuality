@@ -80,6 +80,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Bounded-Results.ps1')
 . (Join-Path $PSScriptRoot 'Discovery-Trace.ps1')
 
+$tracePath = $null
 $tracePath = Get-DiscoveryTracePath
 trap {
     $failedRequest = [ordered]@{ offset = $Offset }

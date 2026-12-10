@@ -203,6 +203,12 @@ try {
         & $search -BCQualityRoot $Root -IndexPath $indexPath -Domain 'perf' -Technologies @('al') -WarningAction SilentlyContinue
     } (New-Report)
     Add-Content -LiteralPath $unknownTrace -Value '{"v":1,"tool":"native-read","path":"knowledge-index.json","via":"view","source":"host-log"}' -Encoding utf8NoBOM
+    # 15 ambiguous: a complete search with the wrong context must not mask an incomplete search with the right one
+    $ambiguous = @($rest | Select-Object -Skip 7 | Where-Object { @($firstPage.candidates.path) -cnotcontains [string]$_.expected[0] })[0]
+    $null = New-Invocation review ([string]$ambiguous.modelId) {
+        Invoke-Catalog -Extra @{ Technologies = @('javascript') }
+        Invoke-Catalog -Extra @{ MaxBytes = 2048 } -FirstPageOnly
+    } (New-Report)
     $casesDocument | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $casesPath -Encoding utf8NoBOM
 
     $questions = (Get-Content -LiteralPath $questionsPath -Raw | ConvertFrom-Json).questions
@@ -253,23 +259,28 @@ try {
 
     $report = Get-Content -LiteralPath (Join-Path $outputA 'discovery-report.json') -Raw | ConvertFrom-Json
     $row = @($report.domains | Where-Object domain -ceq 'performance')[0]
-    Assert-Equal $row.positives 10 'valid positives counted'
-    Assert-Equal $row.expected 10 'expected articles counted'
+    Assert-Equal $row.positives 11 'valid positives counted'
+    Assert-Equal $row.expected 11 'expected articles counted'
     Assert-Equal $row.cited 1 'cited count'
     Assert-Equal $row.classes.cited 1 'cited class'
     Assert-Equal $row.classes.'not-selected' 1 'not-selected class'
     Assert-Equal $row.classes.'opened-not-cited' 1 'opened-not-cited class'
     Assert-Equal $row.classes.'not-delivered' 1 'not-delivered class'
     Assert-Equal $row.classes.'filtered-by-applicability' 1 'filtered-by-applicability class'
-    Assert-Equal $row.classes.'not-surfaced' 3 'not-surfaced class'
+    Assert-Equal $row.classes.'not-surfaced' 4 'not-surfaced class'
     Assert-Equal $row.classes.'request-failed' 1 'request-failed class'
     Assert-Equal $row.classes.'not-covered' 1 'not-covered class'
     Assert-Equal $row.cleanControls 1 'clean controls counted'
     Assert-Equal $row.cleanControlsWithCitations 1 'clean control citation counted'
-    Assert-Equal $row.discoveryRate 0.1 'discovery rate'
+    Assert-Equal $row.discoveryRate 0.0909 'discovery rate'
     $reasons = @($report.misses | Where-Object class -ceq 'not-surfaced' | ForEach-Object reason | Sort-Object)
-    Assert-Equal ($reasons -join '|') 'catalog paging incomplete|domain not searched|domain not searched; unknown-domain-searched: perf; index-read-natively' 'not-surfaced reasons are distinguished'
-    Assert-Equal @($report.misses | Where-Object class -ceq 'filtered-by-applicability')[0].reason 'applicability' 'filter reason'
+    Assert-Equal ($reasons -join '|') 'catalog paging incomplete|catalog paging incomplete; ambiguous: a complete request (technologies=javascript) also omitted it|domain not searched|domain not searched; unknown-domain-searched: perf; index-read-natively' 'not-surfaced reasons are distinguished'
+    $filteredMiss = @($report.misses | Where-Object class -ceq 'filtered-by-applicability')[0]
+    Assert-Equal $filteredMiss.reason 'applicability (technologies=javascript)' 'filter reason names the request context'
+    $ambiguousMiss = @($report.misses | Where-Object id -ceq ([string]$ambiguous.id))[0]
+    Assert-Equal $ambiguousMiss.class 'not-surfaced' 'complete wrong-context search does not mask incomplete paging'
+    Assert-True ($filteredMiss.invocation -like '05-*' -and $filteredMiss.repeat -eq 1) 'miss rows carry invocation and repeat'
+    Assert-True ((Get-Content -LiteralPath (Join-Path $outputA 'discovery-report.md') -Raw) -match '\| Source \| Case \| Invocation \| Repeat \|') 'markdown misses show invocation and repeat'
     Assert-Equal @($report.excluded).Count 3 'invalid and contaminated invocations are excluded'
     Assert-Equal @($report.excluded | Where-Object status -ceq 'contaminated').Count 1 'contamination is reported'
     Assert-True (@($report.excluded | Where-Object { $_.reason -match 'Findings-report acceptance failed' }).Count -eq 1) 'citation without delivered body fails acceptance'
@@ -281,7 +292,7 @@ try {
     $gap = @($report.questions.byKind | Where-Object kind -ceq 'gap')[0]
     Assert-Equal $gap.questions 2 'gap questions counted'
     Assert-Equal $gap.falseCitations 1 'gap citation counted as false'
-    Assert-Equal $report.cost.invocations 18 'every invocation contributes cost'
+    Assert-Equal $report.cost.invocations 19 'every invocation contributes cost'
     Assert-True ($report.cost.failedCalls -ge 1 -and $report.cost.domainsCalls -eq 1 -and $report.cost.nativeReads -eq 1) 'failed calls, domain-list calls and native reads are counted'
     Assert-Equal $report.cost.host.toolCalls 7 'host tool calls come from host evidence'
     Assert-Equal $report.cost.host.selfValidationCalls 1 'self-validation calls come from host evidence'
