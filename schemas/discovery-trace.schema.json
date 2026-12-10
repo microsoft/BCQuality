@@ -314,10 +314,9 @@
         "tool",
         "failed",
         "errorType",
-        "errorCategory",
-        "error"
+        "errorCategory"
       ],
-      "description": "A helper call that threw after its parameters bound. Only canonical relative knowledge paths and domain names are kept; malformed values are counted, not recorded. The error is a stable category plus the helper's first error line with absolute paths redacted.",
+      "description": "A helper call that threw after its parameters bound. Only canonical relative knowledge paths and domain names are kept; malformed values are counted, not recorded. The failure is described by the exception type and a stable category; exception text is never recorded because it can carry local paths.",
       "properties": {
         "v": {
           "const": 1
@@ -357,7 +356,7 @@
         },
         "errorType": {
           "type": "string",
-          "minLength": 1
+          "pattern": "^[A-Za-z_][A-Za-z0-9_.+`]*$"
         },
         "errorCategory": {
           "enum": [
@@ -375,13 +374,6 @@
             "stopped",
             "other"
           ]
-        },
-        "error": {
-          "type": "string",
-          "maxLength": 300,
-          "not": {
-            "pattern": "([A-Za-z]:[\\\\/]|\\\\\\\\)"
-          }
         }
       }
     },

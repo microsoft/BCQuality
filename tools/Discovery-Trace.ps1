@@ -79,19 +79,6 @@ function Get-DiscoveryErrorCategory {
     return 'other'
 }
 
-function Protect-DiscoveryErrorText {
-    param([string] $Text)
-
-    # Absolute local paths can identify a machine or user; relative BCQuality paths are kept.
-    $Text = $Text -replace '\\\\[^\s''"]+', '<absolute-path>'
-    $Text = $Text -replace '\b[A-Za-z]:[\\/][^\s''"]*', '<absolute-path>'
-    $Text = $Text -replace '(?<![\w./-])/[^\s''"]*/[^\s''"]*', '<absolute-path>'
-    if ($Text.Length -gt 300) {
-        $Text = $Text.Substring(0, 300)
-    }
-    return $Text
-}
-
 function Write-DiscoveryFailureTrace {
     param(
         [string] $Path,
@@ -123,9 +110,10 @@ function Write-DiscoveryFailureTrace {
             $record[$key] = $value
         }
     }
+    # Exception text can carry arbitrary local paths, so only the exception type
+    # and a stable category are recorded; the helper still reports the full error.
     $record.errorType = $ErrorRecord.Exception.GetType().FullName
     $record.errorCategory = Get-DiscoveryErrorCategory -ErrorRecord $ErrorRecord
-    $record.error = Protect-DiscoveryErrorText -Text ((([string]$ErrorRecord.Exception.Message) -split "\r?\n")[0])
     try {
         Write-DiscoveryTrace -Path $Path -Record $record
     }

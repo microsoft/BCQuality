@@ -475,7 +475,9 @@ function Test-DiscoveryTrace {
         }
         Assert-Equal $failedRecord.errorCategory 'invalid-path' 'failed record carries a stable error category'
 
-        $localPath = Join-Path $TraceDirectory 'private\notes.md'
+        # Synthetic absolute paths with spaces: no component may survive in the trace.
+        $spacedDirectory = Join-Path $TraceDirectory 'Qx7 Synthetic User\Qx7 Private Folder'
+        $localPath = Join-Path $spacedDirectory 'qx7 secret notes.md'
         Assert-Throws {
             & $getArticles -BCQualityRoot $Root -IndexPath $IndexPath -Paths @($localPath)
         } 'Invalid knowledge path' 'absolute path request fails'
@@ -483,20 +485,26 @@ function Test-DiscoveryTrace {
         $absoluteRecord = $absoluteLine | ConvertFrom-Json
         Assert-Equal @($absoluteRecord.requested).Count 0 'failed record drops a non-relative requested path'
         Assert-Equal $absoluteRecord.invalidRequested 1 'failed record counts the dropped path'
-        Assert-True (-not $absoluteLine.Contains($TraceDirectory.Replace('\', '\\')) -and -not $absoluteLine.Contains($TraceDirectory)) 'failed record keeps no absolute local path'
-        Assert-True ($absoluteRecord.error -like '*<absolute-path>*') 'failed record redacts the absolute path in the error'
-        $missingIndex = Join-Path $TraceDirectory 'missing-index.json'
+        Assert-Equal $absoluteRecord.errorCategory 'invalid-path' 'absolute path failure is categorized'
+        Assert-True (-not ($absoluteRecord.PSObject.Properties.Name -contains 'error')) 'failed record stores no exception text'
+        $missingIndex = Join-Path $spacedDirectory 'qx7 missing index.json'
         Assert-Throws {
-            & $search -BCQualityRoot $Root -IndexPath $missingIndex -Domain 'Bad Domain' -Technologies @('al')
+            & $search -BCQualityRoot $Root -IndexPath $missingIndex -Domain 'Qx7 Bad Domain' -Technologies @('al')
         } 'Knowledge index' 'missing index fails'
         $catalogLine = @([IO.File]::ReadAllText($tracePath, $utf8).Split("`n") | Where-Object { $_ })[-1]
         $catalogFailure = $catalogLine | ConvertFrom-Json
         Assert-True ($catalogFailure.invalidDomain -and -not ($catalogFailure.PSObject.Properties.Name -contains 'domain')) 'failed record drops a malformed domain'
         Assert-Equal $catalogFailure.errorCategory 'index-unavailable' 'missing index is categorized'
-        Assert-True (-not $catalogLine.Contains($TraceDirectory.Replace('\', '\\'))) 'catalog failure keeps no absolute local path'
+        $traceRoot = Split-Path $TraceDirectory -Leaf
+        foreach ($line in @($absoluteLine, $catalogLine)) {
+            Assert-True ($line -notmatch '(?i)qx7|synthetic|private|secret|notes|missing index') "failed record keeps no component of a spaced absolute path: $line"
+            Assert-True (-not $line.Contains($traceRoot)) 'failed record keeps no local directory name'
+        }
         if ((Get-Command Test-Json).Parameters.ContainsKey('SchemaFile')) {
-            Assert-True ($absoluteLine | Test-Json -SchemaFile $schemaPath) 'redacted article failure satisfies its schema'
-            Assert-True ($catalogLine | Test-Json -SchemaFile $schemaPath) 'redacted catalog failure satisfies its schema'
+            Assert-True ($absoluteLine | Test-Json -SchemaFile $schemaPath) 'article failure satisfies its schema'
+            Assert-True ($catalogLine | Test-Json -SchemaFile $schemaPath) 'catalog failure satisfies its schema'
+            $withText = ($absoluteRecord | ConvertTo-Json -Compress -Depth 5).TrimEnd('}') + ',"error":"text"}'
+            Assert-True (-not ($withText | Test-Json -SchemaFile $schemaPath -ErrorAction SilentlyContinue)) 'schema rejects exception text in failed records'
         }
 
         $env:BCQUALITY_DISCOVERY_TRACE = $null

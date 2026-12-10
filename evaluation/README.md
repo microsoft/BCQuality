@@ -230,11 +230,11 @@ unwritable path fails the call rather than silently losing records. Records
 follow [`schemas/discovery-trace.schema.json`](../schemas/discovery-trace.schema.json)
 and contain only relative BCQuality paths, applicability, request context,
 counts, hashes and byte sizes: never article bodies, source code, absolute local
-paths or timestamps. A call that fails after its parameters bind appends one
-`failed` record with a stable `errorCategory`, the helper's first error line with
-absolute paths redacted, and the requested domain or paths only when they are
+paths, exception text or timestamps. A call that fails after its parameters bind
+appends one `failed` record with the exception type, a stable `errorCategory`,
+and the requested domain or paths only when they are
 canonical relative names (others are counted in `invalidDomain` or
-`invalidRequested`), then fails as before. Traces still show which articles an
+`invalidRequested`), then fails as before with its full error. Traces still show which articles an
 agent consulted for a private case, so keep run directories with the rest of
 the private evaluation data. Catalog records carry
 `domainKnown: false` when the requested domain is absent from the prepared index.
