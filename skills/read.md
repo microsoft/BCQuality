@@ -169,9 +169,13 @@ array arguments remain arrays:
 
 `-ListDomains` returns the complete, alphabetical domain directory for the same
 layers and context, with applicable and conditional counts per domain, paged
-like the catalog. Choose `-Domain` values from it. A `-Domain` absent from the
-prepared index returns an empty, complete page and writes a warning; it is a
-routing error, not evidence that no knowledge exists.
+like the catalog. When the caller chooses domains, as a knowledge question does,
+choose `-Domain` values from it: a chosen domain absent from the directory is
+a routing error, not evidence that no knowledge exists. A `-Domain` absent from
+the prepared index returns an empty, complete page and writes a warning either
+way. A review skill's own fixed domain can be absent after consumer filtering
+removed all of its articles; that empty, complete catalog is a valid result,
+and the skill returns `no-knowledge`.
 
 Pass enabled layers and only task dimensions that are actually known. Catalog
 retrieval returns every domain and READ-applicable row: it does not rank,
