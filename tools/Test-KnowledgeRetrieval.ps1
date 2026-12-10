@@ -342,6 +342,232 @@ function Test-InvalidEnabledLayers {
     Assert-True (-not (Test-Path -LiteralPath $indexPath)) "$CaseName fails before index creation"
 }
 
+function Test-DiscoveryTrace {
+    param(
+        [string] $IndexPath,
+        [string] $TraceDirectory
+    )
+
+    $schemaPath = Join-Path $Root 'schemas/discovery-trace.schema.json'
+    New-Item -ItemType Directory -Force -Path $TraceDirectory | Out-Null
+    $tracePath = Join-Path $TraceDirectory 'trace.jsonl'
+    $previous = $env:BCQUALITY_DISCOVERY_TRACE
+    try {
+        $catalogArguments = @{
+            BCQualityRoot = $Root
+            IndexPath = $IndexPath
+            Domain = 'performance'
+            Technologies = @('al')
+            MaxBytes = 4096
+        }
+        $env:BCQUALITY_DISCOVERY_TRACE = $null
+        $untracedPages = [Collections.Generic.List[string]]::new()
+        $offset = 0
+        $snapshot = ''
+        do {
+            $arguments = $catalogArguments + @{ Offset = $offset }
+            if ($snapshot) { $arguments.Snapshot = $snapshot }
+            $raw = & $search @arguments
+            $untracedPages.Add($raw)
+            $page = $raw | ConvertFrom-Json
+            if (-not $page.complete) {
+                $offset = $page.continuation.offset
+                $snapshot = $page.continuation.snapshot
+            }
+        } while (-not $page.complete)
+        Assert-True ($untracedPages.Count -gt 1) 'trace test pages the catalog'
+        Assert-True (-not (Test-Path -LiteralPath $tracePath)) 'tracing is off by default'
+
+        $articlePaths = @(
+            $untracedPages[0] | ConvertFrom-Json | ForEach-Object candidates |
+                Select-Object -First 8 | ForEach-Object path
+        )
+        $untracedArticles = & $getArticles -BCQualityRoot $Root -IndexPath $IndexPath `
+            -Paths $articlePaths
+        $sample = @(
+            Get-ChildItem -LiteralPath (Join-Path $Root 'microsoft/knowledge/performance') -File -Filter '*.good.al' |
+                Sort-Object Name |
+                ForEach-Object { "microsoft/knowledge/performance/$($_.Name)" } |
+                Where-Object {
+                    try {
+                        $null = & $getArticles -BCQualityRoot $Root -IndexPath $IndexPath -Paths @($_) -Samples
+                        $true
+                    }
+                    catch { $false }
+                } |
+                Select-Object -First 1
+        )
+        Assert-Equal $sample.Count 1 'trace test finds one linked sample'
+        $untracedSample = & $getArticles -BCQualityRoot $Root -IndexPath $IndexPath -Paths $sample -Samples
+        Assert-True (-not (Test-Path -LiteralPath $tracePath)) 'untraced body retrieval writes no trace'
+
+        $env:BCQUALITY_DISCOVERY_TRACE = $tracePath
+        $offset = 0
+        $snapshot = ''
+        for ($i = 0; $i -lt $untracedPages.Count; $i++) {
+            $arguments = $catalogArguments + @{ Offset = $offset }
+            if ($snapshot) { $arguments.Snapshot = $snapshot }
+            $raw = & $search @arguments
+            Assert-Equal $raw $untracedPages[$i] "traced catalog page $i is byte-identical"
+            $page = $raw | ConvertFrom-Json
+            if (-not $page.complete) {
+                $offset = $page.continuation.offset
+                $snapshot = $page.continuation.snapshot
+            }
+        }
+        $tracedArticles = & $getArticles -BCQualityRoot $Root -IndexPath $IndexPath `
+            -Paths $articlePaths
+        Assert-Equal $tracedArticles $untracedArticles 'traced article batch is byte-identical'
+        $tracedSample = & $getArticles -BCQualityRoot $Root -IndexPath $IndexPath -Paths $sample -Samples
+        Assert-Equal $tracedSample $untracedSample 'traced sample batch is byte-identical'
+
+        $lines = @([IO.File]::ReadAllText($tracePath, $utf8).Split("`n") | Where-Object { $_ })
+        Assert-Equal $lines.Count ($untracedPages.Count + 2) 'one trace record per successful call'
+        if ((Get-Command Test-Json).Parameters.ContainsKey('SchemaFile')) {
+            foreach ($line in $lines) {
+                Assert-True ($line | Test-Json -SchemaFile $schemaPath) 'trace record satisfies its schema'
+            }
+        }
+        $records = @($lines | ForEach-Object { $_ | ConvertFrom-Json })
+        for ($i = 0; $i -lt $untracedPages.Count; $i++) {
+            $page = $untracedPages[$i] | ConvertFrom-Json
+            $record = $records[$i]
+            Assert-Equal $record.tool 'catalog' "catalog record $i names its tool"
+            Assert-Equal $record.snapshot $page.snapshot "catalog record $i carries the page snapshot"
+            Assert-Equal $record.offset $page.offset "catalog record $i carries the page offset"
+            Assert-Equal $record.complete $page.complete "catalog record $i carries completion"
+            Assert-Sequence @($record.candidates.path) @($page.candidates.path) "catalog record $i lists returned rows"
+            Assert-Sequence @($record.candidates.applicability) @($page.candidates.applicability) "catalog record $i keeps applicability"
+            Assert-Equal $record.bytes (Get-OutputByteCount -Text $untracedPages[$i]) "catalog record $i counts page bytes"
+        }
+        $batch = $untracedArticles | ConvertFrom-Json
+        $record = $records[$untracedPages.Count]
+        Assert-Equal $record.tool 'articles' 'article record names its tool'
+        Assert-Equal $record.kind 'articles' 'article record names its kind'
+        Assert-Sequence @($record.requested) $articlePaths 'article record lists requested paths'
+        Assert-Sequence @($record.delivered.path) @($batch.articles.path) 'article record lists delivered paths'
+        Assert-Sequence @($record.delivered.sha256) @($batch.articles.sha256) 'article record keeps delivered hashes'
+        Assert-Sequence @($record.remaining) @($batch.remainingPaths) 'article record lists remaining paths'
+        Assert-Equal $record.complete $batch.complete 'article record carries completion'
+        Assert-True (-not $batch.complete) 'trace test covers an incomplete body batch'
+        Assert-True (-not ($lines[$untracedPages.Count] -match '"body"')) 'article record never contains bodies'
+        $sampleRecord = $records[-1]
+        Assert-Equal $sampleRecord.kind 'samples' 'sample record names its kind'
+        Assert-Sequence @($sampleRecord.delivered.path) $sample 'sample record lists delivered sample'
+
+        $before = [IO.File]::ReadAllBytes($tracePath)
+        $null = & $getArticles -BCQualityRoot $Root -IndexPath $IndexPath -Paths $articlePaths
+        $after = [IO.File]::ReadAllBytes($tracePath)
+        Assert-Equal ([Text.Encoding]::UTF8.GetString($after, $before.Length, $after.Length - $before.Length)) `
+            ($lines[$untracedPages.Count] + "`n") 'trace records are deterministic'
+
+        $lineCount = $lines.Count + 1
+        Assert-Throws {
+            & $getArticles -BCQualityRoot $Root -IndexPath $IndexPath -Paths @('microsoft/knowledge/performance/does-not-exist.md')
+        } 'Knowledge path does not exist' 'failed retrieval still fails'
+        $afterFailure = @([IO.File]::ReadAllText($tracePath, $utf8).Split("`n") | Where-Object { $_ })
+        Assert-Equal $afterFailure.Count ($lineCount + 1) 'a failed call appends one failed record'
+        $failedRecord = $afterFailure[-1] | ConvertFrom-Json
+        Assert-True ($failedRecord.failed -and $failedRecord.tool -ceq 'articles') 'failed record names the failing helper'
+        Assert-Sequence @($failedRecord.requested) @('microsoft/knowledge/performance/does-not-exist.md') 'failed record keeps the requested path'
+        if ((Get-Command Test-Json).Parameters.ContainsKey('SchemaFile')) {
+            Assert-True ($afterFailure[-1] | Test-Json -SchemaFile $schemaPath) 'failed record satisfies its schema'
+        }
+        Assert-Equal $failedRecord.errorCategory 'invalid-path' 'failed record carries a stable error category'
+
+        # Synthetic absolute paths with spaces: no component may survive in the trace.
+        $spacedDirectory = Join-Path $TraceDirectory 'Qx7 Synthetic User\Qx7 Private Folder'
+        $localPath = Join-Path $spacedDirectory 'qx7 secret notes.md'
+        Assert-Throws {
+            & $getArticles -BCQualityRoot $Root -IndexPath $IndexPath -Paths @($localPath)
+        } 'Invalid knowledge path' 'absolute path request fails'
+        $absoluteLine = @([IO.File]::ReadAllText($tracePath, $utf8).Split("`n") | Where-Object { $_ })[-1]
+        $absoluteRecord = $absoluteLine | ConvertFrom-Json
+        Assert-Equal @($absoluteRecord.requested).Count 0 'failed record drops a non-relative requested path'
+        Assert-Equal $absoluteRecord.invalidRequested 1 'failed record counts the dropped path'
+        Assert-Equal $absoluteRecord.errorCategory 'invalid-path' 'absolute path failure is categorized'
+        Assert-True (-not ($absoluteRecord.PSObject.Properties.Name -contains 'error')) 'failed record stores no exception text'
+        $missingIndex = Join-Path $spacedDirectory 'qx7 missing index.json'
+        Assert-Throws {
+            & $search -BCQualityRoot $Root -IndexPath $missingIndex -Domain 'Qx7 Bad Domain' -Technologies @('al')
+        } 'Knowledge index' 'missing index fails'
+        $catalogLine = @([IO.File]::ReadAllText($tracePath, $utf8).Split("`n") | Where-Object { $_ })[-1]
+        $catalogFailure = $catalogLine | ConvertFrom-Json
+        Assert-True ($catalogFailure.invalidDomain -and -not ($catalogFailure.PSObject.Properties.Name -contains 'domain')) 'failed record drops a malformed domain'
+        Assert-Equal $catalogFailure.errorCategory 'index-unavailable' 'missing index is categorized'
+        $traceRoot = Split-Path $TraceDirectory -Leaf
+        foreach ($line in @($absoluteLine, $catalogLine)) {
+            Assert-True ($line -notmatch '(?i)qx7|synthetic|private|secret|notes|missing index') "failed record keeps no component of a spaced absolute path: $line"
+            Assert-True (-not $line.Contains($traceRoot)) 'failed record keeps no local directory name'
+        }
+        if ((Get-Command Test-Json).Parameters.ContainsKey('SchemaFile')) {
+            Assert-True ($absoluteLine | Test-Json -SchemaFile $schemaPath) 'article failure satisfies its schema'
+            Assert-True ($catalogLine | Test-Json -SchemaFile $schemaPath) 'catalog failure satisfies its schema'
+            $withText = ($absoluteRecord | ConvertTo-Json -Compress -Depth 5).TrimEnd('}') + ',"error":"text"}'
+            Assert-True (-not ($withText | Test-Json -SchemaFile $schemaPath -ErrorAction SilentlyContinue)) 'schema rejects exception text in failed records'
+        }
+
+        $env:BCQUALITY_DISCOVERY_TRACE = $null
+        $untracedDomains = & $search -BCQualityRoot $Root -IndexPath $IndexPath -ListDomains -Technologies @('al')
+        $env:BCQUALITY_DISCOVERY_TRACE = $tracePath
+        $tracedDomains = & $search -BCQualityRoot $Root -IndexPath $IndexPath -ListDomains -Technologies @('al')
+        Assert-Equal $tracedDomains $untracedDomains 'traced domain directory is byte-identical'
+        $directory = $tracedDomains | ConvertFrom-Json
+        $indexDomains = @((Get-Content -LiteralPath $IndexPath -Raw | ConvertFrom-Json).articles.domain | Sort-Object -Unique -CaseSensitive)
+        Assert-True $directory.complete 'domain directory fits one page'
+        Assert-Sequence @($directory.domains.domain) $indexDomains 'domain directory lists every indexed domain alphabetically'
+        Assert-True (@($directory.domains | Where-Object { $_.applicable + $_.conditional -lt 1 }).Count -eq 0) 'every listed domain has rows'
+        $domainRecord = @([IO.File]::ReadAllText($tracePath, $utf8).Split("`n") | Where-Object { $_ })[-1] | ConvertFrom-Json
+        Assert-Equal $domainRecord.tool 'domains' 'domain directory call is traced'
+        Assert-Sequence @($domainRecord.domains) $indexDomains 'domain record lists returned domains'
+
+        $warnings = $null
+        $unknown = & $search -BCQualityRoot $Root -IndexPath $IndexPath -Domain 'no-such-domain' -WarningVariable warnings -WarningAction SilentlyContinue
+        Assert-Equal (@(($unknown | ConvertFrom-Json).candidates).Count) 0 'unknown domain keeps the empty page'
+        Assert-True ([string]$warnings -like '*-ListDomains*') 'unknown domain warns with the recovery'
+        $unknownRecord = @([IO.File]::ReadAllText($tracePath, $utf8).Split("`n") | Where-Object { $_ })[-1] | ConvertFrom-Json
+        Assert-True (-not $unknownRecord.domainKnown) 'unknown domain is traced as domainKnown=false'
+        Assert-True $records[0].domainKnown 'known domain is traced as domainKnown=true'
+
+        foreach ($invalid in @('relative\trace.jsonl', (Join-Path $TraceDirectory 'trace.json'), (Join-Path $TraceDirectory 'missing\trace.jsonl'))) {
+            $env:BCQUALITY_DISCOVERY_TRACE = $invalid
+            Assert-Throws { & $search @catalogArguments } 'BCQUALITY_DISCOVERY_TRACE' "invalid trace path fails explicitly: $invalid"
+            Assert-Throws { & $getArticles -BCQualityRoot $Root -IndexPath $IndexPath -Paths $articlePaths } 'BCQUALITY_DISCOVERY_TRACE' "invalid trace path fails body retrieval: $invalid"
+        }
+
+        # A fresh process has no caller variable to fall back on, so the helper's
+        # own error handler must not mask the configuration error.
+        $freshDirectory = Join-Path $TraceDirectory 'fresh'
+        New-Item -ItemType Directory -Force -Path $freshDirectory | Out-Null
+        $otherTrace = Join-Path $freshDirectory 'other.jsonl'
+        [IO.File]::WriteAllText($otherTrace, "{`"existing`":true}`n")
+        $otherBefore = [IO.File]::ReadAllBytes($otherTrace)
+        $env:BCQUALITY_DISCOVERY_TRACE = 'other.jsonl'
+        foreach ($command in @(
+            "& '$search' -BCQualityRoot '$Root' -IndexPath '$IndexPath' -Domain performance -Technologies al",
+            "& '$getArticles' -BCQualityRoot '$Root' -IndexPath '$IndexPath' -Paths '$($articlePaths[0])'"
+        )) {
+            Push-Location $freshDirectory
+            try {
+                $output = (& pwsh -NoProfile -NonInteractive -Command $command 2>&1 | Out-String)
+                $exitCode = $LASTEXITCODE
+            }
+            finally {
+                Pop-Location
+            }
+            Assert-True ($exitCode -ne 0) "fresh-process helper fails on an invalid trace setting: $command"
+            Assert-True ($output -match 'BCQUALITY_DISCOVERY_TRACE must be an absolute') "fresh-process helper reports the configuration error: $output"
+            Assert-True ($output -notmatch 'cannot be retrieved because it has not been set') 'configuration error is not masked by the error handler'
+        }
+        Assert-Sequence ([IO.File]::ReadAllBytes($otherTrace)) $otherBefore 'invalid trace setting leaves other trace files untouched'
+        Assert-Equal @(Get-ChildItem -LiteralPath $freshDirectory -File).Count 1 'invalid trace setting creates no file'
+        Write-Host "Discovery trace check passed: $($lines.Count) records, byte-identical output."
+    }
+    finally {
+        $env:BCQUALITY_DISCOVERY_TRACE = $previous
+    }
+}
+
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ("bcquality_retrieval_" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $tmp | Out-Null
 try {
@@ -821,11 +1047,28 @@ try {
         & $getArticles -BCQualityRoot $bodyRoot -IndexPath $bodyIndex `
             -Paths @($firstBodyPage.remainingPaths) -Snapshot ('0' * 64)
     } 'Article snapshot changed' 'wrong article continuation snapshot fails'
+    $neutralCatalog = & $search -BCQualityRoot $bodyRoot -IndexPath $bodyIndex -Domain neutral | ConvertFrom-Json
+    Assert-Throws {
+        & $getArticles -BCQualityRoot $bodyRoot -IndexPath $bodyIndex `
+            -Paths $continuationPaths -Snapshot $neutralCatalog.snapshot
+    } 'Omit -Snapshot when requesting a new chunk; a Search-Knowledge catalog snapshot is never valid here' 'catalog snapshot on a new article chunk names the recovery'
+    foreach ($helper in @($search, $getArticles)) {
+        foreach ($parameter in (Get-Command $helper).Parameters.Keys | Where-Object { $_ -notin [Management.Automation.PSCmdlet]::CommonParameters }) {
+            $description = (Get-Help $helper -Parameter $parameter).description | Out-String
+            Assert-True (-not [string]::IsNullOrWhiteSpace($description)) "$(Split-Path $helper -Leaf) documents -$parameter"
+        }
+    }
+    $snapshotHelp = (Get-Help $getArticles -Parameter Snapshot).description | Out-String
+    Assert-True ($snapshotHelp -match 'Continuation only' -and $snapshotHelp -match 'Search-Knowledge') 'article -Snapshot help says it is continuation-only and rejects catalog snapshots'
+    $defaultHelp = Get-Help $getArticles | Out-String -Width 400
+    Assert-True ($defaultHelp -match 'Snapshot is continuation-only' -and $defaultHelp -match 'catalog snapshot is always rejected') 'default help view (as shown by -?) carries the -Snapshot guidance'
     Add-Content -LiteralPath (Join-Path $bodyRoot 'microsoft\knowledge\neutral\continuation-two.md') -Value 'changed' -Encoding utf8NoBOM
     Assert-Throws {
         & $getArticles -BCQualityRoot $bodyRoot -IndexPath $bodyIndex `
             -Paths @($firstBodyPage.remainingPaths) -Snapshot $firstBodyPage.continuation.snapshot
     } 'Selected article hash does not match the prepared index' 'article continuation rejects a changed remaining body'
+
+    Test-DiscoveryTrace -IndexPath $indexPath -TraceDirectory (Join-Path $tmp 'trace')
 
     $invalidUtf8 = Join-Path $bodyRoot 'microsoft\knowledge\neutral\invalid-utf8.md'
     $indexedBytes = [IO.File]::ReadAllBytes($invalidUtf8)

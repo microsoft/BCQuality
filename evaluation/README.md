@@ -210,3 +210,131 @@ the tested base from its first parent, not stale PR event metadata.
    For a single combined stress-test result, use `-ResultsPath` instead.
 
 The committed gate requires full expected recall, the exact convention-derived article ID, and no findings on clean controls.
+
+## Measure knowledge discovery
+
+The fixture gate above proves that a deterministic keyword ranker can reach
+each selected article. Discovery measurement instead records what an agent
+actually saw, opened and cited through READ's bounded retrieval, so a missed
+article can be attributed to a stage. It is evaluation tooling: it does not
+change Entry, READ, DO, any leaf, or the findings-report contract, and it adds
+no ranking or omission to the catalog.
+
+### Trace
+
+Set `BCQUALITY_DISCOVERY_TRACE` to an absolute `.jsonl` path in the process
+that runs one leaf or question. `Search-Knowledge.ps1` (catalog pages and
+`-ListDomains` directory pages) and `Get-KnowledgeArticles.ps1` then append one
+record per successful call, after building their unchanged output. Unset, no file is touched. An invalid or
+unwritable path fails the call rather than silently losing records. Records
+follow [`schemas/discovery-trace.schema.json`](../schemas/discovery-trace.schema.json)
+and contain only relative BCQuality paths, applicability, request context,
+counts, hashes and byte sizes: never article bodies, source code, absolute local
+paths, exception text or timestamps. A call that fails after its parameters bind
+appends one `failed` record with the exception type, a stable `errorCategory`,
+and the requested domain or paths only when they are
+canonical relative names (others are counted in `invalidDomain` or
+`invalidRequested`), then fails as before with its full error. Traces still show which articles an
+agent consulted for a private case, so keep run directories with the rest of
+the private evaluation data. Catalog records carry
+`domainKnown: false` when the requested domain is absent from the prepared index.
+Native-file reads bypass the helpers; a host may append `native-read` records
+(path, `via` tool, and `source`: `host-log` or `self-report`) from its own tool
+logs so they appear in the trace. A citation without a traced body fails
+acceptance and is excluded rather than guessed.
+
+Use one trace file per invocation so concurrent leaves never share a file.
+
+### Ground truth
+
+- Review fixtures: `Test-ReviewFixtures.ps1 -CasesPath <private.json>` writes
+  the derived cases with manifest and model IDs and expected articles. It
+  refuses a path inside `-PrepareDirectory`; never show it to the model.
+- Plain language: [`discovery/questions.json`](discovery/questions.json)
+  holds 24 hand-written questions (16 single-domain design and knowledge
+  questions across 8 domains, 4 cross-domain design questions, 4 gap
+  controls). `expected` articles must be cited; `acceptable` articles may be
+  cited without counting as false citations; gap questions should return
+  `no-knowledge`. Write questions in the requester's vocabulary rather than
+  copying article titles or keywords; the report shows the shared-term ratio.
+
+### Offline baseline (no model)
+
+```powershell
+pwsh ./tools/Test-ReviewFixtures.ps1 -Root . -CasesPath "$env:TEMP\cases.json"
+pwsh ./tools/Measure-KnowledgeDiscovery.ps1 -Root . -Offline `
+    -CasesPath "$env:TEMP\cases.json" -OutputDirectory "$env:TEMP\discovery-offline"
+```
+
+For selected fixtures, every paired article in review-leaf domains and every
+question, it reports catalog reachability (`technologies=al`, other dimensions
+omitted) and CI ranker top-10 membership. It is an optimistic upper bound,
+not agent behavior.
+
+### Run layout and classification
+
+A host prepares a frozen BCQuality copy without `evaluation/` or `.git`,
+prepares its index once, and records one directory per invocation:
+
+```text
+<run>/run.json                      runId, bcqualityRoot, bcqualityCommit,
+                                    sourceRoot, requested (model settings),
+                                    observed and aiCredits (host evidence or null)
+<run>/knowledge-index.json          the prepared index every invocation used
+<run>/invocations/<name>/invocation.json
+                                    kind (review|question), id (model case ID
+                                    or question ID), sourcePaths (review),
+                                    optional repeat (positive integer, for
+                                    repeated questions or cases),
+                                    optional contaminated/contaminationReason,
+                                    optional usage {model, inputTokens,
+                                    outputTokens, aiCredits, modelCalls,
+                                    toolCalls, selfValidationCalls,
+                                    wallSeconds} from the host
+<run>/invocations/<name>/trace.jsonl   absent when no helper ran
+<run>/invocations/<name>/response.json the raw, unchanged return
+```
+
+Keep reviewers blind to expected answers, keep fixture and knowledge revisions
+frozen, record requested settings before dispatch, and classify only after
+every invocation has finished:
+
+```powershell
+pwsh ./tools/Measure-KnowledgeDiscovery.ps1 -Root . -RunDirectory <run> `
+    -CasesPath "$env:TEMP\cases.json"
+```
+
+Each output passes the existing acceptance gate first:
+`Validate-FindingsReport.ps1` with the traced delivered paths as
+`-RetrievedArticlePaths`, or `validate_knowledge_response.py` with
+read evidence generated from the trace. Invalid, schema-invalid-trace and
+contaminated invocations are listed and excluded from rates. Each expected
+article of a valid positive case or question gets the first matching class:
+
+| Class | Meaning |
+| --- | --- |
+| `cited` | cited in the validated output |
+| `not-covered` | absent from the prepared index |
+| `opened-not-cited` | complete body delivered, not cited |
+| `not-delivered` | requested, but no complete body was delivered |
+| `request-failed` | only requested by helper calls that failed |
+| `not-selected` | returned in a catalog page, never requested |
+| `filtered-by-applicability` | every catalog request for its domain was fully paged without it (reason `applicability (<request context>)`), or it was excluded by layer configuration (reason `configuration`) |
+| `not-surfaced` | its domain was never searched, or a request for it stopped paging before it; the reason says when another complete request in a different context also omitted it (`ambiguous`), and names unknown domains searched and a native read of `knowledge-index.json` |
+
+Clean controls report whether any article was cited; positives report
+citations outside the expected set; gap questions count every citation as
+false. `discovery-report.json` and `discovery-report.md` give per-domain
+funnels (in catalog, requested, delivered, cited), miss classes, plain-language
+results by kind (one item per question repeat), helper calls including failed
+calls and domain-directory calls, native reads, catalog and body bytes,
+estimated helper tokens (bytes / 4), host-reported tokens, AI credits, tool
+calls, self-validation calls and wall time when the host supplied them,
+invalid outputs grouped by their most specific validator error, and a list of
+every miss with its invocation and repeat. Reports contain no timestamps and are deterministic.
+
+```powershell
+pwsh ./tools/Test-KnowledgeDiscovery.ps1 -Root .
+```
+
+checks every class, exclusion and the offline baseline without a model.

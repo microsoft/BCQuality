@@ -35,6 +35,10 @@ To return to defaults, remove those variables from the environment before
 starting the host again (or use a fresh terminal if you only set them there).
 Do not use an empty comma-separated value as a substitute for the default.
 
+`BCQUALITY_DISCOVERY_TRACE` is not a selection setting. It is an opt-in
+measurement switch read by the retrieval helpers; leave it unset for normal
+use. See [discovery measurement](../evaluation/README.md#measure-knowledge-discovery).
+
 All layers are enabled by default. Where relevant articles have overlapping
 applicability and **contradictory guidance**, precedence is:
 

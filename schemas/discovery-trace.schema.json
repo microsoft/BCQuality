@@ -1,0 +1,414 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/microsoft/BCQuality/schemas/discovery-trace.schema.json",
+  "title": "BCQuality discovery trace record (one JSON Lines entry)",
+  "description": "Opt-in measurement record appended by the bounded retrieval helpers when BCQUALITY_DISCOVERY_TRACE is set (catalog, domains, articles and failed-call records), plus native-read records a host may add from its own tool logs. Contains BCQuality paths, hashes and counts only.",
+  "definitions": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^(microsoft|community|custom)/knowledge/[^/]+/.+$"
+    },
+    "paths": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/path"
+      }
+    },
+    "layers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "microsoft",
+          "community",
+          "custom"
+        ]
+      }
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bc-version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "technologies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "countries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "application-area": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "tool",
+        "preparedIndexSha256",
+        "domain",
+        "context",
+        "enabledLayers",
+        "excludeConditional",
+        "snapshot",
+        "offset",
+        "returnedCount",
+        "totalCount",
+        "complete",
+        "candidates",
+        "excludedByConfiguration",
+        "bytes"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "tool": {
+          "const": "catalog"
+        },
+        "preparedIndexSha256": {
+          "$ref": "#/definitions/sha256"
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "context": {
+          "$ref": "#/definitions/context"
+        },
+        "enabledLayers": {
+          "$ref": "#/definitions/layers"
+        },
+        "excludeConditional": {
+          "type": "boolean"
+        },
+        "snapshot": {
+          "$ref": "#/definitions/sha256"
+        },
+        "offset": {
+          "$ref": "#/definitions/count"
+        },
+        "returnedCount": {
+          "$ref": "#/definitions/count"
+        },
+        "totalCount": {
+          "$ref": "#/definitions/count"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "applicability",
+              "unknownDimensions"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/definitions/path"
+              },
+              "applicability": {
+                "enum": [
+                  "applicable",
+                  "conditional"
+                ]
+              },
+              "unknownDimensions": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "bc-version",
+                    "technologies",
+                    "countries",
+                    "application-area"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "excludedByConfiguration": {
+          "$ref": "#/definitions/paths"
+        },
+        "bytes": {
+          "$ref": "#/definitions/count"
+        },
+        "domainKnown": {
+          "type": "boolean",
+          "description": "False when no prepared-index row has this domain (routing error); absent in records written before this field existed."
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "tool",
+        "preparedIndexSha256",
+        "context",
+        "enabledLayers",
+        "excludeConditional",
+        "snapshot",
+        "offset",
+        "returnedCount",
+        "totalCount",
+        "complete",
+        "domains",
+        "bytes"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "tool": {
+          "const": "domains"
+        },
+        "preparedIndexSha256": {
+          "$ref": "#/definitions/sha256"
+        },
+        "context": {
+          "$ref": "#/definitions/context"
+        },
+        "enabledLayers": {
+          "$ref": "#/definitions/layers"
+        },
+        "excludeConditional": {
+          "type": "boolean"
+        },
+        "snapshot": {
+          "$ref": "#/definitions/sha256"
+        },
+        "offset": {
+          "$ref": "#/definitions/count"
+        },
+        "returnedCount": {
+          "$ref": "#/definitions/count"
+        },
+        "totalCount": {
+          "$ref": "#/definitions/count"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "domains": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "bytes": {
+          "$ref": "#/definitions/count"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "tool",
+        "preparedIndexSha256",
+        "kind",
+        "enabledLayers",
+        "snapshot",
+        "requested",
+        "delivered",
+        "remaining",
+        "complete",
+        "bytes"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "tool": {
+          "const": "articles"
+        },
+        "preparedIndexSha256": {
+          "$ref": "#/definitions/sha256"
+        },
+        "kind": {
+          "enum": [
+            "articles",
+            "samples"
+          ]
+        },
+        "enabledLayers": {
+          "$ref": "#/definitions/layers"
+        },
+        "snapshot": {
+          "$ref": "#/definitions/sha256"
+        },
+        "requested": {
+          "$ref": "#/definitions/paths"
+        },
+        "delivered": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "bytes",
+              "sha256"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/definitions/path"
+              },
+              "bytes": {
+                "$ref": "#/definitions/count"
+              },
+              "sha256": {
+                "$ref": "#/definitions/sha256"
+              }
+            }
+          }
+        },
+        "remaining": {
+          "$ref": "#/definitions/paths"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "bytes": {
+          "$ref": "#/definitions/count"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "tool",
+        "failed",
+        "errorType",
+        "errorCategory"
+      ],
+      "description": "A helper call that threw after its parameters bound. Only canonical relative knowledge paths and domain names are kept; malformed values are counted, not recorded. The failure is described by the exception type and a stable category; exception text is never recorded because it can carry local paths.",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "tool": {
+          "enum": [
+            "catalog",
+            "domains",
+            "articles"
+          ]
+        },
+        "failed": {
+          "const": true
+        },
+        "domain": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "invalidDomain": {
+          "const": true
+        },
+        "offset": {
+          "$ref": "#/definitions/count"
+        },
+        "kind": {
+          "enum": [
+            "articles",
+            "samples"
+          ]
+        },
+        "requested": {
+          "$ref": "#/definitions/paths"
+        },
+        "invalidRequested": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "errorType": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_.+`]*$"
+        },
+        "errorCategory": {
+          "enum": [
+            "trace-configuration",
+            "snapshot-mismatch",
+            "batch-too-large",
+            "response-too-large",
+            "sample-link",
+            "path-not-indexed",
+            "hash-mismatch",
+            "invalid-path",
+            "invalid-utf8",
+            "invalid-request",
+            "index-unavailable",
+            "stopped",
+            "other"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "tool",
+        "path",
+        "source"
+      ],
+      "description": "A file the agent read outside the helpers, added by the host or harness. Path is relative to the BCQuality root when inside it; source says whether host tool logs or the agent's own report produced it.",
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "tool": {
+          "const": "native-read"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "via": {
+          "type": "string",
+          "description": "Host tool name, for example view or grep."
+        },
+        "source": {
+          "enum": [
+            "host-log",
+            "self-report"
+          ]
+        }
+      }
+    }
+  ]
+}

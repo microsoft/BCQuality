@@ -25,6 +25,8 @@ For posted assembly documents, give the field the same number, type and length o
 
 For item ledger entries, add the field to `Item Journal Line` and copy it in the event of the line kind that must carry it, then from the journal line to the entry with `OnAfterInitItemLedgEntry`, as in carry sales line fields to the item ledger. Use `OnBeforePostItemConsumption` for component items.
 
+This rule is the choice of event per line kind. Copying from the journal line to the entry is the separate rule in carry sales line fields to the item ledger. A change that copies the value to `Item Journal Line` in the right event complies with this article even when the `Item Ledger Entry` hop is not part of the reviewed code; do not report it under this article.
+
 See sample: [`carry-assembly-fields-through-assembly-posting.good.al`](carry-assembly-fields-through-assembly-posting.good.al).
 
 ## Anti Pattern

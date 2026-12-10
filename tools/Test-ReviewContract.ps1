@@ -1148,4 +1148,97 @@ finally {
     Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
 }
 
-Write-Output "Review contract validation passed ($($cases.Count) predicate cases plus executable acceptance cases)."
+$schemaPath = Join-Path $Root 'schemas/findings-report.schema.json'
+$leafValidator = Join-Path $Root 'tools/Validate-FindingsReport.ps1'
+$selfValidationBlock = $null
+$leafExampleCount = 0
+$leafFiles = @(
+    foreach ($directory in 'microsoft/skills/review', 'community/skills/review') {
+        Get-ChildItem -LiteralPath (Join-Path $Root $directory) -Filter '*.md' -File
+    }
+) | Where-Object { [IO.File]::ReadAllText($_.FullName) -notmatch '(?m)^sub-skills:' }
+foreach ($leaf in $leafFiles) {
+    $text = [IO.File]::ReadAllText($leaf.FullName) -replace "`r`n", "`n"
+    Assert-True ($text -match '(?m)^id:\s*(\S+)\s*$') "$($leaf.Name) declares an id"
+    $leafId = $Matches[1]
+    $outputIndex = $text.IndexOf("`n## Output`n", [StringComparison]::Ordinal)
+    Assert-True ($outputIndex -ge 0) "$($leaf.Name) has an Output section"
+    $output = $text.Substring($outputIndex)
+    Assert-True ($output -match 'MUST set `(?:findings\[\]\.)?domain` to `"([^"]+)"`') "$($leaf.Name) declares its domain label"
+    $label = $Matches[1]
+
+    $blockIndex = $output.IndexOf("`n### Before returning`n", [StringComparison]::Ordinal)
+    Assert-True ($blockIndex -ge 0) "$($leaf.Name) carries the self-validation block"
+    $block = $output.Substring($blockIndex).Trim()
+    if ($null -eq $selfValidationBlock) {
+        $selfValidationBlock = $block
+    }
+    Assert-True ($block -ceq $selfValidationBlock) "$($leaf.Name) self-validation block matches the other review leaves"
+
+    $examples = @([regex]::Matches($output.Substring(0, $blockIndex), '(?s)```json\n(.*?)\n```') | ForEach-Object { $_.Groups[1].Value })
+    Assert-True ($examples.Count -ge 1) "$($leaf.Name) shows at least one JSON report example"
+    foreach ($example in $examples) {
+        $leafExampleCount++
+        Assert-True ([bool]($example | Test-Json -SchemaFile $schemaPath -ErrorAction SilentlyContinue)) "$($leaf.Name) example satisfies the findings-report schema"
+        $report = $example | ConvertFrom-Json -Depth 50
+        $names = @($report.PSObject.Properties.Name)
+        Assert-True ($report.skill.id -ceq $leafId) "$($leaf.Name) example uses its own skill id"
+        Assert-True ($names -ccontains 'suppressed') "$($leaf.Name) example includes suppressed"
+        Assert-True (-not ($names -ccontains 'sub-results') -and -not ($names -ccontains 'skipped-sub-skills')) `
+            "$($leaf.Name) example omits super-skill fields"
+        foreach ($finding in @($report.findings)) {
+            Assert-True ($finding.domain -ceq $label) "$($leaf.Name) example finding uses domain label '$label'"
+            if (@($finding.references).Count) {
+                Assert-True ($finding.id -ceq $finding.references[0].path) "$($leaf.Name) example finding id equals its first reference"
+                foreach ($reference in @($finding.references)) {
+                    Assert-True (Test-Path -LiteralPath (Join-Path $Root $reference.path) -PathType Leaf) `
+                        "$($leaf.Name) example cites an existing article: $($reference.path)"
+                }
+            }
+        }
+    }
+}
+Assert-True ($leafFiles.Count -gt 0) 'review leaves were found'
+
+$diagnosticDir = Join-Path ([IO.Path]::GetTempPath()) "bcquality-diagnostics-$([guid]::NewGuid().ToString('N'))"
+New-Item -ItemType Directory -Path $diagnosticDir | Out-Null
+try {
+    $diagnosticReport = [ordered]@{
+        skill = [ordered]@{ id = 'al-query-review'; version = 1 }
+        outcome = 'completed'
+        summary = [ordered]@{
+            counts = [ordered]@{ blocker = 0; major = 1; minor = 0; info = 0 }
+            coverage = [ordered]@{ 'worklist-size' = 1; 'items-evaluated' = 1 }
+        }
+        findings = @([ordered]@{
+            id = 'microsoft/knowledge/query/dataitemtablefilter-cannot-be-overwritten-at-runtime.md'
+            severity = 'major'
+            message = 'diagnostic case'
+            references = @([ordered]@{
+                path = 'microsoft/knowledge/query/dataitemtablefilter-cannot-be-overwritten-at-runtime.md'
+                sha = ('a' * 64)
+            })
+            confidence = 'high'
+            domain = 'Query'
+            'suggested-code' = ''
+        })
+        suppressed = @()
+    }
+    $diagnosticPath = Join-Path $diagnosticDir 'report.json'
+    Set-Content -LiteralPath $diagnosticPath -Value ($diagnosticReport | ConvertTo-Json -Depth 20) -Encoding utf8NoBOM
+    try {
+        & $leafValidator -ReportPath $diagnosticPath -BCQualityRoot $Root | Out-Null
+        throw 'Expected schema diagnostics.'
+    }
+    catch {
+        $diagnostic = $_.Exception.Message
+    }
+    Assert-True ($diagnostic -like "Invalid findings-report JSON or schema: *'/findings/0/*") 'schema diagnostics lead with the specific nested field'
+    Assert-Contains $diagnostic 'omit suggested-code' 'empty suggested-code diagnostic names the fix'
+    Assert-Contains $diagnostic 'rather than using a content sha256' 'content-hash sha diagnostic names the fix'
+}
+finally {
+    Remove-Item -LiteralPath $diagnosticDir -Recurse -Force -ErrorAction SilentlyContinue
+}
+
+Write-Output "Review contract validation passed ($($cases.Count) predicate cases plus executable acceptance cases; $($leafFiles.Count) review leaves with $leafExampleCount report examples)."
