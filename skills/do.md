@@ -128,7 +128,11 @@ second knowledge registry.
 
 ## Findings-report contract
 
-An action skill with `outputs: [findings-report]` emits a single JSON document that conforms to this schema:
+An action skill with `outputs: [findings-report]` emits a single JSON document that conforms to this schema.
+The template below shows every field. A leaf report omits `sub-results`,
+`skipped-sub-skills`, and `from-sub-skill` entirely (not even as empty arrays);
+those are super-skill fields. Every report includes `suppressed`, as `[]` when
+nothing was suppressed. Optional strings are omitted rather than emitted empty.
 
 The machine-readable structural schema is
 [`schemas/findings-report.schema.json`](../schemas/findings-report.schema.json).
@@ -203,7 +207,14 @@ Before emitting each leaf report or super-skill rollup:
    and any inclusive range bounds are 1-based final-file line numbers within
    that file's length, never diff/patch-relative line numbers. If the source
    snapshot cannot be verified, return `outcome: "failed"` with an
-   `outcome-reason`, not unverified locations.
+   `outcome-reason`, not unverified locations. When a range is present,
+   `start-line` equals `line`.
+4. Include `suppressed` (`[]` when empty). A leaf never emits `sub-results` or
+   `skipped-sub-skills`. Omit optional fields such as `suggested-code`,
+   `outcome-reason`, and `references[].sha` instead of emitting empty or
+   guessed values; `sha` is the BCQuality commit SHA, never a retrieval
+   helper's content `sha256`. Keep `summary.coverage.items-evaluated` at most
+   `worklist-size`.
 
 Validate the complete document against the schema and semantic rules before
 returning it. Consumers MUST NOT strip ID suffixes, downgrade agent findings,
@@ -369,7 +380,7 @@ Findings without a `location` are permitted (for example, repository-wide observ
 **`findings[].references`** — array of knowledge-file references. Each reference is an object:
 
 - `path` (required) — repo-relative path to the knowledge file, forward slashes.
-- `sha` (optional) — commit SHA the skill read when producing the finding. Consumers SHOULD include `sha` when the skill was invoked with a specific repo state.
+- `sha` (optional) — the 40-hex BCQuality commit SHA the skill read when producing the finding. Consumers SHOULD include `sha` when the skill was invoked with a specific repo state. It is never an article content hash such as the retrieval helpers' `sha256`; omit it when the commit is unknown.
 
 The first reference is the **primary** reference: the knowledge file the finding most directly cites. Additional references provide supporting context and are not ranked. `references` MAY be empty only for **agent findings** (see the `findings[].id` section above for the full encoding); any other finding MUST have at least one reference.
 
@@ -398,7 +409,7 @@ Omit `suggested-code` only when the appropriate fix depends on context the skill
 
 **`findings[].suggested-code-omission-reason`** — optional. Required when a finding is mechanical-looking but `suggested-code` is omitted. Short, human-readable reason explaining why no safe one-click replacement was emitted. Consumers MAY use this for telemetry or diagnostics; they do not have to render it in review comments.
 
-**`suppressed`** — MUST list every knowledge file that was discarded due to layer precedence or consumer configuration, whenever that file would otherwise have contributed to the worklist. Each entry contains:
+**`suppressed`** (required; `[]` when empty) — MUST list every knowledge file that was discarded due to layer precedence or consumer configuration, whenever that file would otherwise have contributed to the worklist. Each entry contains:
 
 - `reference` — the suppressed file (same object shape as `findings[].references`).
 - `reason` — `layer-precedence` when another layer won under READ's precedence rules; `configuration` when the consumer disabled the file's layer.

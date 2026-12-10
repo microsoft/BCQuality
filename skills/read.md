@@ -50,7 +50,7 @@ All six fields are required. Missing or empty fields invalidate the file.
 
 `[all]` is mutually exclusive with explicit versions; do not combine. Consumers MUST expand closed ranges to the full set before comparison; an open-ended range `[N..]` is not enumerable and instead matches any target version greater than or equal to `N`.
 
-**`domain`** — String. A single domain tag that places the file within a broader area of concern. A file's domain is the name of its `knowledge/<domain>/` folder. Values in use include `performance`, `security`, `ui`, `telemetry`, `testing`, `web-services`, `finance`, `scm`, `data-modeling`, `upgrade`. New domains may be introduced by contributors; no closed enumeration is enforced at the schema level. Consumers MUST treat unknown domains as valid.
+**`domain`** — String. A single domain tag that places the file within a broader area of concern. A file's domain is the name of its `knowledge/<domain>/` folder. The set of domains grows with the corpus; list the current ones with `tools/Search-Knowledge.ps1 -ListDomains` rather than relying on a remembered list. New domains may be introduced by contributors; no closed enumeration is enforced at the schema level. Consumers MUST treat unknown domains as valid.
 
 **`keywords`** — Array of strings. Free-text tags used for retrieval. Between 3 and 10 tags is typical. Tags are lowercase, kebab-case, and describe the concern in the vocabulary an engineer or agent would search for.
 
@@ -162,9 +162,20 @@ prepared row. In one PowerShell tool session, invoke the helpers with `&` so
 array arguments remain arrays:
 
 ```powershell
+& (Join-Path $root 'tools\Search-Knowledge.ps1') -ListDomains -Technologies @('al')
 & (Join-Path $root 'tools\Search-Knowledge.ps1') -Domain $domain -Technologies @('al')
 & (Join-Path $root 'tools\Get-KnowledgeArticles.ps1') -Paths @($exactPath)
 ```
+
+`-ListDomains` returns the complete, alphabetical domain directory for the same
+layers and context, with applicable and conditional counts per domain, paged
+like the catalog. When the caller chooses domains, as a knowledge question does,
+choose `-Domain` values from it: a chosen domain absent from the directory is
+a routing error, not evidence that no knowledge exists. A `-Domain` absent from
+the prepared index returns an empty, complete page and writes a warning either
+way. A review skill's own fixed domain can be absent after consumer filtering
+removed all of its articles; that empty, complete catalog is a valid result,
+and the skill returns `no-knowledge`.
 
 Pass enabled layers and only task dimensions that are actually known. Catalog
 retrieval returns every domain and READ-applicable row: it does not rank,
@@ -180,10 +191,12 @@ fields, explicit `applicability`, and `unknownDimensions`.
 Apply the leaf's existing Relevance and Worklist to the complete catalog union.
 Split the resulting exact paths into stable chunks of at most eight; never pass
 more paths than `-MaxArticles` (whose maximum is eight). Request article bodies
-only by one such chunk. Consume every
-returned `body`, then request `remainingPaths` with
+only by one such chunk, without `-Snapshot` on the chunk's first request. Consume every
+returned `body`, then request `remainingPaths` with that article page's
 `continuation.snapshot` as `-Snapshot` until `complete` is `true`, preserving
-the other request settings. Continuation is confined to that chunk. Bodies are
+the other request settings. Continuation is confined to that chunk. A catalog
+page's `snapshot` belongs only to that catalog request and is never an article
+`-Snapshot`. Bodies are
 original strict UTF-8 text with source byte counts and SHA-256 content hashes;
 they are never summarized or truncated. Never clip helper output with
 `Substring`, `Select-Object -First`, or a file-reader display limit. Parse one
