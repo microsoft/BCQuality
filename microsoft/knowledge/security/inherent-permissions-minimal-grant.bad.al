@@ -1,20 +1,27 @@
 codeunit 50206 "Sec Sample Inherent Bad"
 {
-    [InherentPermissions(PermissionObjectType::TableData, Database::"Sales Header", 'RIMD')]
-    [InherentEntitlements(Entitlement::"Dynamics 365 Business Central Premium")]
-    procedure GetCustomerName(CustomerNo: Code[20]): Text
+    [InherentPermissions(PermissionObjectType::TableData, Database::"Sec Sample Lookup Setup Bad", 'RIMD', InherentPermissionsScope::Permissions)]
+    procedure GetDisplayName(SetupCode: Code[20]): Text[100]
     var
-        Customer: Record Customer;
+        LookupSetup: Record "Sec Sample Lookup Setup Bad";
     begin
-        if Customer.Get(CustomerNo) then
-            exit(Customer.Name);
+        if LookupSetup.Get(SetupCode) then
+            exit(LookupSetup."Display Name");
     end;
+}
 
-    [InherentEntitlements(Entitlement::"Dynamics 365 Business Central Premium")]
-    procedure CheckItemExists(ItemNo: Code[20]): Boolean
-    var
-        Item: Record Item;
-    begin
-        exit(Item.Get(ItemNo));
-    end;
+table 50206 "Sec Sample Lookup Setup Bad"
+{
+    DataClassification = CustomerContent;
+
+    fields
+    {
+        field(1; "Code"; Code[20]) { }
+        field(2; "Display Name"; Text[100]) { }
+    }
+
+    keys
+    {
+        key(PK; "Code") { Clustered = true; }
+    }
 }

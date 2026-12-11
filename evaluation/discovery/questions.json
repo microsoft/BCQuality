@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "perf-nightly-batch-reads",
+      "kind": "design",
+      "question": "I'm writing a nightly batch that walks through thousands of customer ledger rows and only needs the amount and posting date from each one. How should the code read those rows so the batch stays fast?",
+      "context": { "technologies": ["al"] },
+      "expected": ["microsoft/knowledge/performance/use-setloadfields-for-partial-records.md"],
+      "acceptable": [
+        "microsoft/knowledge/performance/apply-filters-before-iterating.md",
+        "microsoft/knowledge/performance/pair-findset-with-next-loop.md",
+        "microsoft/knowledge/performance/skip-setloadfields-on-write-and-transferfields.md"
+      ]
+    },
+    {
+      "id": "perf-check-before-loop",
+      "kind": "knowledge",
+      "question": "Before looping over a filtered set of records I first ask whether any rows exist, and only then start the loop. Is that extra check worth it?",
+      "context": { "technologies": ["al"] },
+      "expected": ["microsoft/knowledge/performance/isempty-before-findset-is-extra-round-trip.md"],
+      "acceptable": ["microsoft/knowledge/performance/use-isempty-for-existence-check.md"]
+    },
+    {
+      "id": "security-shipping-password",
+      "kind": "design",
+      "question": "Our extension must keep the password for an external shipping carrier's web service. Where should we store it, and how should the code carry it until it is sent?",
+      "context": { "technologies": ["al"] },
+      "expected": [
+        "microsoft/knowledge/security/secrets-isolated-storage.md",
+        "microsoft/knowledge/security/secrettext-for-credentials.md"
+      ],
+      "acceptable": [
+        "microsoft/knowledge/security/isolatedstorage-setencrypted-for-sensitive-values.md",
+        "microsoft/knowledge/security/isolatedstorage-datascope-module-vs-company.md",
+        "microsoft/knowledge/security/isolatedstorage-access-must-be-local-or-internal.md",
+        "microsoft/knowledge/security/secrettext-with-httpclient.md",
+        "microsoft/knowledge/security/nondebuggable-required-when-unwrapping-secrettext.md",
+        "microsoft/knowledge/security/prefer-oauth2-over-api-keys-for-external-http-calls.md",
+        "microsoft/knowledge/security/masktype-conceals-in-the-ui-only.md"
+      ]
+    },
+    {
+      "id": "security-hidden-procedure",
+      "kind": "knowledge",
+      "question": "If I hide a sensitive procedure from other extensions by limiting its visibility to my own app, is that enough to stop untrusted code from triggering what it does?",
+      "context": { "technologies": ["al"] },
+      "expected": ["microsoft/knowledge/security/internal-access-is-not-a-security-boundary.md"]
+    },
+    {
+      "id": "style-on-off-setting",
+      "kind": "design",
+      "question": "We are adding a setup field that only ever has two states: the feature is either switched on or switched off. What data type should that field use?",
+      "context": { "technologies": ["al"] },
+      "expected": ["microsoft/knowledge/style/binary-choice-must-be-boolean.md"],
+      "acceptable": ["microsoft/knowledge/style/fixed-choice-set-must-use-enum-not-integer.md"]
+    },
+    {
+      "id": "style-message-with-customer-number",
+      "kind": "knowledge",
+      "question": "How should I raise a failure message that mentions the affected customer number so that it still translates correctly?",
+      "context": { "technologies": ["al"] },
+      "expected": ["microsoft/knowledge/style/error-passes-parameters-directly-not-strsubstno.md"],
+      "acceptable": [
+        "microsoft/knowledge/style/label-comment-explains-placeholders.md",
+        "microsoft/knowledge/style/labels-declared-at-object-scope.md",
+        "microsoft/knowledge/style/fieldcaption-not-fieldname-in-user-messages.md",
+        "microsoft/knowledge/privacy/avoid-strsubstno-prebuild-before-error.md"
+      ]
+    },
+    {
+      "id": "finance-push-back-payment-deadline",
+      "kind": "design",
+      "question": "A customer asked us to push back the payment deadline on invoices that were already posted. What is the supported way to make that change from our extension's code?",
+      "context": { "technologies": ["al"] },
+      "expected": ["microsoft/knowledge/finance/change-ledger-due-dates-through-entry-edit.md"],
+      "acceptable": ["microsoft/knowledge/finance/do-not-modify-or-delete-posted-ledger-entries.md"]
+    },
+    {
+      "id": "finance-import-cost-center-codes",
+      "kind": "knowledge",
+      "question": "Our integration imports journal lines that each carry a cost-center code and a project code from the source system. How should those analysis codes be attached to each imported line?",
+      "context": { "technologies": ["al"] },
+      "expected": ["microsoft/knowledge/finance/write-dimensions-as-dimension-set-entries.md"],
+      "acceptable": ["microsoft/knowledge/finance/do-not-edit-shared-dimension-sets.md"]
+    },
+    {
+      "id": "warehouse-custom-field-to-shipment",
+      "kind": "design",
+      "question": "We added a custom field on sales order lines, and it must show up on the outbound warehouse lines that users create from those orders. How do we make the value flow there?",
+      "context": { "technologies": ["al"] },
+      "expected": ["microsoft/knowledge/warehouse/carry-source-line-fields-to-warehouse-receipt-and-shipment-lines.md"],
+      "acceptable": [
+        "microsoft/knowledge/warehouse/carry-warehouse-document-fields-to-posted-warehouse-documents.md",
+        "microsoft/knowledge/warehouse/carry-fields-to-warehouse-picks-put-aways-and-registered-activities.md"
+      ]
+    },
+    {
+      "id": "warehouse-partial-posting-failure",
+      "kind": "knowledge",
+      "question": "One outbound warehouse document covers three sales orders, and posting fails on the third order. What happens to the work already done for the first two?",
+      "context": { "technologies": ["al"] },
+      "expected": ["microsoft/knowledge/warehouse/warehouse-shipment-and-receipt-posting-commits-per-source-document.md"]
+    },
+    {
+      "id": "upgrade-fill-new-field",
+      "kind": "design",
+      "question": "When customers install the next version of our app, a newly added field must be filled on millions of existing rows. What technique should the new-version code use?",
+      "context": { "technologies": ["al"] },
+      "expected": ["microsoft/knowledge/upgrade/datatransfer-for-bulk-init.md"],
+      "acceptable": [
+        "microsoft/knowledge/upgrade/datatransfer-skips-triggers-and-subscribers.md",
+        "microsoft/knowledge/upgrade/initvalue-does-not-update-existing-rows.md",
+        "microsoft/knowledge/upgrade/use-upgrade-tags-not-version-checks.md",
+        "microsoft/knowledge/upgrade/do-not-block-upgrade-on-data-errors.md"
+      ]
+    },
+    {
+      "id": "upgrade-codeunit-sequence",
+      "kind": "knowledge",
+      "question": "My extension has several codeunits that run when a new version is deployed. Can I rely on which of them runs first?",
+      "context": { "technologies": ["al"] },
+      "expected": ["microsoft/knowledge/upgrade/install-and-upgrade-codeunits-have-no-order.md"],
+      "acceptable": ["microsoft/knowledge/upgrade/register-upgrade-tags-with-subscribers.md"]
+    },
+    {
+      "id": "web-services-long-lived-endpoint",
+      "kind": "design",
+      "question": "We're publishing sales documents through a custom endpoint that partners will call for years. How should we handle a change to the response shape that their clients would not understand?",
+      "context": { "technologies": ["al"] },
+      "expected": ["microsoft/knowledge/web-services/version-apis-by-adding-not-mutating-published-versions.md"],
+      "acceptable": [
+        "microsoft/knowledge/web-services/api-enum-values-are-a-contract-by-name-not-ordinal.md",
+        "microsoft/knowledge/web-services/set-required-api-page-properties.md"
+      ]
+    },
+    {
+      "id": "web-services-reading-a-reply",
+      "kind": "knowledge",
+      "question": "After my AL code calls an external REST service, what must it check before it reads the content that came back?",
+      "context": { "technologies": ["al"] },
+      "expected": [
+        "microsoft/knowledge/web-services/check-http-status-before-consuming-response-body.md",
+        "microsoft/knowledge/web-services/handle-httpclient-platform-failure-before-response-access.md"
+      ],
+      "acceptable": [
+        "microsoft/knowledge/web-services/check-json-null-before-converting-values.md",
+        "microsoft/knowledge/security/validate-unauthenticated-response-before-use.md"
+      ]
+    },
+    {
+      "id": "testing-create-customers-and-items",
+      "kind": "design",
+      "question": "I'm writing automated tests that need customers and items to work with. How should the tests produce that data so they don't collide with what's already in the company?",
+      "context": { "technologies": ["al"] },
+      "expected": [
+        "microsoft/knowledge/testing/test-data-must-be-random-and-complete.md",
+        "microsoft/knowledge/testing/use-library-codeunits-for-test-fixtures.md"
+      ],
+      "acceptable": [
+        "microsoft/knowledge/testing/use-generateguid-for-unique-test-fixture-values.md",
+        "microsoft/knowledge/testing/commit-shared-test-fixture-inside-lazy-initialize.md",
+        "microsoft/knowledge/testing/given-blocks-must-cover-full-precondition-chain.md"
+      ]
+    },
+    {
+      "id": "testing-prove-the-right-failure",
+      "kind": "knowledge",
+      "question": "In a test, how do I prove that a procedure fails for the specific reason I intend, rather than for some other problem?",
+      "context": { "technologies": ["al"] },
+      "expected": ["microsoft/knowledge/testing/asserterror-needs-expectederror-and-code.md"],
+      "acceptable": ["microsoft/knowledge/testing/use-assert-isfalse-not-asserterror-for-boolean-checks.md"]
+    },
+    {
+      "id": "cross-background-invoice-sender",
+      "kind": "design",
+      "question": "I'm building a scheduled background task that sends posted invoices to an external e-invoicing portal over HTTP and then marks each invoice as sent. What should I watch out for?",
+      "context": { "technologies": ["al"] },
+      "expected": [
+        "microsoft/knowledge/performance/job-queue-external-effects-must-be-idempotent.md",
+        "microsoft/knowledge/performance/job-queue-handlers-must-propagate-failures.md",
+        "microsoft/knowledge/web-services/check-http-status-before-consuming-response-body.md"
+      ],
+      "acceptable": [
+        "microsoft/knowledge/performance/httpclient-inside-write-transaction-holds-locks.md",
+        "microsoft/knowledge/performance/job-queue-handlers-must-not-require-ui.md",
+        "microsoft/knowledge/performance/avoid-commit-inside-loops.md",
+        "microsoft/knowledge/web-services/handle-httpclient-platform-failure-before-response-access.md",
+        "microsoft/knowledge/security/secrettext-with-httpclient.md",
+        "microsoft/knowledge/security/secrets-isolated-storage.md",
+        "microsoft/knowledge/performance/store-scheduled-task-id-to-avoid-duplicate-tasks.md",
+        "microsoft/knowledge/performance/job-queue-category-code-serializes-conflicting-jobs.md"
+      ]
+    },
+    {
+      "id": "cross-partner-call-log",
+      "kind": "design",
+      "question": "We're adding a table that records every call to a partner system, including the email address of the user who triggered it. Entries must stay even when the call fails and the work around it is undone. What do we need to get right?",
+      "context": { "technologies": ["al"] },
+      "expected": [
+        "microsoft/knowledge/error-handling/log-writes-must-survive-rollback.md",
+        "microsoft/knowledge/privacy/data-classification-required-on-pii-fields.md"
+      ],
+      "acceptable": [
+        "microsoft/knowledge/privacy/register-owned-log-tables-for-retention-policies.md",
+        "microsoft/knowledge/privacy/data-classification-is-table-field-property.md",
+        "microsoft/knowledge/privacy/ship-a-default-retention-policy-setup.md",
+        "microsoft/knowledge/privacy/table-level-data-classification-cascades.md"
+      ]
+    },
+    {
+      "id": "cross-new-choice-value",
+      "kind": "design",
+      "question": "We want to add a new option to a list of fixed choices that partners use in their own code and that our public API also exposes. What constraints apply to adding it?",
+      "context": { "technologies": ["al"] },
+      "expected": [
+        "microsoft/knowledge/upgrade/enum-values-additive-at-end.md",
+        "microsoft/knowledge/web-services/api-enum-values-are-a-contract-by-name-not-ordinal.md"
+      ],
+      "acceptable": [
+        "microsoft/knowledge/web-services/version-apis-by-adding-not-mutating-published-versions.md",
+        "microsoft/knowledge/style/fixed-choice-set-must-use-enum-not-integer.md",
+        "microsoft/knowledge/interfaces/handle-unknown-enum-ordinals-with-unknownvalueimplementation.md",
+        "microsoft/knowledge/interfaces/set-defaultimplementation-on-enum.md",
+        "microsoft/knowledge/breaking-changes/unreleased-symbol-change-is-not-a-breaking-change.md"
+      ]
+    },
+    {
+      "id": "cross-feature-signals",
+      "kind": "design",
+      "question": "We want to emit signals about a new feature, both when people use it and when it fails, so that our support team and the customer's administrators can each see what they need. What should we be careful about?",
+      "context": { "technologies": ["al"] },
+      "expected": [
+        "microsoft/knowledge/telemetry/feature-usage-only-after-success.md",
+        "microsoft/knowledge/telemetry/choose-telemetry-scope-by-audience.md",
+        "microsoft/knowledge/privacy/featuretelemetry-logerror-implicit-errortext.md"
+      ],
+      "acceptable": [
+        "microsoft/knowledge/telemetry/feature-uptake-transitions-in-order.md",
+        "microsoft/knowledge/telemetry/keep-custom-dimension-schema-stable.md",
+        "microsoft/knowledge/telemetry/match-verbosity-to-signal-severity.md",
+        "microsoft/knowledge/telemetry/register-one-telemetry-logger-per-publisher.md",
+        "microsoft/knowledge/privacy/featuretelemetry-customdimensions-no-pii.md",
+        "microsoft/knowledge/privacy/no-pii-in-telemetry-message-string.md",
+        "microsoft/knowledge/privacy/getlasterrortext-customer-content-in-errors.md",
+        "microsoft/knowledge/privacy/errorinfo-telemetry-classification-and-errortype.md",
+        "microsoft/knowledge/privacy/session-logmessage-requires-dataclassification.md",
+        "microsoft/knowledge/privacy/error-vs-message-telemetry-logging.md",
+        "microsoft/knowledge/telemetry/telemetry-event-id-stable-unique.md",
+        "microsoft/knowledge/error-handling/errortype-internal-vs-client-for-diagnostics.md"
+      ]
+    },
+    {
+      "id": "gap-container-ci",
+      "kind": "gap",
+      "question": "How should I set up BcContainerHelper Docker containers to compile and run the tests of my extension in a CI pipeline?",
+      "context": { "technologies": ["al"] }
+    },
+    {
+      "id": "gap-power-bi-model",
+      "kind": "gap",
+      "question": "What is the recommended way to design a Power BI semantic model on top of Business Central general ledger data?"
+    },
+    {
+      "id": "gap-sql-collation",
+      "kind": "gap",
+      "question": "Which SQL Server collation should an on-premises Business Central database use for a deployment that serves several languages?"
+    },
+    {
+      "id": "gap-environment-region",
+      "kind": "gap",
+      "question": "How do I choose the Azure region for a new Business Central online environment so that it meets a customer's data-residency requirements?"
+    }
+  ]
+}

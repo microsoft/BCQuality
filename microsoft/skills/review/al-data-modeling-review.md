@@ -105,6 +105,8 @@ The following targeted checks cover every current `data-modeling` article. Treat
 - An existing, already-published table's `keys` block adds, removes, or reorders a field in its primary key or any `Clustered = true` key — `do-not-change-primary-key`. A new table defining its own key for the first time is not this anti-pattern; requires repository/publication context to know the table has already shipped.
 - Code reads a setup/configuration-table field inside a branch that has already decided the value is required, and blank/zero is handled with a fallback to a default rather than `TestField`/an equivalent guard — `testfield-required-setup-field`. A read that is genuinely optional in that branch, or one already guarded by `TestField`, is not this anti-pattern.
 - A record is read from the database (`Get`, `Find*`, `Next`) and `CreateInStream` is then called on one of its `Blob` fields with no `CalcFields` or prior `SetAutoCalcFields` on that field — `calcfields-blob-before-reading-its-stream`. Do not match a BLOB just written through `CreateOutStream` on the same variable, a temporary record filled in the same session, or `Media`/`MediaSet` fields.
+- `Doc. Attachment List Factbox` or `Document Attachment Details` is used for a custom table with no `OnAfterTableHasNumberFieldPrimaryKey` / `OnAfterGetRefTable` subscriber, `DeleteAttachedDocuments`, `MoveAttachmentsWithinSameRecordType`, `CopyAttachments` or `CopyAttachmentsForPostedDocs` is called for a table those events do not map, or a custom BLOB or Media attachment table is added — `enable-document-attachments-on-custom-tables`.
+- A setup or master table meant for configuration-package loading derives a value from a non-key field in an otherwise successful key-only `OnInsert`, or a field `OnValidate` overwrites a lower-numbered field or calls `Confirm` / `RunModal` — `config-packages-insert-key-fields-first-then-validate-by-field-order`. A non-key `TestField` alone is not evidence that import fails when delayed retry can supply the value.
 
 Once the candidate worklist is known, resolve layer-precedence conflicts per READ. Drop lower-precedence files whose normative guidance (`## Best Practice` or `## Anti Pattern`) directly contradicts a higher-precedence candidate, and record each dropped file in `suppressed` with `reason: "layer-precedence"`. Files that would have been candidates but are hidden because their layer is disabled in consumer configuration are recorded with `reason: "configuration"`. Files that never became candidates are NOT recorded in `suppressed`.
 
@@ -200,3 +202,17 @@ The empty-corpus case produces:
   "suppressed": []
 }
 ```
+
+### Before returning
+
+Validate the draft report before returning it. Save it to a temporary file and run
+`tools/Validate-FindingsReport.ps1 -ReportPath <draft> -SourceRoot <review root> -SourcePaths <reviewed files> -RetrievedArticlePaths <every article path whose complete body Get-KnowledgeArticles returned>`
+from the BCQuality root. If it reports errors, correct the draft and validate again; never return a report that fails.
+Common corrections:
+
+- Always include `suppressed`; emit `[]` when nothing was suppressed.
+- Never emit `sub-results` or `skipped-sub-skills` from a leaf, not even as empty arrays.
+- Omit optional fields instead of emitting empty or guessed values. Omit `suggested-code` and set `suggested-code-omission-reason` when there is no safe replacement. Omit `references[].sha` unless you were given the BCQuality commit SHA; never use a helper's content `sha256`.
+- Keep `location.range.start-line` equal to `line`, and `items-evaluated` at most `worklist-size`.
+
+If the validator cannot run, check these rules and the DO contract by hand. Either way this check is self-attestation; the consumer still validates the returned report.

@@ -5,13 +5,62 @@
     Consumes Entry's prepared index read-only. Results are never ranked, sampled,
     top-k limited, deduplicated by basename, or narrowed by query text. Omit an
     unknown task dimension; an explicit empty array is a known empty set.
+
+    -ListDomains returns the complete, alphabetical domain directory instead: every
+    domain with at least one enabled-layer, READ-applicable row, with its applicable
+    and conditional counts. Use it to choose -Domain values; a -Domain absent from
+    the prepared index returns an empty page and a warning on the error stream.
+
+    -Offset and -Snapshot only continue an incomplete page of the same request.
+    A catalog snapshot is never passed to Get-KnowledgeArticles.
+
+    Discovery measurement is opt-in: when BCQUALITY_DISCOVERY_TRACE names an
+    absolute .jsonl path, each successful page also appends one trace record
+    (paths, applicability, counts, bytes). Standard output is unchanged.
+.PARAMETER BCQualityRoot
+    BCQuality root that contains the prepared knowledge-index.json. Defaults to
+    the parent of this tools folder.
+.PARAMETER Domain
+    One domain name taken from the -ListDomains directory.
+.PARAMETER ListDomains
+    Returns the complete domain directory instead of a catalog.
+.PARAMETER EnabledLayers
+    Layers the request may read: microsoft, community, custom.
+.PARAMETER BCVersion
+    Known target Business Central major version. Omit when unknown.
+.PARAMETER Technologies
+    Known target technologies, for example al. Omit when unknown.
+.PARAMETER Countries
+    Known target countries. Omit when unknown.
+.PARAMETER ApplicationAreas
+    Known target application areas. Omit when unknown.
+.PARAMETER ExcludeConditional
+    Omits rows whose applicability depends on an unknown dimension.
+.PARAMETER IndexPath
+    Prepared index to read. Defaults to knowledge-index.json under BCQualityRoot.
+.PARAMETER MaxBytes
+    Byte bound for one serialized page (1024-16000, default 16000).
+.PARAMETER Offset
+    Continuation only: continuation.offset of the previous page of this request.
+.PARAMETER Snapshot
+    Continuation only: continuation.snapshot of the previous page of this same
+    request, passed with -Offset while complete is false. Omit it on the first
+    page. Catalog snapshots are never passed to Get-KnowledgeArticles.
+.EXAMPLE
+    & .\tools\Search-Knowledge.ps1 -ListDomains -Technologies @('al')
+.EXAMPLE
+    $page = & .\tools\Search-Knowledge.ps1 -Domain performance -Technologies @('al') | ConvertFrom-Json
+
+    While $page.complete is false, repeat the same request with
+    -Offset $page.continuation.offset -Snapshot $page.continuation.snapshot.
 #>
 #requires -Version 7.2
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName = 'Catalog')]
 param(
     [ValidateNotNullOrEmpty()] [string] $BCQualityRoot = (Split-Path $PSScriptRoot -Parent),
-    [Parameter(Mandatory)] [ValidateNotNullOrEmpty()]
+    [Parameter(Mandatory, ParameterSetName = 'Catalog')] [ValidateNotNullOrEmpty()]
     [ValidateScript({ -not [string]::IsNullOrWhiteSpace($_) })] [string] $Domain,
+    [Parameter(Mandatory, ParameterSetName = 'Domains')] [switch] $ListDomains,
     [ValidateSet('microsoft', 'community', 'custom')]
     [AllowEmptyCollection()] [string[]] $EnabledLayers = @('microsoft', 'community', 'custom'),
     [ValidateRange(1, 2147483647)] [int] $BCVersion,
@@ -29,7 +78,16 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Knowledge-Retrieval.ps1')
 . (Join-Path $PSScriptRoot 'Bounded-Results.ps1')
+. (Join-Path $PSScriptRoot 'Discovery-Trace.ps1')
 
+$tracePath = $null
+$tracePath = Get-DiscoveryTracePath
+trap {
+    $failedRequest = [ordered]@{ offset = $Offset }
+    if ($ListDomains) { $failedTool = 'domains' } else { $failedTool = 'catalog'; $failedRequest.domain = $Domain }
+    Write-DiscoveryFailureTrace -Path $tracePath -Tool $failedTool -Request $failedRequest -ErrorRecord $_
+    break
+}
 $BCQualityRoot = Resolve-KnowledgeRoot $BCQualityRoot
 if (-not $IndexPath) {
     $IndexPath = Join-Path $BCQualityRoot 'knowledge-index.json'
@@ -111,10 +169,11 @@ $defaults = [ordered]@{
     'application-area' = @('all')
 }
 $candidates = [Collections.Generic.List[object]]::new()
+$candidateDomains = [Collections.Generic.List[string]]::new()
 $excluded = [Collections.Generic.List[object]]::new()
 foreach ($path in $paths) {
     $row = $byPath[$path]
-    if ($row.domain -cne $Domain) {
+    if (-not $ListDomains -and $row.domain -cne $Domain) {
         continue
     }
 
@@ -182,10 +241,16 @@ foreach ($path in $paths) {
     $candidate.unknownDimensions = @($unknown)
     if ($row.layer -cin $EnabledLayers) {
         $candidates.Add($candidate)
+        $candidateDomains.Add($row.domain)
     }
     else {
         $excluded.Add($candidate)
     }
+}
+
+$domainKnown = $ListDomains -or @($paths | Where-Object { $byPath[$_].domain -ceq $Domain }).Count -gt 0
+if (-not $domainKnown) {
+    Write-Warning "Domain '$Domain' is not in the prepared knowledge index; this page is empty. Run Search-Knowledge.ps1 -ListDomains for the valid domain names."
 }
 
 $header = [ordered]@{
@@ -235,10 +300,81 @@ function Get-CatalogSnapshot {
     }
 }
 
+if ($ListDomains) {
+    $counts = [Collections.Generic.SortedDictionary[string, object]]::new([StringComparer]::Ordinal)
+    for ($i = 0; $i -lt $candidates.Count; $i++) {
+        $name = $candidateDomains[$i]
+        if (-not $counts.ContainsKey($name)) {
+            $counts[$name] = [ordered]@{ domain = $name; applicable = 0; conditional = 0 }
+        }
+        $counts[$name][$candidates[$i].applicability]++
+    }
+    $domainHeader = [ordered]@{
+        version = 1
+        kind = 'domains'
+        context = $context
+        enabledLayers = @($EnabledLayers)
+        indexedLayers = @($indexedLayers)
+        excludeConditional = [bool]$ExcludeConditional
+        defaults = $defaults
+        domainCount = $counts.Count
+    }
+    $domainGroups = [ordered]@{ domains = [Collections.Generic.List[object]]::new([object[]]@($counts.Values)) }
+    $domainHeader.snapshot = Get-CatalogSnapshot -PreparedIndexSha256 $indexContent.sha256 -Request $domainHeader -Groups $domainGroups
+    $domainJson = ConvertTo-BoundedPage -Header $domainHeader -Groups $domainGroups -Offset $Offset -Snapshot $Snapshot -MaxBytes $MaxBytes
+    if ($tracePath) {
+        $domainPage = $domainJson | ConvertFrom-Json -AsHashtable
+        Write-DiscoveryTrace -Path $tracePath -Record ([ordered]@{
+            v = 1
+            tool = 'domains'
+            preparedIndexSha256 = $indexContent.sha256
+            context = $context
+            enabledLayers = @($EnabledLayers)
+            excludeConditional = [bool]$ExcludeConditional
+            snapshot = $domainHeader.snapshot
+            offset = $Offset
+            returnedCount = $domainPage.returnedCount
+            totalCount = $domainPage.totalCount
+            complete = $domainPage.complete
+            domains = @($domainPage.domains | ForEach-Object { $_.domain })
+            bytes = Get-SerializedByteCount -Json $domainJson
+        })
+    }
+    return $domainJson
+}
+
 $groups = [ordered]@{
     candidates = $candidates
     excludedByConfiguration = $excluded
 }
 $header.snapshot = Get-CatalogSnapshot -PreparedIndexSha256 $indexContent.sha256 -Request $header -Groups $groups
 
-ConvertTo-BoundedPage -Header $header -Groups $groups -Offset $Offset -Snapshot $Snapshot -MaxBytes $MaxBytes
+$json = ConvertTo-BoundedPage -Header $header -Groups $groups -Offset $Offset -Snapshot $Snapshot -MaxBytes $MaxBytes
+if ($tracePath) {
+    $page = $json | ConvertFrom-Json -AsHashtable
+    Write-DiscoveryTrace -Path $tracePath -Record ([ordered]@{
+        v = 1
+        tool = 'catalog'
+        preparedIndexSha256 = $indexContent.sha256
+        domain = $Domain
+        domainKnown = $domainKnown
+        context = $context
+        enabledLayers = @($EnabledLayers)
+        excludeConditional = [bool]$ExcludeConditional
+        snapshot = $header.snapshot
+        offset = $Offset
+        returnedCount = $page.returnedCount
+        totalCount = $page.totalCount
+        complete = $page.complete
+        candidates = @($page.candidates | ForEach-Object {
+            [ordered]@{
+                path = $_.path
+                applicability = $_.applicability
+                unknownDimensions = @($_.unknownDimensions)
+            }
+        })
+        excludedByConfiguration = @($page.excludedByConfiguration | ForEach-Object { $_.path })
+        bytes = Get-SerializedByteCount -Json $json
+    })
+}
+$json

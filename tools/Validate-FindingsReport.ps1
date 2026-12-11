@@ -25,10 +25,47 @@ if (-not $BCQualityRoot) {
 }
 $BCQualityRoot = (Resolve-Path -LiteralPath $BCQualityRoot).Path
 $schemaPath = Join-Path $BCQualityRoot 'schemas/findings-report.schema.json'
+function Get-SchemaErrorDetails {
+    param([System.Management.Automation.ErrorRecord[]] $SchemaErrors)
+
+    $hints = @(
+        @('Required properties \["suppressed"\]', 'suppressed is required; emit [] when nothing was suppressed'),
+        @('regular expression at ''/findings/\d+/references/\d+/sha''', 'references[].sha is optional commit provenance (40-hex BCQuality commit SHA); omit it rather than using a content sha256'),
+        @('regular expression at ''/suppressed/\d+/reference/sha''', 'reference.sha is optional commit provenance (40-hex BCQuality commit SHA); omit it rather than using a content sha256'),
+        @('at least 1 characters at ''/findings/\d+/suggested-code''', 'omit suggested-code (and set suggested-code-omission-reason) instead of emitting an empty string'),
+        @('at least 1 characters at ''/outcome-reason''', 'omit outcome-reason or give a non-empty reason')
+    )
+    $entries = [Collections.Generic.List[object]]::new()
+    $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($record in $SchemaErrors) {
+        $message = ($record.Exception.Message -replace '^The JSON is not valid with the schema: ', '').Trim()
+        if (-not $seen.Add($message)) {
+            continue
+        }
+        $pointer = if ($message -match " at '([^']*)'$") { $Matches[1] } else { '' }
+        $hint = @($hints | Where-Object { $message -match $_[0] } | Select-Object -First 1 | ForEach-Object { $_[1] })
+        $entries.Add([pscustomobject]@{
+            message = if ($hint.Count) { "$message ($($hint[0]))" } else { $message }
+            depth = @($pointer -split '/' | Where-Object { $_ }).Count
+            required = $message -like 'Required properties*'
+            hinted = [bool]$hint.Count
+        }) | Out-Null
+    }
+    # Conditional branches (if/then, oneOf) add generic errors such as an '/outcome' enum mismatch;
+    # list the most specific causes first so producers fix the real defect.
+    @($entries | Sort-Object -Stable @{ Expression = 'required'; Descending = $true }, @{ Expression = 'hinted'; Descending = $true }, @{ Expression = 'depth'; Descending = $true } |
+        ForEach-Object message) -join '; '
+}
+
 $raw = Get-Content -LiteralPath $ReportPath -Raw
 try {
-    if (-not ($raw | Test-Json -SchemaFile $schemaPath -ErrorAction Stop)) {
-        throw 'Report does not satisfy schemas/findings-report.schema.json.'
+    $schemaErrors = $null
+    if (-not ($raw | Test-Json -SchemaFile $schemaPath -ErrorAction SilentlyContinue -ErrorVariable schemaErrors)) {
+        $details = if ($schemaErrors) { Get-SchemaErrorDetails @($schemaErrors) } else { '' }
+        if (-not $details) {
+            $details = 'Report does not satisfy schemas/findings-report.schema.json.'
+        }
+        throw "The JSON is not valid with the schema: $details"
     }
     $report = $raw | ConvertFrom-Json -Depth 100 -DateKind String
 }
@@ -392,7 +429,7 @@ function Get-SemanticErrors {
         $worklistSize = $Current.summary.coverage.'worklist-size'
         $itemsEvaluated = $Current.summary.coverage.'items-evaluated'
         if ($itemsEvaluated -gt $worklistSize) {
-            Add-Error 'COVERAGE_INVALID' "$ReportPathPrefix.summary.coverage" 'items-evaluated exceeds worklist-size.'
+            Add-Error 'COVERAGE_INVALID' "$ReportPathPrefix.summary.coverage" 'items-evaluated exceeds worklist-size; count each worklist item at most once.'
         }
         elseif ($Current.outcome -ceq 'completed' -and $itemsEvaluated -ne $worklistSize) {
             Add-Error 'COMPLETED_COVERAGE_INCOMPLETE' "$ReportPathPrefix.summary.coverage" 'A completed report must evaluate its full worklist.'
@@ -406,7 +443,7 @@ function Get-SemanticErrors {
         $hasSkippedSubSkills = Test-HasProperty $Current 'skipped-sub-skills'
         if ($CurrentSkillKind -ceq 'leaf') {
             if ($hasSubResults -or $hasSkippedSubSkills) {
-                Add-Error 'LEAF_COMPOSITION_INVALID' $ReportPathPrefix 'A leaf report must not contain sub-results or skipped-sub-skills.'
+                Add-Error 'LEAF_COMPOSITION_INVALID' $ReportPathPrefix 'A leaf report must not contain sub-results or skipped-sub-skills; omit both fields, even when empty.'
             }
         }
         elseif (-not $hasSubResults) {

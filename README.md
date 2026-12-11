@@ -10,7 +10,7 @@ as a plugin, use it from another integration, or browse the knowledge directly.
 
 ## 🦸 Community heroes
 
-🎉 **19 community contributors have added 229 knowledge articles to BCQuality. Thank you!**
+🎉 **21 community contributors have added 341 knowledge articles to BCQuality. Thank you!**
 
 <table>
   <tr>
@@ -18,18 +18,18 @@ as a plugin, use it from another integration, or browse the knowledge directly.
     <th colspan="3">🔀 Most merged contributions</th>
   </tr>
   <tr>
-    <td align="center" valign="top" width="16.66%"><a href="https://github.com/demiliani"><img src="https://avatars.githubusercontent.com/u/33155438?v=4&amp;s=144" width="72" height="72" alt=""><br><b>@demiliani</b></a><br><sub>📚 <b>100</b> articles<br>🔀 <b>17</b> merged</sub></td>
-    <td align="center" valign="top" width="16.66%"><a href="https://github.com/MichaelDieringer"><img src="https://avatars.githubusercontent.com/u/65093775?v=4&amp;s=144" width="72" height="72" alt=""><br><b>@MichaelDieringer</b></a><br><sub>📚 <b>69</b> articles<br>🔀 <b>17</b> merged</sub></td>
-    <td align="center" valign="top" width="16.66%"><a href="https://github.com/JeremyVyska"><img src="https://avatars.githubusercontent.com/u/35526546?v=4&amp;s=144" width="72" height="72" alt=""><br><b>@JeremyVyska</b></a><br><sub>📚 <b>31</b> articles<br>🔀 <b>6</b> merged</sub></td>
+    <td align="center" valign="top" width="16.66%"><a href="https://github.com/demiliani"><img src="https://avatars.githubusercontent.com/u/33155438?v=4&amp;s=144" width="72" height="72" alt=""><br><b>@demiliani</b></a><br><sub>📚 <b>209</b> articles<br>🔀 <b>24</b> merged</sub></td>
+    <td align="center" valign="top" width="16.66%"><a href="https://github.com/MichaelDieringer"><img src="https://avatars.githubusercontent.com/u/65093775?v=4&amp;s=144" width="72" height="72" alt=""><br><b>@MichaelDieringer</b></a><br><sub>📚 <b>69</b> articles<br>🔀 <b>18</b> merged</sub></td>
+    <td align="center" valign="top" width="16.66%"><a href="https://github.com/JeremyVyska"><img src="https://avatars.githubusercontent.com/u/35526546?v=4&amp;s=144" width="72" height="72" alt=""><br><b>@JeremyVyska</b></a><br><sub>📚 <b>31</b> articles<br>🔀 <b>7</b> merged</sub></td>
     <td align="center" valign="top" width="16.66%"><a href="https://github.com/pri-kise"><img src="https://avatars.githubusercontent.com/u/56249171?v=4&amp;s=144" width="72" height="72" alt=""><br><b>@pri-kise</b></a><br><sub>📚 <b>7</b> articles<br>🔀 <b>7</b> merged</sub></td>
     <td align="center" valign="top" width="16.66%"><a href="https://github.com/Nikolaj1407"><img src="https://avatars.githubusercontent.com/u/242577394?v=4&amp;s=144" width="72" height="72" alt=""><br><b>@Nikolaj1407</b></a><br><sub>📚 <b>0</b> articles<br>🔀 <b>4</b> merged</sub></td>
-    <td align="center" valign="top" width="16.66%"><a href="https://github.com/javiarmesto"><img src="https://avatars.githubusercontent.com/u/25327760?v=4&amp;s=144" width="72" height="72" alt=""><br><b>@javiarmesto</b></a><br><sub>📚 <b>2</b> articles<br>🔀 <b>3</b> merged</sub></td>
+    <td align="center" valign="top" width="16.66%"><a href="https://github.com/fernandoartalf"><img src="https://avatars.githubusercontent.com/u/51112932?v=4&amp;s=144" width="72" height="72" alt=""><br><b>@fernandoartalf</b></a><br><sub>📚 <b>3</b> articles<br>🔀 <b>3</b> merged</sub></td>
   </tr>
 </table>
 
-Thanks also to <a href="https://github.com/microsoft"><img src="https://avatars.githubusercontent.com/u/6154722?v=4&amp;s=40" width="20" height="20" align="middle" alt=""> <b>Microsoft</b></a>, recognized collectively for **105 merged contributions**.
+Thanks also to <a href="https://github.com/microsoft"><img src="https://avatars.githubusercontent.com/u/6154722?v=4&amp;s=40" width="20" height="20" align="middle" alt=""> <b>Microsoft</b></a>, recognized collectively for **109 merged contributions**.
 
-👉 **[Meet all contributors and see how credit works](docs/contributors.md)** · *Manual snapshot: 20 November 2026*
+👉 **[Meet all contributors and see how credit works](docs/contributors.md)** · *Manual snapshot: 9 December 2026, through [this revision](https://github.com/microsoft/BCQuality/commit/42c14dbbc3d09fed5bd174e79d92660ba738cb97)*
 
 ## 🚀 Four ways to use BCQuality
 
@@ -126,8 +126,8 @@ the review can still discover knowledge by reading the folders.
 
 ## 🎯 Scope
 
-Today's curated content covers **technical AL code review** and focused
-**Supply Chain Management (SCM)** and **Finance** functional domains. It augments
+Today's curated content covers **technical AL code review** and **selected
+functional and application-extension guidance**. It augments
 the agent's judgment; it is not an exhaustive BC manual or a substitute for
 compilation, analyzers, tests, or human review. See
 [coverage and limits](docs/using-bcquality.md#coverage-and-limits) for the
@@ -135,14 +135,19 @@ available domains and the difference between a folder review and a comparison.
 Mechanical issues already enforced by the AL compiler or standard analyzers are
 intentionally left to those deterministic tools rather than duplicated here.
 
-The [SCM domain](microsoft/knowledge/scm/) covers selected inventory, costing,
-reservation, tracking, and warehouse/posting workflows. The
-[Finance domain](microsoft/knowledge/finance/) covers selected journal posting,
-financial ledger, application, VAT, and posting-dimension workflows. Neither is
-exhaustive functional validation. Broader functional coverage such as
-Manufacturing, Jobs, and Service, and technologies such as PowerShell,
-pipelines, and Power Platform, remain valid future scope, **not current
-coverage claims**.
+The Microsoft broad review composes **31 domain review leaves**. Selected
+guidance covers SCM and Finance, sales and purchasing, pricing, inventory,
+warehouse and transfers, manufacturing and assembly, projects (jobs), service,
+Finance extensions, E-Documents, Subscription Billing, and Shopify Connector
+extensions. These are bounded article-level concerns, not complete module
+validation. Every enabled, input-compatible leaf is invoked separately; each
+leaf decides which guidance applies to the supplied code and target context.
+
+The Community Agent SDK and Copilot feature reviews are **two additional,
+separately routed leaves**, not children of the Microsoft broad review.
+Request them explicitly when needed and look for their separate reports.
+Technologies such as PowerShell, pipelines, and Power Platform are not general
+review coverage claims merely because an article discusses an integration.
 
 <a name="preview-guidance-before-implementation"></a>
 
@@ -208,9 +213,11 @@ Update the installed plugin from your terminal, then start a new session:
 copilot plugin update bcquality
 ```
 
-`copilot plugin list` shows the installed version. Release `v1.10` carries
-plugin version `1.10.0`. Installing from the repository without a tag uses the
-current `main`, which can include changes after or before the matching release.
+`copilot plugin list` shows the installed version. This tree prepares content
+release `v1.11` with plugin version `1.11.0`; the tag is created separately by
+the release workflow after the preparation PR is merged. Installing from the
+repository without a tag uses the current `main`, which can include changes
+after or before the matching release.
 For reproducible runs and organization forks, see [updates and versions](docs/customizing-bcquality.md#updates-and-versions).
 
 ## 🚦 What belongs here

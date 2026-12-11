@@ -35,6 +35,10 @@ To return to defaults, remove those variables from the environment before
 starting the host again (or use a fresh terminal if you only set them there).
 Do not use an empty comma-separated value as a substitute for the default.
 
+`BCQUALITY_DISCOVERY_TRACE` is not a selection setting. It is an opt-in
+measurement switch read by the retrieval helpers; leave it unset for normal
+use. See [discovery measurement](../evaluation/README.md#measure-knowledge-discovery).
+
 All layers are enabled by default. Where relevant articles have overlapping
 applicability and **contradictory guidance**, precedence is:
 
@@ -158,8 +162,8 @@ than the upstream URL. It must still start at [Entry](../skills/entry.md).
 
 | Identifier | What it identifies |
 | --- | --- |
-| Plugin `version` in `plugin.json` | The host-facing package version shown by `copilot plugin list`. At a content-release tag it is `major.minor.0`; for example, tag `v1.10` carries plugin version `1.10.0`. An unpinned installation from `main` can contain changes before or after that release, so record the commit when reproducing a run. |
-| Content tag such as `v1.10` | A release of the repository's knowledge and skills. Available tags are listed on [GitHub](https://github.com/microsoft/BCQuality/tags). |
+| Plugin `version` in `plugin.json` | The host-facing package version shown by `copilot plugin list`. At a content-release tag it is `major.minor.0`; the proposed `v1.11` release uses plugin version `1.11.0`. An unpinned installation from `main` can contain changes before or after that release, so record the commit when reproducing a run. |
+| Content tag such as the proposed `v1.11` | A release of the repository's knowledge and skills, created separately by the release workflow. Available tags are listed on [GitHub](https://github.com/microsoft/BCQuality/tags). |
 | Skill `version` in frontmatter | That skill's contract version, carried in reports. It does not identify the complete knowledge snapshot. |
 | Git commit SHA | The exact repository snapshot. Record this for reproducibility when using a checkout. |
 

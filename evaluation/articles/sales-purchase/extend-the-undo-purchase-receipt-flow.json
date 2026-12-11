@@ -1,0 +1,3 @@
+{
+  "context": "The exporter sends original and corrective purchase receipt lines separately. It assigns Export Message ID after sending each line and skips any line that already has one. Partner Receipt Reference identifies the underlying receipt across both lines."
+}

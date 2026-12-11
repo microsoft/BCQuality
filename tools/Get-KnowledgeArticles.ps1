@@ -6,6 +6,48 @@
     newline. A body that cannot fit fails explicitly; it is never summarized or
     truncated. Samples are loaded only with -Samples and must be linked by their
     sibling article using READ's exact link convention.
+
+    -Snapshot is continuation-only. Omit it when requesting a new chunk of paths;
+    to continue an incomplete page, pass that page's continuation.snapshot with
+    its remainingPaths. A Search-Knowledge catalog snapshot is always rejected.
+
+    Discovery measurement is opt-in: when BCQUALITY_DISCOVERY_TRACE names an
+    absolute .jsonl path, each successful call also appends one trace record
+    (requested, delivered and remaining paths with byte counts and hashes,
+    never bodies). Standard output is unchanged.
+.PARAMETER BCQualityRoot
+    BCQuality root that contains the prepared knowledge-index.json. Defaults to
+    the parent of this tools folder.
+.PARAMETER Paths
+    One chunk of exact catalog paths (at most MaxArticles), copied unchanged from
+    Search-Knowledge rows. With -Samples, exact sibling sample paths instead.
+.PARAMETER MaxArticles
+    Largest number of paths accepted in one chunk (1-8, default 8). Split a
+    longer worklist into stable chunks; never pass more paths than this.
+.PARAMETER MaxBytes
+    Byte bound for the serialized page (1024-16000, default 16000). Bodies that
+    do not fit move to remainingPaths; they are never truncated.
+.PARAMETER EnabledLayers
+    Layers the request may read: microsoft, community, custom.
+.PARAMETER IndexPath
+    Prepared index to read. Defaults to knowledge-index.json under BCQualityRoot.
+.PARAMETER Snapshot
+    Continuation only. Omit it when requesting a new chunk of paths. To continue
+    an incomplete page, pass that Get-KnowledgeArticles page's
+    continuation.snapshot together with its remainingPaths as -Paths. The
+    snapshot or continuation.snapshot of a Search-Knowledge catalog page is a
+    different value and is always rejected here.
+.PARAMETER Samples
+    Read exact sample paths linked from their sibling article instead of
+    article bodies.
+.EXAMPLE
+    $page = & .\tools\Get-KnowledgeArticles.ps1 -Paths $chunk | ConvertFrom-Json
+
+    Requests a new chunk of exact paths. No -Snapshot is passed.
+.EXAMPLE
+    $page = & .\tools\Get-KnowledgeArticles.ps1 -Paths @($page.remainingPaths) -Snapshot $page.continuation.snapshot | ConvertFrom-Json
+
+    Continues the same chunk while $page.complete is false.
 #>
 #requires -Version 7.2
 [CmdletBinding()]
@@ -25,7 +67,18 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Knowledge-Retrieval.ps1')
 . (Join-Path $PSScriptRoot 'Bounded-Results.ps1')
+. (Join-Path $PSScriptRoot 'Discovery-Trace.ps1')
 
+$tracePath = $null
+$tracePath = Get-DiscoveryTracePath
+trap {
+    $failedKind = if ($Samples) { 'samples' } else { 'articles' }
+    Write-DiscoveryFailureTrace -Path $tracePath -Tool 'articles' -Request ([ordered]@{
+        kind = $failedKind
+        requested = @($Paths)
+    }) -ErrorRecord $_
+    break
+}
 $BCQualityRoot = Resolve-KnowledgeRoot $BCQualityRoot
 if (-not $IndexPath) {
     $IndexPath = Join-Path $BCQualityRoot 'knowledge-index.json'
@@ -112,7 +165,10 @@ $requestSnapshot = Get-ResultSnapshot -Value ([ordered]@{
     files = @($records)
 })
 if ($Snapshot -and $Snapshot -cne $requestSnapshot) {
-    throw 'Article snapshot changed or continuation belongs to another exact path batch. Discard partial results and restart.'
+    throw ('Article snapshot changed or does not belong to this exact path batch. ' +
+        '-Snapshot only continues a Get-KnowledgeArticles page: pass that page''s continuation.snapshot with its remainingPaths as -Paths. ' +
+        'Omit -Snapshot when requesting a new chunk; a Search-Knowledge catalog snapshot is never valid here. ' +
+        'If you were continuing a chunk, discard its partial results and request the chunk again without -Snapshot.')
 }
 
 $articles = [Collections.Generic.List[object]]::new()
@@ -184,4 +240,25 @@ for ($i = 0; $i -lt [Math]::Min($MaxArticles, $Paths.Count); $i++) {
     $json = $next
 }
 
+if ($tracePath) {
+    Write-DiscoveryTrace -Path $tracePath -Record ([ordered]@{
+        v = 1
+        tool = 'articles'
+        preparedIndexSha256 = $preparedIndex.content.sha256
+        kind = if ($Samples) { 'samples' } else { 'articles' }
+        enabledLayers = @($EnabledLayers)
+        snapshot = $requestSnapshot
+        requested = @($Paths)
+        delivered = @($articles | ForEach-Object {
+            [ordered]@{ path = $_.path; bytes = $_.bytes; sha256 = $_.sha256 }
+        })
+        remaining = @(
+            if ($articles.Count -lt $Paths.Count) {
+                $Paths[$articles.Count..($Paths.Count - 1)]
+            }
+        )
+        complete = ($articles.Count -eq $Paths.Count)
+        bytes = Get-SerializedByteCount -Json $json
+    })
+}
 $json
