@@ -211,6 +211,35 @@ the tested base from its first parent, not stale PR event metadata.
 
 The committed gate requires full expected recall, the exact convention-derived article ID, and no findings on clean controls.
 
+## Feature design evaluation (experimental)
+
+[`feature-design-fixtures.json`](feature-design-fixtures.json) contains two
+plain-language requests: a new maintenance-contract master entity and a
+contracts API with background synchronization. Each fixture describes
+outcomes a reviewer would expect, not a single prescribed design.
+
+From the repository root, with Python and `jsonschema` installed, score a
+saved report:
+
+```shell
+python tools/score_feature_design.py maintenance-contracts-new-entity evaluation/feature-design-examples/maintenance-contracts-new-entity.json
+python tools/score_feature_design.py contracts-api-and-nightly-sync evaluation/feature-design-examples/contracts-api-and-nightly-sync.json
+python tools/test_score_feature_design.py
+```
+
+The scorer checks the report schema, the existence and consistency of its
+knowledge citations (including app dependencies), and each fixture's design
+expectations. Object targets use canonical AL names, including parentheses
+that are part of the name. The scorer exits with
+status 1 when a check fails. The API report is a demonstration, not a blind
+evaluation: the agent saw part of its fixture while searching. The current
+skill explicitly excludes `evaluation/` from knowledge retrieval.
+
+Each JSON report has a readable Markdown counterpart, rendered with
+`tools/ConvertTo-FeatureDesignMarkdown.ps1 -ReportPath <report.json>` from the
+BCQuality checkout that supplied its citations. The regression tests also
+exercise the renderer when PowerShell is available.
+
 ## Measure knowledge discovery
 
 The fixture gate above proves that a deterministic keyword ranker can reach
