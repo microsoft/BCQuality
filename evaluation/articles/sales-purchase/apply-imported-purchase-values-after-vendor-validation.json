@@ -1,0 +1,3 @@
+{
+  "context": "A background importer supplies a new purchase invoice without lines. The external invoice specifies USD and VAT-inclusive prices. Its pay-to vendor defaults to EUR and VAT-exclusive prices. The caller creates lines immediately after ApplyInvoiceHeader returns."
+}

@@ -30,9 +30,13 @@ Also admit an `"E-Document"` format implementation, or a helper it calls from `C
 
 Also admit page-only changes that copy customer, vendor or item defaults onto a sales or purchase document, subscribers to `Undo Purchase Receipt Line`, and ordinary procedures that set the original outbound entry or reversal cost on a sales return line.
 
+Also admit ordinary procedures that validate a buy-from or pay-to vendor and set currency or prices including VAT on a purchase header, including calls through local helpers.
+
 ## Worklist
 
 Match relevant entries against the changed objects and subscribers named in Relevance. The following targeted checks cover the reviewable `sales-purchase` articles:
+
+- A purchase import sets `Currency Code` or `Prices Including VAT` and validates `Buy-from Vendor No.` or `Pay-to Vendor No.` on the same `Purchase Header` — `apply-imported-purchase-values-after-vendor-validation`.
 
 - A field added to `Sales Header`, `Sales Line`, `Purchase Header` or `Purchase Line` has a field with the same name but a different number on a posted or archive table in the same app, or a subscriber copies it to a posted table and calls `Modify` — `mirror-sales-fields-on-every-transferfields-target` or `mirror-purchase-fields-on-every-transferfields-target`, by document side. Do not match a posted table that simply lacks the field; that is a design decision unless the input states the field must reach it.
 - A page extension copies master-data values into a sales or purchase header or line in a field trigger, or a payment or posting default is copied on the sell-to or buy-from event instead of the bill-to or pay-to event — `default-sales-and-purchase-fields-from-master-data`.
