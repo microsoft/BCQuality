@@ -1,0 +1,6 @@
+{
+  "context": "An integration account can read both companies. The local portal may use the partner company to check EligibilityNo, but its recipients are entitled only to current-company names for DisplayNo. The same number can identify different customers in each company.",
+  "cleanContexts": {
+    "partner-directory": "The partner directory is authorized to show partner customer names. Both the eligibility check and the display lookup must use the named partner company. EligibilityNo and DisplayNo may differ."
+  }
+}
