@@ -9,10 +9,11 @@ codeunit 50240 "Sample Case Format Good"
                 Letter2 := '10';
             'B':
                 Letter2 := '11';
-            'C': begin
-                Letter2 := '12';
-                DoSomething();
-            end;
+            'C':
+                begin
+                    Letter2 := '12';
+                    DoSomething();
+                end;
         end;
         exit(Letter2);
     end;
