@@ -104,7 +104,7 @@ Output conforms to the DO output contract. Every finding this skill emits MUST s
     {
       "id": "microsoft/knowledge/privacy/data-classification-required-on-pii-fields.md",
       "severity": "major",
-      "message": "The new Customer E-Mail table field has no DataClassification property, leaving personal data unclassified.",
+      "message": "The extension classifies the customer's secondary email address as SystemMetadata. It stores customer content; use CustomerContent instead.",
       "location": {
         "file": "src/Sales/Customer.TableExt.al",
         "line": 64,
