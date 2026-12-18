@@ -1,0 +1,3 @@
+{
+  "context": "The target is Business Central online 28.2 in the web client. This CardPart has no source record and displays one fixed-context snapshot. Its control add-in raises Ready after browser initialization and then emits serialized Tick events."
+}
