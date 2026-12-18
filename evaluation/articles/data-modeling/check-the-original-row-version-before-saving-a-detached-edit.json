@@ -1,0 +1,3 @@
+{
+  "context": "The extension targets Business Central 22 or later. An authorized user edits a name between LoadName and SaveName on one codeunit instance in the same company. The application requires rejection if anyone changed the customer after LoadName, including another edit to the name."
+}
