@@ -28,16 +28,8 @@ page 50233 "UI Sample Order Cues Matched"
                 {
                     ApplicationArea = All;
                     Caption = 'Open Orders';
-
-                    trigger OnDrillDown()
-                    var
-                        SalesHeader: Record "Sales Header";
-                    begin
-                        // The same conditions as the CalcFormula, so the list matches the count.
-                        SalesHeader.SetRange("Document Type", SalesHeader."Document Type"::Order);
-                        SalesHeader.SetRange(Status, SalesHeader.Status::Open);
-                        Page.Run(Page::"Sales Order List", SalesHeader);
-                    end;
+                    // No OnDrillDown trigger: the list opens with the same conditions as the CalcFormula, so it matches the count.
+                    DrillDownPageId = "Sales Order List";
                 }
             }
         }
